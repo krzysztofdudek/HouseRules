@@ -1,0 +1,5 @@
+# Words that English does not have and that names seldom hold, without accents. One language a line. Read by the rule in-english.
+Polish: nie jest sie na od ze jak dla przed przy jako lub aby niz bez kto ani tej tym tego tych jego ich teraz potem wtedy zeby ktory ktora ktore ktorych ktorej tylko albo oraz czy juz moze mozna przez gdy gdzie jesli bedzie musi trzeba kiedy zawsze nigdy wiec kazdy kazda wszystko wszystkie
+German: nicht ist wird werden sind auch eine einen wenn oder aber dass nur noch kann muss
+French: est sont vous nous pas avec cette dans que qui mais elle ils sans toujours jamais
+Spanish: pero cuando donde porque tambien esta este puede siempre nunca muy

@@ -1,0 +1,70 @@
+lawcheck: 0.1.0
+
+# A file with no type here is of a kind nobody designed, so it is an error (untyped-file).
+required: ["**", "!LICENSE", "!.gitattributes", "!.gitignore"]
+
+rules:
+  invented-only:
+    why: Every push is seen by the whole world at once, and a name or an address that got out cannot be taken back.
+  in-english:
+    why: Anybody in the world may read this repository, and a text in another language is closed to most of them.
+  piece-form:
+    why: A program that knows nothing of House Rules puts this text together with other pieces, and it must hold in a Workspace with other file names.
+  skill-form:
+    why: An agent program finds a skill by its folder and its description; one that breaks the form is silently not there.
+  speaks-only-for-itself:
+    why: The text must hold for somebody who has no other building block and for every agent program.
+  pointers-hold:
+    why: An agent that is sent to a skill or a page that is not there goes on without the rule.
+  plain-laptop:
+    why: The programs run on a laptop where nothing was installed for them, with the shell and the awk that macOS or Linux brings.
+  cards-agree:
+    why: Other building blocks build on the form and the examples; two descriptions of one card would be read in two ways.
+  doors-agree:
+    why: Three agent programs load one plugin, and one that drifts goes on with old rules or with none, and nobody notices.
+  tests-never-wait:
+    why: A wait is too long on a quiet computer and too short on a busy one.
+  document-names-the-law:
+    why: A type or a rule that the document does not explain is a rule nobody can agree to.
+
+types:
+  rules-text:
+    about: What every conversation reads at its start. A piece of the rules file.
+    paths: ["Start.md"]
+    rules: [invented-only, in-english, piece-form, speaks-only-for-itself, pointers-hold]
+  skill:
+    about: What an agent reads when it does one kind of thing. One folder, one page.
+    paths: ["skills/*/SKILL.md"]
+    rules: [invented-only, in-english, skill-form, speaks-only-for-itself, pointers-hold, cards-agree]
+  program-page:
+    about: How one agent program does what the skill beside it says. The only place that names its tools and settings.
+    paths: ["skills/*/*.md", "!skills/*/SKILL.md"]
+    rules: [invented-only, in-english, pointers-hold]
+  program:
+    about: What the plugin or a Workspace runs on a person's computer.
+    paths: ["programs/*", "Workspace/.githooks/*", "!Workspace/.githooks/settings"]
+    rules: [invented-only, in-english, plain-laptop]
+  template:
+    about: The empty Workspace that a person gets, with its own law. What it holds is theirs from then on.
+    paths: ["Workspace/*", "Workspace/.lawcheck/**", "Workspace/.githooks/settings"]
+    rules: [invented-only, in-english]
+  card:
+    about: The form of the two cards and the examples "whose work is this". Other building blocks copy these files.
+    paths: ["Cards/*.json"]
+    rules: [invented-only, in-english, cards-agree]
+  plugin-door:
+    about: What one agent program reads to find the plugin and to start it. Says nothing of its own.
+    paths: ["plugin.json", "brick.json", ".claude-plugin/*.json", "hooks/*.json", "com.github.copilot/hooks/hooks.json"]
+    rules: [invented-only, in-english, doors-agree]
+  document:
+    about: What a person or a builder reads. Never loaded into a conversation of somebody who uses the plugin.
+    paths: ["README.md", "CHANGELOG.md", "CLAUDE.md", "docs/*.md", "!docs/architecture.md"]
+    rules: [invented-only, in-english]
+  law:
+    about: The architecture, the law that holds it, and the planted faults that prove the law.
+    paths: ["docs/architecture.md", ".lawcheck/**"]
+    rules: [invented-only, in-english, document-names-the-law]
+  test:
+    about: What proves the product, and what stands between this repository and the world.
+    paths: ["test/**", ".githooks/*", ".devcontainer/*"]
+    rules: [invented-only, in-english, tests-never-wait]

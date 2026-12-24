@@ -1,0 +1,78 @@
+#!/bin/sh
+# Looks at what is about to be saved: no file over 5 MB, and no page with two versions side by side. It also looks when
+# somebody uses git itself and not the save.
+
+# A list in here has one name a line, and a name may hold spaces and stars.
+IFS='
+'
+set -f
+
+LARGEST=5242880   # 5 MB
+temporary=$(mktemp -d) || exit 1
+trap 'rm -rf "$temporary"' EXIT
+refused=0
+
+refuse() {
+  echo "Not saved: $1"
+  refused=1
+}
+
+# What is new on the list of git, or written anew: the number of its content and its name. While two versions are joined
+# only what neither side has, because each side looked at its own when it saved it, and there may be thousands.
+list_what_is_new() {
+  if git rev-parse -q --verify MERGE_HEAD >/dev/null; then
+    { raw_changes HEAD; raw_changes MERGE_HEAD; } | sort | uniq -d
+  else
+    raw_changes
+  fi
+}
+
+raw_changes() {
+  git diff --no-renames --cached --raw --no-abbrev --diff-filter=AMT -z "$@" | tr '\0' '\n' | awk '
+    NR % 2 { split($0, PART, " "); next }
+    PART[2] != "160000" { print PART[4] " " $0 }'
+}
+
+# Whether everybody has this content, under whatever name. Somebody brought it in with git itself.
+is_kept_already() {
+  { git ls-tree -r HEAD; git ls-tree -r MERGE_HEAD; } 2>/dev/null | grep -q " $1	"
+}
+
+# The lines that git puts around two versions. A page may show such lines itself, a guide to git for one. So a new page
+# may have them, and one that was there before has too many only when it has more than each version of it had.
+has_marks_of_two_versions() {
+  marks=$(count_marks "" "$1")
+  known=
+  for version in HEAD MERGE_HEAD; do
+    git cat-file -e "$version:$1" 2>/dev/null || continue
+    known=1
+    [ "$marks" -gt "$(count_marks "$version" "$1")" ] || return 1
+  done
+  [ -n "$known" ]
+}
+
+count_marks() {
+  git show "$1:$2" | grep -cE '^(<<<<<<<|>>>>>>>) '
+}
+
+list_what_is_new > "$temporary/new"
+sed 's/^[^ ]* //' "$temporary/new" | sort > "$temporary/names"
+
+for line in $(git cat-file --batch-check='%(objectsize) %(rest)' < "$temporary/new" | awk -v most=$LARGEST '$1 + 0 > most'); do
+  file=${line#* }
+  if is_kept_already "$(git rev-parse ":$file")"; then continue; fi
+  refuse "\"$file\" has $((${line%% *} / 1048576)) MB. Leave it where it is and name it in .gitignore."
+done
+
+for file in $(git grep --cached --no-color --full-name -lIE '^(<<<<<<<|>>>>>>>) ' | sort | comm -12 - "$temporary/names"); do
+  if has_marks_of_two_versions "$file"; then
+    refuse "\"$file\" has two versions side by side. Join them and keep what stands in both."
+  fi
+done
+
+[ $refused -eq 0 ] || exit 1
+
+# The law of the Workspace, where there is Lawcheck. Only what is saved now is judged.
+command -v lawcheck >/dev/null || exit 0
+[ -s "$temporary/names" ] || exit 0
+tr '\n' '\0' < "$temporary/names" | xargs -0 lawcheck check

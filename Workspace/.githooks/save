@@ -1,0 +1,748 @@
+#!/bin/sh
+# save "<what changed>"             save this Workspace, here and on the server
+# save "<what changed>" "<picture>"  the same, after somebody chose which of two versions of that picture stays
+# save --update                     bring in what the other laptops sent
+#
+# A Workspace has one main line. The other laptops of this person see that line and nothing else, and no other line on
+# the server is ours: another tool may keep its records there. A copy of the folder, as agent programs make them, stands
+# on a side line; its work goes to the main line too.
+
+# A list in here has one name a line, and a name may hold spaces and stars.
+IFS='
+'
+set -f
+GIT_LITERAL_PATHSPECS=1
+export GIT_LITERAL_PATHSPECS
+
+# git tells the programs it starts which repository it works on, and who writes there. An agent that a hook of another
+# repository started must not save into that one.
+unset $(git rev-parse --local-env-vars) GIT_NAMESPACE
+unset GIT_AUTHOR_NAME GIT_AUTHOR_EMAIL GIT_AUTHOR_DATE GIT_COMMITTER_NAME GIT_COMMITTER_EMAIL GIT_COMMITTER_DATE
+
+# Nobody sits here to type a password, and a server that says nothing must not hold every save.
+export GIT_TERMINAL_PROMPT=0
+export GIT_HTTP_LOW_SPEED_LIMIT="${GIT_HTTP_LOW_SPEED_LIMIT:-1000}" GIT_HTTP_LOW_SPEED_TIME="${GIT_HTTP_LOW_SPEED_TIME:-20}"
+if [ -z "$GIT_SSH_COMMAND$GIT_SSH$(git config core.sshCommand)" ]; then
+  export GIT_SSH_COMMAND='ssh -o BatchMode=yes -o ConnectTimeout=10 -o ServerAliveInterval=10 -o ServerAliveCountMax=2'
+fi
+
+LARGEST=5242880   # 5 MB
+request=${1:-}
+
+# --- where this runs --------------------------------------------------------------------------------------------------
+
+own_folder=$(cd "$(dirname "$0")" && pwd -P)
+started_in=$(pwd -P)
+top=$(git rev-parse --show-toplevel 2>&1) || {
+  case $top in
+    *safe.directory*)
+      echo 'Not saved: this folder belongs to another user of this computer, so git does not open it. The earlier versions are still there. Tell the person, and do what git says only after their yes:'
+      printf '%s\n' "$top"
+      exit 1
+      ;;
+  esac
+  top=
+}
+cd "${top:-.}" || exit 1
+top=$(pwd -P)
+
+if [ ! -d .git ] && [ ! -f .git ]; then
+  echo 'Not saved: this folder has no git. Tell the person that earlier versions are not kept.'
+  exit 1
+fi
+
+# A Workspace without a git of its own may lie inside another repository. That one is not ours to save.
+up=$started_in
+while [ "$up" != "$top" ] && [ -n "$up" ]; do
+  if [ -f "$up/.githooks/save" ]; then
+    echo "Not saved: the Workspace $up has no git of its own. It lies inside another repository, $top, and nothing of that one was touched. Tell the person."
+    exit 1
+  fi
+  up=${up%/*}
+done
+if [ ! -d Topics ] && [ ! -f .githooks/save ]; then
+  echo "Not saved: $top is no Workspace. It has no folder Topics."
+  exit 1
+fi
+
+git_folder=$(git rev-parse --git-common-dir)   # one for the Workspace and all copies of its folder
+own_lock=
+temporary=$(mktemp -d) && echo x > "$temporary/room" || {
+  echo 'Not saved: there is no room in the temporary folder, so nobody can look at what would go out. Tell the person.'
+  exit 1
+}
+trap 'rm -rf "$temporary"; let_go' EXIT
+
+# --- one save at a time -----------------------------------------------------------------------------------------------
+# Two saves in one Workspace, copies of its folder included, would take each other's files apart. So the second one waits.
+
+lock=$git_folder/saving
+kept=$(cd "$git_folder" && pwd -P)/replaced   # beside the files, because a second name needs the same disk
+
+# A save that slept with the laptop may have lost its lock to another one.
+let_go() {
+  if [ -n "$own_lock" ] && [ "$(cat "$own_lock/by" 2>/dev/null)" = $$ ]; then rm -rf "$own_lock"; fi
+}
+
+wait_a_moment() {
+  sleep 0.1 2>/dev/null || sleep 1
+}
+
+is_older_than_ten_minutes() {
+  [ -n "$(find "$1" -prune -mmin +10 2>/dev/null)" ]
+}
+
+# On Ubuntu 26.04 mkdir can say yes to two programs at once. So the one who also writes its number first has made it.
+is_made_by_me() {
+  mkdir "$1" 2>/dev/null && (set -C; : > "$1/by") 2>/dev/null || return 1
+  (echo $$ > "$1/by") 2>/dev/null && return 0
+  rm -rf "$1"
+  echo 'Not saved: there is no room left on this disk. Tell the person.'
+  exit 1
+}
+
+# The save that made the lock is gone. It is read twice: between the two looks the next save may have taken it.
+# After a power cut the number in it may be another program's by now, so an old lock counts as dead too.
+is_dead() {
+  is_older_than_ten_minutes "$lock" && return 0
+  number=$(cat "$lock/by" 2>/dev/null)
+  [ -n "$number" ] || return 1
+  kill -0 "$number" 2>/dev/null && return 1
+  [ "$(cat "$lock/by" 2>/dev/null)" = "$number" ]
+}
+
+# Only one clears at a time, and it looks once more before it does. Gives 1 when somebody else is at it.
+clear_dead_lock() {
+  if is_made_by_me "$lock.old"; then
+    is_dead && rm -rf "$lock"
+    rm -rf "$lock.old"
+    return 0
+  fi
+  if is_older_than_ten_minutes "$lock.old"; then rm -rf "$lock.old"; fi
+  return 1
+}
+
+can_write_beside_it() {
+  mkdir "$lock.$$" 2>/dev/null && rmdir "$lock.$$"
+}
+
+take_lock() {
+  tries=0
+  until is_made_by_me "$lock"; do
+    if is_dead && clear_dead_lock; then continue; fi
+
+    # The lock could not be made and is not there: another save has just ended, or nobody may write here.
+    if [ ! -d "$lock" ] && ! can_write_beside_it; then
+      echo 'Not saved: this agent program may not write to the folder .git here. Tell the person.'
+      exit 1
+    fi
+
+    tries=$((tries + 1))
+    if [ $tries -gt 600 ]; then
+      echo 'Not saved: another save has not finished.'
+      exit 1
+    fi
+    wait_a_moment
+  done
+  own_lock=$lock
+}
+
+# Runs git, and again as long as another program of the person's holds the folder.
+patient_git() {
+  tries=0
+  while :; do
+    output=$(git "$@" 2>&1)
+    result=$?
+    [ $result -ne 0 ] || break
+    case $output in
+      *index.lock* | *'cannot lock ref'* | *HEAD.lock*) ;;
+      *) break ;;
+    esac
+    tries=$((tries + 1))
+    [ $tries -le 300 ] || break
+    wait_a_moment
+  done
+  [ -z "$output" ] || printf '%s\n' "$output"
+  return $result
+}
+
+# --- small helpers ----------------------------------------------------------------------------------------------------
+
+# git ends each name with a zero. Here a list has one name a line.
+as_lines() {
+  tr '\0' '\n'
+}
+
+first_line() {
+  printf '%s\n' "$1" | sed -n '/./{p;q;}'
+}
+
+small() {
+  printf %s "$1" | tr '[:upper:]' '[:lower:]'
+}
+
+is_same_name() {
+  [ "$(small "$1")" = "$(small "$2")" ]
+}
+
+# Whether a line of a file is exactly this.
+stands_in() {
+  grep -qxF -e "$1" "$2"
+}
+
+there_is() {
+  git rev-parse -q --verify "$1" >/dev/null
+}
+
+# Whether the first line of work stands in the second one already.
+is_in() {
+  git merge-base --is-ancestor "$1" "$2" 2>/dev/null
+}
+
+# Compares as git itself does. A person may have set up another program for it, and that one may see no difference.
+compare() {
+  git diff --no-ext-diff --no-textconv --no-color --no-renames "$@"
+}
+
+# git counts no lines in a picture.
+is_text() {
+  case $(compare --numstat "$1" "$2" -- "$3") in
+    -*) return 1 ;;
+  esac
+}
+
+# What is new on the list of git, or written anew: the number of its content and its name.
+list_what_is_new() {
+  compare --cached --raw --no-abbrev --diff-filter=AMT -z | as_lines | awk '
+    NR % 2 { split($0, PART, " "); next }
+    PART[2] != "160000" { print PART[4] " " $0 }'
+}
+
+# --- the main line ----------------------------------------------------------------------------------------------------
+
+find_main_line() {
+  main_line=main
+  if ! there_is refs/heads/main; then
+    main_line=$(git symbolic-ref -q --short refs/remotes/origin/HEAD)
+    main_line=${main_line#origin/}
+    if [ -z "$main_line" ]; then main_line=$(git worktree list --porcelain | sed -n 's|^branch refs/heads/||p' | sed 1q); fi
+    main_line=${main_line:-main}
+  fi
+
+  this_line=$(git symbolic-ref -q --short HEAD)
+  aside=
+  [ "$this_line" = "$main_line" ] || aside="the side line \"${this_line:-without a name}\""
+}
+
+# The address of the server without the way in, as a person reads it.
+server=$(git config --get remote.origin.url | sed 's|^[a-z]*://||; s|^[^/@]*@||; s|^\([^/:]*\):|\1/|; s|\.git$||')
+theirs=   # the main line as it lies on the server
+
+# Another copy that goes by another name than origin. Several stand with commas between.
+find_other_name() {
+  other_name=$(git remote | awk 'NR > 1 { printf ", " } { printf "%s", $0 }')
+}
+
+# --- who works here ---------------------------------------------------------------------------------------------------
+# This version is for one person. In a Workspace that more people can open it must change nothing and send nothing.
+
+NOT_READY='If more people can open it: working with several people is not ready yet. It comes in a later version of House Rules.'
+
+find_me() {
+  me=$(git config user.name)
+  if [ -z "$me" ]; then
+    echo 'Not saved: git has no name to sign with. Ask the person for theirs, then in this folder: git config user.name "<name>". Save again.'
+    exit 1
+  fi
+  git config user.email >/dev/null || patient_git config user.email ""
+}
+
+# A page as it lies in the folder, or in a line of work. Nothing when there is no such line.
+page_in() {
+  case $1 in
+    folder) cat "./$2" ;;
+    ?*) git show "$1:$2" ;;
+  esac 2>/dev/null | tr -d '\r' | sed 's/ *$//'
+}
+
+# The line open=<name> in the settings is the person's word that nobody else can open this Workspace.
+says_nobody_else() {
+  is_same_name "$(page_in "$1" .githooks/settings | sed -n 's/^open=//p' | sed 1q)" "$me"
+}
+
+list_who_can_open_it() {
+  page_in "$1" .githooks/settings | sed -n 's/^open=//p'
+  page_in "$1" README.md | sed -n 's/^\*\*Open to:\*\* *//p'
+}
+
+# Everybody whom these pages name.
+list_who_is_named() {
+  list_who_can_open_it "$1"
+  page_in "$1" README.md | sed -n 's/^\*\*Says yes to[^:]*:\*\* *//p'
+}
+
+# Reads names, and leaves out the empty ones and this person's.
+without_me() {
+  while IFS= read -r name; do
+    if [ -n "$name" ] && ! is_same_name "$name" "$me"; then printf '%s\n' "$name"; fi
+  done
+}
+
+stop_when_somebody_else_is_named() {
+  if says_nobody_else "$1"; then return 0; fi
+  named=$(list_who_is_named "$1" | without_me | sed 1q)
+  [ -n "$named" ] || return 0
+  echo "$2: README.md or .githooks/settings names \"$named\", and git signs here as \"$me\". Ask the person whether this Workspace is theirs alone. If it is, and that is their name too, let git sign with it in this folder: git config user.name \"$named\". Otherwise correct the line that names it. Then save again. $NOT_READY"
+  exit 1
+}
+
+# Sets doubt: why it is not sure that this person is alone here, or nothing. Asked only when there is a server.
+find_doubt() {
+  doubt=
+  if says_nobody_else folder || says_nobody_else "$theirs"; then return 0; fi
+  if [ -z "$(list_who_can_open_it folder; list_who_can_open_it "$theirs")" ]; then
+    doubt='README.md does not say who can open this Workspace'
+    return 0
+  fi
+  wrote_too=$(git log --no-show-signature --format=%an HEAD ${theirs:+"$theirs"} | sort -u | without_me | sed 3q | awk 'NR > 1 { printf ", " } { printf "%s", $0 }')
+  [ -z "$wrote_too" ] || doubt="there is work in it signed by $wrote_too, and git signs here as $me"
+}
+
+say_how_to_settle_it() {
+  echo "Ask the person, once, whether they are the only one who can open it. If they are, write this line into .githooks/settings and save again: open=$me. $NOT_READY"
+}
+
+# --- the check before a commit ----------------------------------------------------------------------------------------
+
+# So that it also looks when somebody uses git itself. What the person set up for themselves stays.
+turn_on_the_check() {
+  if [ -n "$(git config core.hooksPath)" ] || [ ! -f .githooks/pre-commit ]; then return 0; fi
+  if [ -n "$(find "$git_folder/hooks" ! -type d ! -name '*.sample' 2>/dev/null)" ]; then return 0; fi
+  patient_git config core.hooksPath .githooks
+}
+
+# --- joining two lines of work ----------------------------------------------------------------------------------------
+
+# The same for everybody, whatever a person set up for their own work: only forward, unsaved pages put aside.
+# Each file stays where it was put, and git joins nothing by what it remembers of another time.
+# Gives 1 when it did not work, and then $temporary/said holds what git says.
+bring_together() {
+  before_it=$(git rev-parse -q --verify HEAD)
+  keep_what_git_replaces "$1"
+  let_git_join "$@"
+  joined=$?
+  if [ $joined -eq 0 ] && it_brought_nothing; then
+    patient_git reset -q --soft "$before_it"
+    let_git_join "$@"
+    joined=$?
+  fi
+  put_back_what_was_written_meanwhile
+  return $joined
+}
+
+let_git_join() {
+  patient_git -c merge.autoStash=false -c merge.directoryRenames=false -c rerere.enabled=false merge -q --no-edit --ff --commit --no-squash "$@" > "$temporary/said"
+}
+
+# Some versions of git, such as 2.39, drop all that should come in when another program uses git in the folder at that
+# moment, and say that it went well. When there was nothing to bring in, the second time gives the same.
+it_brought_nothing() {
+  there_is HEAD^2 && [ "$(git rev-parse HEAD^1)" = "$before_it" ] && compare --quiet "$before_it" HEAD
+}
+
+# git looks at a file, and a moment later it puts another one in its place. What somebody writes there in between would
+# be gone. So each of those files keeps a second name (a hard link) until git is done.
+keep_what_git_replaces() {
+  rm -rf "$kept"
+  compare --name-only -z --diff-filter=MD "HEAD...$1" 2>/dev/null | as_lines > "$temporary/replaced"
+  while IFS= read -r file; do
+    if [ ! -f "$file" ] || [ -h "$file" ]; then continue; fi
+    folder_of_it=$kept/${file%"${file##*/}"}
+    [ -d "$folder_of_it" ] || mkdir -p "$folder_of_it"
+    ln "./$file" "$folder_of_it" 2>/dev/null
+  done < "$temporary/replaced"
+}
+
+# What was written meanwhile is joined into what git put there, and waits in the folder like any other change.
+put_back_what_was_written_meanwhile() {
+  [ -d "$kept" ] || return 0
+  (
+    export GIT_INDEX_FILE="$temporary/index" GIT_WORK_TREE="$kept"
+    git read-tree "$before_it"
+    compare --name-only -z --diff-filter=M "$before_it" | as_lines
+  ) > "$temporary/meanwhile"
+  while IFS= read -r file; do
+    if [ -f "$file" ] && cmp -s "$kept/$file" "$file"; then continue; fi   # git left it alone
+    git cat-file --filters "$before_it:$file" > "$temporary/before"
+    if [ ! -f "$file" ] || ! git merge-file -q -L 'written here' -L before -L 'came in' "$kept/$file" "$temporary/before" "$file" 2>/dev/null; then
+      echo "\"$file\" was written to here while another version of it came in. Look whether both are in it."
+    else
+      echo "\"$file\" was written to here while another version of it came in. Both are in it now, and the next save takes it."
+    fi
+    place=$file
+    if [ -d "$file" ] || ! mkdir -p "$(dirname "./$file")" 2>/dev/null; then   # a folder came where the page was, or a page where its folder was
+      place="Written meanwhile $(date +%H.%M.%S) - ${file##*/}"
+      echo "What was written lies in \"$place\" now."
+    fi
+    cat "$kept/$file" > "$place"
+  done < "$temporary/meanwhile"
+  rm -rf "$kept"
+}
+
+# A file that git does not know lies only here, for example because .gitignore names it. Over such a file git writes
+# without a word. Capitals do not count, because on a Mac they make no other name.
+stop_when_something_lies_in_the_way() {
+  compare --name-only -z --diff-filter=d "HEAD...$1" 2>/dev/null | as_lines > "$temporary/coming"
+  [ -s "$temporary/coming" ] || return 0
+  git ls-files -z --others | as_lines | awk '
+    coming { path = tolower($0); FILE[path]; while (sub("/[^/]*$", "", path)) FOLDER[path]; next }
+    {
+      hit = (tolower($0) in FILE || tolower($0) in FOLDER) ? $0 : ""
+      path = $0
+      while (sub("/[^/]*$", "", path)) if (tolower(path) in FILE) hit = path
+      if (hit != "" && !SAID[hit]++) print hit
+    }' coming=1 "$temporary/coming" coming= - > "$temporary/in the way"
+  [ -s "$temporary/in the way" ] || return 0
+  while IFS= read -r file; do
+    echo "Not finished: \"$file\" lies only here, and another file comes in under that name. Give the one here another name."
+  done < "$temporary/in the way"
+  echo 'Then save again.'
+  exit 1
+}
+
+# Joins another line with this one. $2 is what a person calls it. Two versions of a page stay side by side for the agent.
+join_with() {
+  if is_in "$1" HEAD; then return 0; fi
+  stop_when_something_lies_in_the_way "$1"
+  bring_together "$1" && return 0
+  if [ -n "$(git ls-files -u)" ]; then
+    compare --name-only --diff-filter=U -z | as_lines | sort -u > "$temporary/both"
+    say_how_to_join
+  else
+    echo "Saved here only${aside:+, on $aside}. What came from $2 could not be put in:"
+    cat "$temporary/said"
+  fi
+  exit 1
+}
+
+# Names what stands in $temporary/both. Of a picture git leaves one version in the folder.
+say_how_to_join() {
+  while IFS= read -r file; do
+    if ! has_two_versions "$file"; then
+      echo "Not finished: \"$file\" was moved or taken away in one place, and worked on in another. Look at both, and leave what should stay."
+    elif is_text HEAD MERGE_HEAD "$file"; then
+      echo "Not finished: \"$file\" has two versions side by side. Join them and keep what stands in both."
+    else
+      echo "Not finished: \"$file\" has two versions, and it is no page that anybody could join. One of them lies in the folder. Ask the person which one stays. The other one comes with: git checkout --theirs -- \"$file\". Name the file when you save."
+    fi
+  done < "$temporary/both"
+  echo 'Then save again.'
+}
+
+has_two_versions() {
+  git cat-file -e ":2:$1" 2>/dev/null && git cat-file -e ":3:$1" 2>/dev/null
+}
+
+# Another conversation that saves must not decide which picture stays.
+stop_before_a_choice() {
+  printf '%s\n' "$@" > "$temporary/named"
+  compare --name-only --diff-filter=U -z | as_lines | sort -u | while IFS= read -r file; do
+    if has_two_versions "$file" && ! is_text HEAD MERGE_HEAD "$file" && ! stands_in "$file" "$temporary/named"; then printf '%s\n' "$file"; fi
+  done > "$temporary/both"
+  [ -s "$temporary/both" ] || return 0
+  say_how_to_join
+  exit 1
+}
+
+# --- a copy of the folder, on a side line -----------------------------------------------------------------------------
+
+join_main_line_of_this_computer() {
+  if [ -n "$aside" ] && there_is "refs/heads/$main_line"; then join_with "refs/heads/$main_line" "$main_line"; fi
+}
+
+# The folder that stands on the main line, if there is one on this computer.
+folder_of_main_line() {
+  git worktree list --porcelain | awk -v line="branch refs/heads/$main_line" '
+    /^worktree / { folder = substr($0, length("worktree ") + 1) }
+    $0 == line { print folder; exit }'
+}
+
+# Puts the work of a side line onto the main line on this computer. Sets where_it_stands, the sentence about it.
+bring_to_main_line() {
+  folder=$(folder_of_main_line)
+  copy="This folder is only a copy of the Workspace, on $aside."
+
+  if [ -z "$folder" ]; then
+    if patient_git fetch -q . "HEAD:refs/heads/$main_line" > "$temporary/said" && stand_on_main_line; then
+      where_it_stands="This folder stood on $aside. What you saved stands on $main_line now."
+      return
+    fi
+  elif saved=$(git rev-parse HEAD) && (cd "$folder" && bring_together "$saved" --ff-only --no-overwrite-ignore); then
+    where_it_stands="$copy What you saved stands on $main_line now, in $folder. Work there from now on."
+    return
+  elif [ -n "$is_on_server" ]; then
+    where_it_stands="$copy What you saved stands on $main_line there. $folder does not show it yet, because of unsaved changes in it: save there too, and work there from now on."
+    return
+  fi
+
+  echo "Saved only on $aside, and NOT on $main_line${folder:+ in $folder}: nobody looks for it here. ${folder:+Save there, then here again. }Git says:"
+  cat "$temporary/said"
+  exit 1
+}
+
+# A copy of the folder has a file .git and stays on its own line: its agent program made it so.
+stand_on_main_line() {
+  [ -f .git ] || patient_git checkout -q "$main_line" > "$temporary/said"
+}
+
+# --- the server -------------------------------------------------------------------------------------------------------
+
+# Brings the main line of the server here, beside ours, and sets theirs. Gives 1 when the server does not answer.
+ask_the_server() {
+  fetch_line "$main_line" && theirs=refs/remotes/origin/$main_line && return 0
+  lines_there=$(git ls-remote --symref origin HEAD "refs/heads/$main_line" 2>/dev/null) || return 1
+  case $lines_there in
+    *"	refs/heads/$main_line"*) return 1 ;;   # it is there, and only this time it did not come
+  esac
+  theirs=
+  now_called=$(printf '%s\n' "$lines_there" | awk '$1 == "ref:" && $3 == "HEAD" { sub("^refs/heads/", "", $2); print $2 }')
+  fetch_line "$now_called"
+  if ! git merge-base HEAD "refs/remotes/origin/$now_called" >/dev/null 2>&1; then return 0; fi   # nothing of ours lies there yet
+
+  # Under the old name nothing may go out any more.
+  echo "NOT sent, and nothing was brought in: on $server the main line is called $now_called now. What was saved is kept here. In the folder of the Workspace: git branch -m \"$main_line\" \"$now_called\" && git remote set-head origin \"$now_called\". Then save again."
+  exit 1
+}
+
+fetch_line() {
+  patient_git fetch -q --no-tags --no-prune origin "+refs/heads/$1:refs/remotes/origin/$1" >/dev/null
+}
+
+send_main_line() {
+  patient_git push -q --no-follow-tags origin "HEAD:refs/heads/$main_line" >/dev/null
+}
+
+# Sets sent, the end of the sentence "Saved", and is_on_server. Another laptop may send at the same moment. Then its work
+# comes in first, and ours goes out after that.
+send_it() {
+  is_on_server=
+  if [ -z "$server" ]; then
+    find_other_name
+    sent=${other_name:+" here only: the other copy is called $other_name, and only \`origin\` is sent to"}
+    return 0
+  fi
+
+  seen=nothing
+  for attempt in 1 2 3 4 5 6 7 8 9; do
+    if ! ask_the_server; then
+      sent=" here. $server does not answer; the next save sends it"
+      return 0
+    fi
+    now=$(git rev-parse -q --verify "$theirs")
+    if [ "$now" = "$seen" ]; then break; fi   # nobody was quicker, so it was refused
+    seen=$now
+
+    stop_when_somebody_else_is_named "$theirs" 'Saved here only, and nothing was brought in or sent'
+    find_doubt
+    if [ -n "$doubt" ]; then
+      sent=" here only, and nothing was brought in or sent, because $doubt"
+      return 0
+    fi
+
+    if [ -n "$theirs" ]; then join_with "$theirs" "$server"; fi
+    if is_in HEAD "$theirs" || send_main_line; then   # it may have taken the work before, and its answer got lost
+      is_on_server=1
+      sent=" and sent to $server"
+      return 0
+    fi
+  done
+  sent=" here. $server did not take it; the next save tries again"
+}
+
+# --- bringing it up to date -------------------------------------------------------------------------------------------
+
+bring_up_to_date() {
+  if there_is MERGE_HEAD; then
+    echo 'Not brought up to date: two versions are still being joined here. Finish that and save first.'
+    exit 1
+  fi
+  if [ -z "$server" ] && [ -z "$aside" ]; then
+    find_other_name
+    if [ -z "$other_name" ]; then echo 'There is no other copy.'
+    else echo "Nothing was brought in: the other copy is called $other_name, and only \`origin\` is asked."; fi
+    exit 0
+  fi
+  if [ -n "$server" ]; then
+    if ! ask_the_server; then
+      echo "$server does not answer. This is the copy of $(git log -1 --no-show-signature --format=%cd --date=format:'%Y.%m.%d %H:%M')."
+      exit 0
+    fi
+    stop_when_somebody_else_is_named "$theirs" 'Nothing was brought in'
+    find_doubt
+    if [ -n "$doubt" ]; then
+      echo "Nothing was brought in, because $doubt. $(say_how_to_settle_it)"
+      exit 1
+    fi
+  fi
+  if [ -n "$aside" ]; then bring_in "refs/heads/$main_line"; fi
+  if [ -n "$theirs" ]; then bring_in "$theirs"; fi
+  echo "Up to date with ${server:-$main_line}."
+}
+
+bring_in() {
+  if ! there_is "$1" || is_in "$1" HEAD; then return 0; fi
+  stop_when_something_lies_in_the_way "$1"
+  bring_together "$1" && return 0
+  git merge --abort 2>/dev/null
+  echo 'Save first: that joins your changes with theirs.'
+  exit 1
+}
+
+# --- choosing what is saved -------------------------------------------------------------------------------------------
+
+# Everything, except folders with a git of their own: git would put in an empty folder instead of what is in them.
+choose_everything() {
+  git ls-files -z -o --exclude-standard | as_lines | sed -n 's|/$||p' > "$temporary/own"
+  while IFS= read -r folder; do
+    if stands_in "$folder" "$told"; then continue; fi
+    printf '%s\n' "$folder" >> "$told"
+    echo "Left out: \"$folder\" has a git of its own, so nothing in it is saved here. Tell the person."
+  done < "$temporary/own"
+  (GIT_LITERAL_PATHSPECS=0; patient_git add -A -- $(everything_but_those)) || not_saved
+}
+
+everything_but_those() {
+  echo .
+  sed 's/^/:(exclude,literal)/' "$temporary/own"
+}
+
+leave_out_large_files() {
+  list_what_is_new | git cat-file --batch-check='%(objectsize) %(rest)' | awk -v most=$LARGEST '$1 + 0 > most' | while IFS=' ' read -r size file; do
+    if is_kept_already "$(git rev-parse ":$file")"; then continue; fi
+    patient_git reset -q -- "$file"
+    if ! git cat-file -e "HEAD:$file" 2>/dev/null; then
+      leave_out_large_file "$file" "$size"
+      patient_git add .gitignore
+    elif ! stands_in "$file" "$told"; then
+      printf '%s\n' "$file" >> "$told"
+      echo "Left out: \"$file\" has grown to $(megabytes "$size") MB. The last smaller version is kept, newer ones are not. Tell the person."
+    fi
+  done
+}
+
+# Whether everybody has this content, under whatever name. Somebody brought it in with git itself.
+is_kept_already() {
+  { git ls-tree -r HEAD; git ls-tree -r MERGE_HEAD; } 2>/dev/null | grep -q " $1	"
+}
+
+leave_out_large_file() {
+  if [ -n "$(tail -c 1 .gitignore 2>/dev/null)" ]; then echo >> .gitignore; fi   # its last line may have no end
+  as_ignored "$1" >> .gitignore
+  echo "Left out: \"$1\" has $(megabytes "$2") MB. It stays where it is, and no earlier version of it is kept. Tell the person."
+}
+
+megabytes() {
+  echo $((($1 + 1048575) / 1048576))
+}
+
+# A name as a line of .gitignore: a star, a bracket and a space at the end would mean something else there.
+as_ignored() {
+  printf '/%s\n' "$1" | sed 's/[][*?\\]/\\&/g; s/ $/\\ /'
+}
+
+# What this Workspace itself ignores is no news, with one exception: a small file under the name of one that was too large
+# once. And a person may have told their own git to pass over some files everywhere.
+say_what_git_ignores() {
+  : > "$temporary/ignored"
+  git ls-files -z --others --ignored --exclude-standard --directory | GIT_LITERAL_PATHSPECS=0 git check-ignore -v -z --stdin | as_lines |
+    while IFS= read -r list && read -r _ && IFS= read -r pattern && IFS= read -r file; do
+      if stands_in "$file" "$told"; then continue; fi
+      case $list:$pattern in
+        .gitignore:/*)
+          is_small_now "$file" && [ "$pattern" = "$(as_ignored "$file")" ] || continue
+          echo "Left out: \"$file\". .gitignore names it, as it does with a file that is too large. This one is not. If nobody wrote that line on purpose, take it out and save again."
+          ;;
+        .gitignore:* | */.gitignore:* | "$git_folder/info/exclude":*) continue ;;
+        *) printf '%s\n' "$file \"$pattern\"" >> "$temporary/ignored" ;;
+      esac
+      printf '%s\n' "$file" >> "$told"
+    done
+  [ -s "$temporary/ignored" ] || return 0
+  number=$(($(wc -l < "$temporary/ignored")))
+  echo "Left out, because the person's own git ignores them, so no version of them is kept ($number). The name, and the line that ignores it:"
+  sed 5q "$temporary/ignored"
+  [ $number -le 5 ] || echo "and $((number - 5)) more"
+  echo 'Tell the person. If they want one of them saved, that line with ! before it lets it in, in .gitignore here.'
+}
+
+is_small_now() {
+  [ -f "$1" ] && [ "$(wc -c < "$1")" -le $LARGEST ]
+}
+
+# --- saving -----------------------------------------------------------------------------------------------------------
+
+commit_it() {
+  if compare --cached --quiet && [ -z "$is_joining" ]; then return 0; fi
+  if [ "$(git config core.hooksPath)" != .githooks ]; then   # the person has checks of their own, so git does not ask ours
+    sh "$own_folder/pre-commit" || not_saved
+  fi
+  patient_git commit -q --cleanup=whitespace -m "$words" > "$temporary/said" && return 0
+  if [ -z "$is_joining" ] && compare --cached --quiet; then return 0; fi   # another program of the person's was quicker
+  cat "$temporary/said"
+  not_saved
+}
+
+not_saved() {
+  echo 'Not saved. Mend what is named above and save again.'
+  exit 1
+}
+
+save() {
+  is_joining=
+  if there_is MERGE_HEAD; then is_joining=1; fi
+  if [ -n "$is_joining" ]; then stop_before_a_choice "$@"; fi
+  doubt=
+  told=$(git rev-parse --git-path told)   # what was left out before, so that it is said once
+  touch "$told"
+
+  choose_everything
+  leave_out_large_files
+  commit_it
+  join_main_line_of_this_computer
+  send_it
+  where_it_stands=
+  if [ -n "$aside" ]; then bring_to_main_line; fi
+
+  echo "Saved$sent."
+  if [ -n "$doubt" ]; then say_how_to_settle_it; fi
+  say_what_git_ignores
+  if [ -n "$where_it_stands" ]; then echo "$where_it_stands"; fi
+}
+
+# --- what was asked for -----------------------------------------------------------------------------------------------
+
+take_lock
+find_main_line   # only now: another save may have moved it while this one waited
+find_me
+stop_when_somebody_else_is_named folder 'Nothing was saved, brought in or sent'
+turn_on_the_check
+
+case $request in
+  --update)
+    bring_up_to_date
+    ;;
+  --*)
+    echo "Nothing was done: there is no $request. There is only --update."
+    exit 1
+    ;;
+  *)
+    words=$(first_line "$request")
+    if [ -z "$words" ]; then
+      echo 'Not saved: say what changed, in one line.'
+      exit 1
+    fi
+    shift
+    save "$@"
+    ;;
+esac
+exit 0

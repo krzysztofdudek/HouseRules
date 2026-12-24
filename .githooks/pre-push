@@ -1,0 +1,172 @@
+#!/bin/sh
+# Before anything leaves this repository: no word of a private list in what is sent. The whole world sees every push.
+# The list lies outside the repository, one word or name a line: ~/.config/private-names
+#
+# git starts this with the name of the server and its address, and writes one line for each thing that is sent:
+#   <branch or tag here> <its commit> <branch or tag there> <the commit there>
+
+LC_ALL=C
+export LC_ALL
+server=${2:-origin}
+list=${HOUSE_RULES_PRIVATE_NAMES:-$HOME/.config/private-names}
+A_COMMENT='^#'
+AN_EMPTY_LINE='^[[:space:]]*$'
+
+if ! grep -qsv -e "$A_COMMENT" -e "$AN_EMPTY_LINE" "$list"; then
+  [ "$(git config house-rules.private-names)" != none ] || exit 0
+  echo "Not sent: there is no list of private names in $list, so nobody can say that none is in here."
+  echo 'Somebody who has none to keep back says so once for this copy: git config house-rules.private-names none'
+  exit 1
+fi
+
+temporary=$(mktemp -d) && echo x > "$temporary/found" || {
+  echo 'Not sent: the temporary folder cannot be written to, so nothing could be looked at.'
+  exit 1
+}
+trap 'rm -rf "$temporary"' EXIT
+grep -v -e "$A_COMMENT" -e "$AN_EMPTY_LINE" "$list" > "$temporary/names"
+refused=0
+
+# --- finding a name in a text -----------------------------------------------------------------------------------------
+
+# Reads the names, then a text, and prints the numbers of the lines that hold one. Each line is read three times, together
+# with the end of the line before it, because a name may be broken over two lines.
+cat > "$temporary/find.awk" <<'AWK'
+# Small letters and single spaces. The bytes are quotes, dashes and spaces that are not on a keyboard.
+function plain(text) {
+  text = tolower(text)
+  gsub(/\302[\200-\277]|\342\200[\200-\277]/, " ", text)
+  gsub(/[^a-z0-9\200-\377]+/, " ", text)
+  return text
+}
+
+# TideBook taken apart: "tide book".
+function apart(text,   done) {
+  done = ""
+  while (match(text, /[a-z][A-Z]|[a-zA-Z][0-9]|[0-9][a-zA-Z]/)) {
+    done = done substr(text, 1, RSTART) " "
+    text = substr(text, RSTART + 1)
+  }
+  return plain(done text)
+}
+
+# tide-book put together: "tidebook".
+function together(text) {
+  gsub(/[-_.]|\342\200[\220-\225]/, "", text)
+  return plain(text)
+}
+
+function add_name(name) {
+  gsub(/^ +| +$/, "", name)
+  if (name != "") NAME[++NAMES] = " " name " "
+}
+
+FNR == NR {
+  add_name(plain($0))
+  add_name(apart($0))
+  name = plain($0)
+  if (gsub(/ /, "", name)) add_name(name)
+  next
+}
+
+{
+  as_it_stands = plain($0)
+  taken_apart = apart($0)
+  text = " " before " " as_it_stands "  |  " before_apart " " taken_apart "  |  " together($0) " "
+  gsub(/ +/, " ", text)
+  for (i = 1; i <= NAMES; i++) {
+    if (!index(text, NAME[i])) continue
+    print FNR
+    if (++found == 5) exit
+    break
+  }
+  before = as_it_stands
+  before_apart = taken_apart
+}
+AWK
+
+# Writes the lines of $temporary/text that hold a name into $temporary/found. Gives 2 when it cannot be read.
+holds_a_name() {
+  tr -d '\000' < "$temporary/text" | awk -f "$temporary/find.awk" "$temporary/names" - > "$temporary/found" || return 2
+  [ -s "$temporary/found" ]
+}
+
+# Looks into $temporary/text. $1 says what that is, for the person. The name itself is never shown.
+look_into() {
+  holds_a_name
+  if [ $? -eq 2 ]; then
+    echo "$1 could not be read."
+    refused=1
+  fi
+  [ -s "$temporary/found" ] || return 0
+  refused=1
+  while read -r line; do
+    echo "A private name in $1, line $line."
+  done < "$temporary/found"
+}
+
+# --- what is sent -----------------------------------------------------------------------------------------------------
+
+look_into_tag() {
+  object=$1
+  while [ "$(git cat-file -t "$object")" = tag ]; do
+    git cat-file -p "$object" > "$temporary/text"
+    look_into 'the text of a tag'
+    object=$(sed -n 's/^object //p' "$temporary/text" | sed 1q)
+  done
+}
+
+look_into_commit() {
+  commit=$1
+  short_number=$(git rev-parse --short "$commit")
+  git log -1 --format='%an%n%ae%n%cn%n%ce%n%B' "$commit" > "$temporary/text"
+  look_into "the message or the author of $short_number"
+
+  git diff-tree --root -r --no-commit-id --name-only -z -m "$commit" | tr '\0' '\n' | sort -u > "$temporary/files"
+  cp "$temporary/files" "$temporary/text"
+  look_into "the file names of $short_number"
+
+  if [ "$(git diff-tree --root -r --no-commit-id --name-only -z -m "$commit" | tr -cd '\n' | wc -c)" -gt 0 ]; then
+    echo "A file of $short_number has a line break in its name, so nobody can look into it. Give it another name."
+    refused=1
+  fi
+
+  while IFS= read -r file; do
+    printf '%s\n' "$file" > "$temporary/text"
+    holds_a_name
+    if [ $? -eq 1 ]; then shown=$file; else shown="a file of $short_number"; fi
+    # A file that this commit takes away has no text.
+    git show "$commit:$file" > "$temporary/text" 2>/dev/null || continue
+    look_into "$shown"
+  done < "$temporary/files"
+}
+
+# The server says itself which commits it has. What this copy remembers of it does not count: behind the same name there
+# may be a new address by now.
+git ls-remote "$server" </dev/null 2>/dev/null | cut -f1 |
+  git cat-file --batch-check='%(objectname)' | sed '/ missing$/d; s/^/^/' > "$temporary/already_there"
+
+# Every commit that leads to $1 and is not on the server yet.
+commits_to_send() {
+  { echo "$1"; cat "$temporary/already_there"; } | git rev-list --stdin 2>/dev/null || git rev-list "$1"
+}
+
+while read -r name_here new_commit name_there _; do
+  case $new_commit in
+    *[!0]*) ;;
+    *) continue ;;   # only zeros: something is deleted there, and nothing is sent
+  esac
+  printf '%s\n' "$name_here" "$name_there" > "$temporary/text"
+  look_into 'the name of a branch or a tag'
+  look_into_tag "$new_commit"
+  commits_to_send "$new_commit" > "$temporary/commits"
+  while read -r one; do
+    look_into_commit "$one"
+  done < "$temporary/commits"
+done
+
+if [ $refused -ne 0 ]; then
+  echo 'Not sent. The word itself is not shown here. Take it out of every commit named above, not only the last one.'
+  exit 1
+fi
+exit 0

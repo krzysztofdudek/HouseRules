@@ -1,0 +1,286 @@
+#!/bin/sh
+# whose "<file or folder>" ["<place it should go to>"]   says whose a thing is, and whether it may leave
+# whose --facts "<file or folder>" ["<place>"]           the same as lines for a program: the tests read them
+# whose --card "<folder>"                                the same without a look at what is in the folder: list reads them
+#
+# This program looks at the disk and asks git and ssh. What the cards say about it, cards.awk and whose.awk work out.
+
+LC_ALL=C
+export LC_ALL
+unset CDPATH GIT_DIR GIT_WORK_TREE GIT_COMMON_DIR GIT_INDEX_FILE
+
+programs=$(cd "$(dirname "$0")" && pwd) || exit 1
+home=$(cd "$HOME" && pwd -P) || exit 1
+areas=$HOME/.config/areas
+tab=$(printf '\t')
+
+# --- where a thing lies -----------------------------------------------------------------------------------------------
+
+# ~/Studio with the home folder written out.
+with_home() {
+  case $1 in
+    "~") printf '%s\n' "$HOME" ;;
+    "~/"*) printf '%s\n' "$HOME/${1#"~/"}" ;;
+    *) printf '%s\n' "$1" ;;
+  esac
+}
+
+# The path once every link on the way is followed. A Mac did not always have a command for that.
+real_path() {
+  path=$1
+  case $path in
+    /*) ;;
+    *) path=$PWD/$path ;;
+  esac
+
+  links=0
+  while [ -L "$path" ]; do
+    links=$((links + 1))
+    [ $links -lt 40 ] || return 1
+    target=$(readlink "$path") || return 1
+    case $target in
+      /*) path=$target ;;
+      *) path=${path%/*}/$target ;;
+    esac
+  done
+
+  if [ -d "$path" ]; then
+    (cd "$path" 2>/dev/null && pwd -P)
+    return
+  fi
+  [ -e "$path" ] || return 1
+  folder=$(cd "${path%/*}/" 2>/dev/null && pwd -P) || return 1
+  printf '%s\n' "${folder%/}/${path##*/}"
+}
+
+# The repository a path lies in. The home folder itself is not looked at as one.
+repository_around() {
+  up=$1
+  while [ -n "$up" ] && [ "$up" != "$home" ]; do
+    if [ -e "$up/.git" ]; then
+      printf '%s\n' "$up"
+      return
+    fi
+    up=${up%/*}
+  done
+}
+
+# --- addresses --------------------------------------------------------------------------------------------------------
+
+# An address may name a shortcut from the person's ssh settings. This prints it with the real server, when that differs.
+with_real_server() {
+  case $1 in
+    ssh://*)
+      server=${1#ssh://}
+      path_there=/${server#*/}
+      server=${server%%/*}
+      ;;
+    *://* | /* | ./* | ../*)
+      return
+      ;;
+    *:*)
+      server=${1%%:*}
+      path_there=/${1#*:}
+      ;;
+    *)
+      return
+      ;;
+  esac
+  server=${server##*@}
+  server=${server%%:*}
+  case $server in
+    '' | -* | *[!A-Za-z0-9._-]*) return ;;
+  esac
+
+  real_server=$(ssh -G "$server" 2>/dev/null </dev/null | sed -n 's/^hostname //p' | sed 1q)
+  if [ -n "$real_server" ] && [ "$real_server" != "$server" ]; then
+    printf 'ssh://%s%s\n' "$real_server" "$path_there"
+  fi
+}
+
+# Without its command line tools a Mac has a git that opens a window instead of answering.
+git_answers() {
+  command -v git >/dev/null 2>&1 || return 1
+  [ "$(uname)" = Darwin ] || return 0
+  [ "$(command -v git)" = /usr/bin/git ] || return 0
+  xcode-select -p >/dev/null 2>&1
+}
+
+# A repository with every address it has. One that cannot be read is said to be closed.
+tell_repository() {
+  if [ -z "$has_git" ] || ! remotes=$(git -C "$1" remote -v 2>/dev/null); then
+    printf 'closed\t%s\n' "$1"
+    return
+  fi
+  printf 'repository\t%s\n' "$1"
+  [ -n "$remotes" ] || return 0
+  # git prints: origin <tab> address (fetch) [and what it leaves out of a partial copy]
+  printf '%s\n' "$remotes" |
+    sed "s/^[^$tab]*$tab//; s/ ([a-z]*)\( \[.*\]\)\{0,1\}\$//" |
+    sort -u |
+    while IFS= read -r address; do
+      printf 'at\t%s\n' "$address"
+      other=$(with_real_server "$address")
+      [ -z "$other" ] || printf 'at\t%s\n' "$other"
+    done
+}
+
+# --- what is in a folder ----------------------------------------------------------------------------------------------
+
+# What in a folder needs a look of its own: repositories, and links that lead out of it.
+# $1 is the folder, $2 how many links led here. The loop runs in a shell of its own, so a call inside it changes nothing here.
+tell_inside() {
+  {
+    find "$1" \( -name .git -prune -o -type l \) -print || echo unsure
+  } | while IFS= read -r found; do
+    case $found in
+      "$thing/.git") ;;
+      unsure) echo unsure ;;
+      */.git) tell_repository "${found%/.git}" ;;
+      *) tell_link "$found" "$1" "$2" ;;
+    esac
+  done
+}
+
+tell_link() {
+  leads_to=$(real_path "$1") || return 0
+  case $leads_to/ in
+    "$thing"/* | "$2"/*) return 0 ;;
+  esac
+  around=$(repository_around "$leads_to")
+  [ -z "$around" ] || tell_repository "$around"
+
+  if [ ! -d "$leads_to" ]; then
+    printf 'link\t%s\t%s\n' "$leads_to" "${1##*/}"
+  elif [ "$3" -lt 5 ]; then
+    printf 'also\t%s\n' "$leads_to"
+    tell_inside "$leads_to" $(($3 + 1))
+  else
+    echo unsure
+  fi
+}
+
+# --- the cards --------------------------------------------------------------------------------------------------------
+
+# Reads what this program found from its input. The words are the files of the cards.
+answer() {
+  HERE=$home TO=$to COMPUTER=$computer FACTS=$facts QUICK=$quick ASK=$ask GIVEN=$given LED=$led \
+    awk -f "$programs/letters.awk" -f "$programs/json.awk" -f "$programs/cards.awk" -f "$programs/whose.awk" - "$@"
+}
+
+# Where the folders of the cards really lie: one of them may be a link.
+tell_folders_of_cards() {
+  ask=folders answer "$@" </dev/null | while IFS= read -r written; do
+    written=${written%/\*\*}
+    folder=$(with_home "$written")
+    [ -d "$folder" ] && printf 'folder\t%s\t%s\n' "$written" "$(real_path "$folder")"
+  done
+}
+
+# Everything that is there, in the order in which whose.awk needs it.
+tell_everything() {
+  tell_folders_of_cards "$@"
+  if [ -n "$to" ]; then
+    other=$(with_real_server "$to")
+    [ -z "$other" ] || printf 'to\t%s\n' "$other"
+  fi
+  echo cards
+
+  around=$(repository_around "$thing")
+  [ -z "$around" ] || tell_repository "$around"
+  inside=
+  if [ -d "$thing" ] && wants_a_look_inside; then inside=$(tell_inside "$thing" 1); fi
+  [ -z "$inside" ] || printf '%s\n' "$inside"
+  printf 'thing\t%s\n' "$thing"
+  if [ -d "$thing" ] && [ -n "$to" ]; then tell_every_path "$inside"; fi
+}
+
+# To look through a whole home folder takes too long, so only a question with a place does that.
+wants_a_look_inside() {
+  [ -n "$to" ] && return 0
+  [ -z "$quick" ] && [ "$thing" != "$home" ]
+}
+
+# Every path in the thing and in the folders that its links lead to.
+tell_every_path() {
+  {
+    printf '%s\n' "$thing"
+    printf '%s\n' "$1" | sed -n "s/^also$tab//p"
+  } | while IFS= read -r folder; do
+    find "$folder" -name .git -prune -o -print
+  done
+}
+
+# --- the question -----------------------------------------------------------------------------------------------------
+
+facts=
+quick=
+case ${1:-} in
+  --facts)
+    facts=1
+    shift
+    ;;
+  --card)
+    facts=1
+    quick=1
+    shift
+    ;;
+esac
+if [ $# -eq 0 ]; then
+  echo 'whose "<file or folder>" ["<place it should go to>"]'
+  exit 1
+fi
+if [ $# -gt 2 ]; then
+  echo "whose takes one thing and one place, and here are $# words. Put each of them in quotes."
+  exit 1
+fi
+asked=$1
+to=${2:-}
+
+thing=$(with_home "$asked")
+if [ -L "$thing" ] && [ ! -e "$thing" ]; then
+  echo "$asked is a link that leads nowhere."
+  exit 1
+fi
+if [ ! -e "$thing" ]; then
+  echo "There is no $asked."
+  exit 1
+fi
+case $thing in
+  /*) written_out=${thing%/} ;;
+  *) written_out=$PWD/$thing ;;
+esac
+thing=$(real_path "$thing")
+if [ -z "$thing" ]; then
+  echo "$asked cannot be opened."
+  exit 1
+fi
+
+# The name the thing was called by counts too, and when that is a link the answer says where it leads.
+given=${written_out##*/}
+led=
+if [ "$(real_path "${written_out%/*}/")/$given" != "$thing" ]; then
+  case $given in
+    . | ..) ;;
+    *) led=1 ;;
+  esac
+fi
+
+computer='this computer'
+if [ -s "$areas/This computer.txt" ]; then computer=$(sed 1q "$areas/This computer.txt" | tr -d '\r'); fi
+has_git=
+if git_answers; then has_git=1; fi
+ask=
+
+# A card saved as .json.txt, or a link that leads nowhere, is still a card: one that cannot be read.
+set --
+for card in "$areas"/*.[Jj][Ss][Oo][Nn]*; do
+  if [ -f "$card" ] || [ -L "$card" ]; then set -- "$@" "$card"; fi
+done
+
+# Nobody can say that there is no card in a folder that cannot be opened. So it counts as one card that cannot be read.
+if [ -e "$areas" ] || [ -L "$areas" ]; then
+  if [ ! -d "$areas" ] || [ ! -r "$areas" ] || [ ! -x "$areas" ]; then set -- "$areas/*"; fi
+fi
+
+tell_everything "$@" 2>/dev/null | answer "$@"

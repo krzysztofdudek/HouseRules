@@ -1,0 +1,21 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "house-rules",
+  "version": "0.0.1",
+  "description": "How agents and the people who work with them work: whose work something is, what is written down, who decides, who leads.",
+  "author": {
+    "name": "Krzysztof Dudek",
+    "url": "https://github.com/krzysztofdudek"
+  },
+  "homepage": "https://github.com/krzysztofdudek/HouseRules",
+  "repository": "https://github.com/krzysztofdudek/HouseRules.git",
+  "license": "MIT",
+  "extensions": {
+    "com.openai": {
+      "hooks": "./hooks/codex.json",
+      "interface": {
+        "displayName": "House Rules"
+      }
+    }
+  }
+}

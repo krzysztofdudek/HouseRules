@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      {
+        "type": "command",
+        "bash": "sh \"${PLUGIN_ROOT}/programs/start\" copilot rules",
+        "timeoutSec": 10
+      },
+      {
+        "type": "command",
+        "bash": "sh \"${PLUGIN_ROOT}/programs/start\" copilot list",
+        "timeoutSec": 10
+      }
+    ]
+  }
+}

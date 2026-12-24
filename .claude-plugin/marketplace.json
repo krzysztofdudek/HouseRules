@@ -1,0 +1,13 @@
+{
+  "name": "house-rules-marketplace",
+  "owner": {
+    "name": "Krzysztof Dudek"
+  },
+  "plugins": [
+    {
+      "name": "house-rules",
+      "source": "./",
+      "description": "How agents and the people who work with them work: whose work something is, what is written down, who decides, who leads."
+    }
+  ]
+}

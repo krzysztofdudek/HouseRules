@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "The card of a computer, form 1",
+  "description": "It lies in the map. What it does not say is not allowed. A password or a key never stands on it.",
+  "type": "object",
+  "required": [
+    "computer",
+    "name"
+  ],
+  "properties": {
+    "computer": {
+      "const": 1,
+      "description": "The form of the card."
+    },
+    "name": {
+      "type": "string",
+      "pattern": "\\S",
+      "description": "What the cards of the areas call it.",
+      "not": {
+        "const": "this computer"
+      }
+    },
+    "reach": {
+      "type": "object",
+      "properties": {
+        "tailnet": {
+          "type": "string",
+          "pattern": "\\S",
+          "description": "Its name in the person's private network."
+        },
+        "on": {
+          "type": "string",
+          "pattern": "\\S",
+          "description": "The computer that a virtual one lives on. It sleeps when that one does."
+        },
+        "ssh": {
+          "type": "string",
+          "pattern": "\\S",
+          "description": "Its name for ssh, as long as a building block still uses it."
+        }
+      },
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "How the other computers get to it."
+    },
+    "system": {
+      "enum": [
+        "linux",
+        "macos"
+      ],
+      "description": "What runs on it."
+    },
+    "always_on": {
+      "type": "boolean",
+      "description": "true: when it is silent, something is broken. false: it may sleep."
+    },
+    "works_for": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "description": "The areas whose work agents do on it."
+    },
+    "holds": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "description": "The areas whose things it only keeps."
+    },
+    "reaches": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "description": "The computers whose conversations its agents may write to. Both cards have to name each other."
+    },
+    "bricks": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "description": "Words the block knows."
+      },
+      "description": "The building blocks on it, and what each does there."
+    },
+    "limits": {
+      "type": "object",
+      "properties": {
+        "disk_free_gb": {
+          "type": "number",
+          "minimum": 0,
+          "description": "A warning comes when less room than this is free."
+        }
+      },
+      "description": "What it must not fall below."
+    }
+  }
+}

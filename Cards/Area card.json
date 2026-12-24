@@ -1,0 +1,208 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "The card of an area, form 1",
+  "description": "What a card does not say is not allowed. A field that is not named here belongs to a building block: skip it. A card on a computer has to fit this form, a card in a map also \"#/$defs/in a map\". Its file is called <name>.json. When both can be read and differ, name counts, and the name of the file only for a card that cannot be read.",
+  "type": "object",
+  "required": [
+    "area",
+    "name"
+  ],
+  "properties": {
+    "area": {
+      "const": 1,
+      "description": "The form of the card. A tool that does not know the number cannot read the card."
+    },
+    "name": {
+      "type": "string",
+      "pattern": "\\S",
+      "description": "Whose work it is."
+    },
+    "kind": {
+      "enum": [
+        "own",
+        "client"
+      ],
+      "default": "client",
+      "description": "The person's own work, or somebody else's. A card without it counts as a client's, so the first card on a computer that has none says own. A client's card is put on that client's computer beforehand."
+    },
+    "here": {
+      "enum": [
+        "works for",
+        "holds"
+      ],
+      "description": "Whether agents work on it on this computer, or the computer only keeps its things. Written by what puts the card on the computer."
+    },
+    "lead": {
+      "type": "string",
+      "pattern": "\\S",
+      "description": "A person, or the title of a conversation."
+    },
+    "recognise": {
+      "type": "object",
+      "description": "What shows that a thing is theirs. No other field may stand in here: a misspelt one would let a thing go, so a card with one cannot be read.",
+      "properties": {
+        "folders": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "description": "~/Studio/** is the folder with everything in it."
+        },
+        "repositories": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "description": "Addresses without the way in: git.example.org/saltmere/*."
+        },
+        "words": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "description": "Words in a name. Capitals and accents make no difference. A person with several computers gives their own area words too: no line of their rules that holds one goes to a client's computer."
+        },
+        "computers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "description": "Computers whose work is theirs unless another card claims the thing."
+        }
+      },
+      "additionalProperties": false
+    },
+    "agents_on": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "description": "The computers where agents may work on it. \"this computer\" is a reserved word for a laptop that has no other name. It also lets the agents of that computer read the archive of the area there."
+    },
+    "heavy_on": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "description": "The computers that may take its heavy work."
+    },
+    "rented": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether heavy work may go to a rented computer."
+    },
+    "stays": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "description": "The repositories that do not go away with heavy work."
+    },
+    "as_you": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "description": "The repositories whose heavy commands run in the person's own folder, with their keys, because they cannot run as a job. Only the card says it, never a file in a repository."
+    },
+    "send_to": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "description": "The places a result may go to without a question."
+    },
+    "read_by": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "description": "The computers that may read its questions, jobs and archive, and \"owner\", the person whose cards these are. A name in here is always a computer, never an area: whoever means an area writes the names of its computers."
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "kind",
+          "on"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "pattern": "\\S",
+            "description": "What is brought, in the words of Records Room."
+          },
+          "on": {
+            "type": "string",
+            "pattern": "\\S",
+            "description": "The one computer that brings it."
+          }
+        }
+      },
+      "description": "A field of Records Room: which computer brings each kind of source to the archive. \"this computer\" may stand in \"on\", on a card written on that computer itself. It says who brings something and gives no right to read."
+    },
+    "seen_outside": {
+      "enum": [
+        "nothing",
+        "counts",
+        "all"
+      ],
+      "default": "nothing",
+      "description": "What others see of it."
+    },
+    "workspace_folder": {
+      "type": "string",
+      "pattern": "\\S",
+      "description": "The folder with its topics on this computer."
+    }
+  },
+  "examples": [
+    {
+      "area": 1,
+      "name": "Own work",
+      "kind": "own",
+      "lead": "<the person>",
+      "agents_on": [
+        "this computer"
+      ],
+      "workspace_folder": "~/Workspace"
+    }
+  ],
+  "$defs": {
+    "in a map": {
+      "$ref": "#",
+      "properties": {
+        "here": false,
+        "agents_on": {
+          "items": {
+            "not": {
+              "const": "this computer"
+            }
+          }
+        },
+        "sources": {
+          "items": {
+            "properties": {
+              "on": {
+                "not": {
+                  "const": "this computer"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "name": "House Rules",
+  "build": { "dockerfile": "Dockerfile" },
+  "remoteUser": "node"
+}

@@ -1,0 +1,44 @@
+lawcheck: 0.1.0
+required: ["**", "!AGENTS.md", "!.lawcheck/**"]
+rules:
+  dated-entry:
+    why: What came or began on a day carries that day in its name, so folders sort by time.
+  topic-layout:
+    why: A topic looks the same everywhere, so anybody can go on from its Status.md.
+  known-place:
+    why: People and programs find what was agreed by the names in README.md, and by nothing else.
+  human-names:
+    why: Names are written the way a person writes a title.
+types:
+  about-this-workspace:
+    about: The page that says what goes where.
+    waivers: false
+    paths: ["README.md"]
+  agreed-and-known:
+    about: What was agreed and what was found out. The line "Says yes to" in README.md names the file and the folder.
+    waivers: false
+    paths: ["**", "!README.md", "!AGENTS.md", "!Topics/**", "!Sources/**", "!Generated/**", "!.gitignore", "!.githooks/**", "!.lawcheck/**"]
+    rules: [known-place, human-names]
+  source:
+    about: What came from outside, as it came.
+    waivers: false
+    paths: ["Sources/**"]
+    rules: [dated-entry, human-names]
+  generated:
+    about: Something small that was made and makes sense without its topic.
+    waivers: false
+    paths: ["Generated/**"]
+    rules: [dated-entry, human-names]
+  topic-file:
+    about: The Status.md of a topic and its notes.
+    waivers: false
+    paths: ["Topics/**", "!Topics/*/.*/**"]
+    rules: [dated-entry, topic-layout, human-names]
+  topic-board:
+    about: What a board keeps in its topic.
+    waivers: false
+    paths: ["Topics/*/.*/**"]
+  tooling:
+    about: What runs before a save.
+    waivers: false
+    paths: [".githooks/*", ".gitignore"]

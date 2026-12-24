@@ -1,0 +1,314 @@
+#!/bin/sh
+# list   what a conversation is told when it starts: whose folder this is, the card, what waits, the topics in work
+#
+# An agent program cuts a long text at its end. So the commands stand first, and every part here has a limit.
+
+LC_ALL=C
+export LC_ALL
+unset CDPATH GIT_DIR GIT_WORK_TREE GIT_COMMON_DIR GIT_INDEX_FILE
+
+programs=$(cd "$(dirname "$0")" && pwd) || exit 1
+plugin=${programs%/*}
+save=$plugin/Workspace/.githooks/save
+areas=$HOME/.config/areas
+home=$(cd "$HOME" && pwd -P)
+here=$(pwd -P)
+tab=$(printf '\t')
+newline='
+'
+
+# --- small helpers ----------------------------------------------------------------------------------------------------
+
+# A path the way a person writes it: ~/Studio.
+short() {
+  case $1/ in
+    "$home"/*) printf '~%s\n' "${1#"$home"}" ;;
+    *) printf '%s\n' "$1" ;;
+  esac
+}
+
+with_home() {
+  case $1 in
+    "~"*) printf '%s\n' "$home${1#"~"}" ;;
+    *) printf '%s\n' "$1" ;;
+  esac
+}
+
+count_lines() {
+  printf '%s\n' "$1" | wc -l | tr -d ' '
+}
+
+# What `whose --card` found: every line of one kind, without the word at its start.
+facts_about() {
+  printf '%s\n' "$facts" | sed -n "s/^$1$tab//p"
+}
+
+# One of the last lines of a README.md: **Open to:** Ida Morrow
+readme_line() {
+  [ -f "$1/README.md" ] || return 0
+  tr -d '\r' < "$1/README.md" | sed -n "s/^\*\*$2[^:]*:\*\* *//p" | sed 1q
+}
+
+setting() {
+  [ -f "$1/.githooks/settings" ] || return 0
+  tr -d '\r' < "$1/.githooks/settings" | sed -n "s/^$2=//p" | sed 1q
+}
+
+# Who can open a Workspace. A README.md in a form of its own leaves it to the settings.
+open_to() {
+  names=$(readme_line "$1" 'Open to')
+  [ -n "$names" ] || names=$(setting "$1" open)
+  printf '%s\n' "$names"
+}
+
+# --- the commands -----------------------------------------------------------------------------------------------------
+
+say_command() {
+  echo "$1"
+  echo
+  echo '```'
+  echo "$2"
+  echo '```'
+  echo
+}
+
+say_commands() {
+  say_command 'Before you change a thing outside a Workspace, ask whose it is. Before you send one, ask with the place:' \
+    "sh \"$programs/whose\" \"<file or folder>\" [\"<place it should go to>\"]"
+  if [ -n "$workspace_on_card" ]; then
+    say_command 'Save a Workspace, in its folder, before your turn ends:' "sh \"$save\" \"<what changed>\""
+  fi
+  echo "An empty Workspace to copy: \`$plugin/Workspace\`."
+  echo
+}
+
+# --- the cards --------------------------------------------------------------------------------------------------------
+
+say_no_card() {
+  echo 'No card.'
+  echo
+  if [ -d "$home/Workspace/Topics" ]; then
+    echo 'There is a Workspace in `~/Workspace`, so there was a card once. Say in your first answer that it is missing, and offer to write it again.'
+    echo
+  fi
+}
+
+say_what_is_wrong_with_cards() {
+  facts_about broken | while IFS= read -r file; do
+    echo "The card \`~/.config/areas/$file\` cannot be read by these rules. It still counts as a card. Tell the person. Until it is mended, ask before anything leaves."
+    echo
+  done
+  facts_about odd | while IFS=$tab read -r file fields; do
+    echo "The card \`~/.config/areas/$file\` has a field that these rules do not know: \`$fields\`. It counts for nothing here. When it is a misspelt one, tell the person and offer to mend it."
+    echo
+  done
+}
+
+say_whose_folder_this_is() {
+  if [ -n "$card" ]; then
+    echo "This conversation started in \`$(short "$here")\`: $area, because $(reason_in_words)."
+    echo
+    echo "Card \`~/.config/areas/$card\`:"
+    echo
+    cat "$areas/$card"
+    echo
+  elif [ "$decided_by" = 'two cards' ]; then
+    echo "This conversation started in \`$(short "$here")\`. Two cards claim it."
+  else
+    echo "This conversation started in \`$(short "$here")\`. No card says whose that is."
+  fi
+  echo
+}
+
+reason_in_words() {
+  case $decided_by in
+    'its Workspace') echo 'it is its Workspace' ;;
+    folder | repository) echo "its card names the $decided_by" ;;
+    word) echo 'its card has a word of the name' ;;
+    'the only card') echo 'there is no other card' ;;
+    *) echo 'its card names this computer' ;;
+  esac
+}
+
+# Of another area only the name is told. When nobody knows whose this folder is, the Workspaces of all of them.
+say_other_areas() {
+  names=
+  workspaces=
+  while IFS= read -r line; do
+    name=${line%%"$tab"*}
+    rest=${line#*"$tab"}
+    file=${rest%%"$tab"*}
+    folder=${rest#*"$tab"}
+    [ "$file" != "$card" ] || continue
+    names=$names${names:+, }$name
+    [ -z "$folder" ] || workspaces=$workspaces${workspaces:+, }\`$folder\`
+  done
+  [ -n "$names" ] || return 0
+
+  if [ -n "$card" ]; then
+    echo "Other areas on this computer: $names. Their cards are in \`~/.config/areas\`."
+  elif [ -n "$workspaces" ]; then
+    echo "Areas on this computer: $names. Their cards are in \`~/.config/areas\`. Until you know which one the person means, look into the Workspace of each: $workspaces. Ask only when that does not show it."
+  else
+    echo "Areas on this computer: $names. Their cards are in \`~/.config/areas\`."
+  fi
+  echo
+}
+
+# --- the Workspace ----------------------------------------------------------------------------------------------------
+
+# "Its Workspace `~/Workspace`, open to Ida Morrow, has no other copy."
+say_workspace() {
+  who=$(open_to "$workspace")
+  copies='has no other copy.'
+  [ -z "$(git -C "$workspace" remote 2>/dev/null)" ] || copies='has another copy: bring it up to date before you work in it.'
+  echo "Its Workspace \`$(short "$workspace")\`${who:+, open to $who,} $copies"
+}
+
+# A Workspace without a number was not laid out from a pattern, and nobody is told anything.
+say_newer_pattern() {
+  number_here=$(setting "$workspace" edition)
+  number_in_plugin=$(setting "$plugin/Workspace" edition)
+  case $number_here in
+    '' | *[!0-9]*) return 0 ;;
+  esac
+  if [ "$number_here" -lt "${number_in_plugin:-0}" ]; then
+    echo "It was laid out from pattern $number_here, and the plugin has pattern $number_in_plugin (skill \`topics\`, \"A newer pattern\")."
+  fi
+}
+
+# --- the topics -------------------------------------------------------------------------------------------------------
+
+# What the Workspace has to say, as lines to put in order. The first word is their kind, the second the day:
+#   1 waits for the person   2 a topic in work   3 a topic that cannot be read   4 a remark about the whole Workspace
+rows_of_the_workspace() {
+  cd "$workspace" || return
+  status=$(setting . status)
+  status=${status:-Status.md}
+
+  set --
+  for file in Topics/*/"$status"; do
+    if [ -f "$file" ]; then set -- "$@" "$file"; fi
+  done
+  if [ $# -eq 0 ]; then
+    row_about_other_names
+    return
+  fi
+  rows_of_topics_without_status
+  for file in Topics/*/*/*/Handover.md; do
+    if [ -f "$file" ]; then set -- "$@" "$file"; fi
+  done
+  PEOPLE="$(git config user.name 2>/dev/null)$newline$people" awk -f "$programs/letters.awk" -f "$programs/list.awk" "$@"
+}
+
+row_about_other_names() {
+  topics=0
+  for folder in Topics/*/; do
+    if [ -d "$folder" ]; then topics=$((topics + 1)); fi
+  done
+  [ $topics -gt 0 ] || return 0
+  pages="\`$(short "$PWD")/README.md\`"
+  if [ -f Topics/README.md ]; then pages="$pages and \`$(short "$PWD")/Topics/README.md\`"; fi
+  echo "4$tab${tab}The topics of \`$(short "$PWD")\` ($topics) have no \`$status\`: this Workspace names its files its own way. Read $pages first, and use the names and the form you find there."
+}
+
+rows_of_topics_without_status() {
+  for folder in Topics/*/; do
+    [ -f "$folder$status" ] && continue
+    echo "3$tab$tab$(basename "$folder")"
+  done
+}
+
+rows_of_kind() {
+  printf '%s\n' "$rows" | sed -n "s/^$1$tab[^$tab]*$tab//p"
+}
+
+# The first lines of a long text, and how many more there are.
+first_lines() {
+  printf '%s\n' "$1" | sed "${2}q"
+  more=$(($(count_lines "$1") - $2))
+  [ $more -le 0 ] || echo "- and $more more"
+  echo
+}
+
+in_one_line() {
+  printf '%s\n' "$1" | awk '{ printf "%s%s", (NR > 1 ? ", " : ""), $0 }'
+}
+
+say_topics() {
+  rows=$(rows_of_the_workspace | sort -r)
+  waits=$(rows_of_kind 1)
+  in_work=$(rows_of_kind 2)
+  cannot_be_read=$(rows_of_kind 3)
+  remarks=$(rows_of_kind 4)
+
+  room=10
+  if [ -n "$waits" ]; then
+    echo 'Waits for the person. Say it before anything else, whatever they begin with:'
+    echo
+    first_lines "$waits" 10
+    room=$((10 - $(count_lines "$waits")))
+    [ $room -ge 3 ] || room=3
+  fi
+  if [ -n "$in_work" ]; then
+    echo 'Topics in work, the latest first:'
+    echo
+    first_lines "$in_work" $room
+  elif [ -z "$waits$cannot_be_read$remarks" ]; then
+    echo 'No topics in work.'
+    echo
+  fi
+  if [ -n "$cannot_be_read" ]; then
+    echo "The list cannot read these topics, so open one before you say anything about it: $(in_one_line "$cannot_be_read"); it needs the three lines \`State\`, \`Updated\` and \`Next\` of a status file, in the form that stands in the skill \`topics\`."
+    echo
+  fi
+  if [ -n "$remarks" ]; then
+    printf '%s\n' "$remarks"
+    echo
+  fi
+}
+
+# --- the list ---------------------------------------------------------------------------------------------------------
+
+facts=$(sh "$programs/whose" --card "$here")
+
+# whose <tab> area <tab> what decided it <tab> file of the card <tab> folder of the Workspace <tab> who leads it
+decided=$(facts_about whose)
+area=$(printf '%s\n' "$decided" | cut -f1)
+decided_by=$(printf '%s\n' "$decided" | cut -f2)
+card=$(printf '%s\n' "$decided" | cut -f3)
+workspace_on_card=$(printf '%s\n' "$decided" | cut -f4)
+lead=$(printf '%s\n' "$decided" | cut -f5)
+
+echo '## This computer'
+echo
+if [ -s "$areas/This computer.txt" ]; then
+  echo "It is called $(sed 1q "$areas/This computer.txt" | tr -d '\r')."
+  echo
+fi
+say_commands
+
+if [ -z "$(facts_about card)$(facts_about broken)" ]; then
+  say_no_card
+  exit 0
+fi
+say_what_is_wrong_with_cards
+say_whose_folder_this_is
+say_other_areas <<CARDS
+$(facts_about card)
+CARDS
+
+[ -n "$workspace_on_card" ] || exit 0
+workspace=$(cd "$(with_home "$workspace_on_card")" 2>/dev/null && pwd -P)
+if [ -z "$workspace" ]; then
+  echo "The card names the Workspace \`$workspace_on_card\`, and there is no such folder. Ask the person where it went."
+  echo
+  exit 0
+fi
+
+people=$lead$newline$(open_to "$workspace")
+say_workspace
+say_newer_pattern
+echo
+say_topics
+exit 0

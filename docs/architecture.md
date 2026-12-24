@@ -4,10 +4,6 @@ House Rules is text, four small programs and a plugin that puts them before an a
 
 The [design](design.md) says what people see. This page says which files make that happen, and what each of them may do. The law in `.lawcheck/` holds the page to its word. When you add a file, run `lawcheck explain <path>`: it names the type of the file and its rules.
 
-**(not built yet):** everything except `docs/`, `.lawcheck/`, `README.md` and `CLAUDE.md`. The change that builds a part takes it out of this line.
-
-The measurements on this page come from a trial version that is not in this repository.
-
 ## The kinds of files
 
 The path says what a file is. A file that fits no line is an error, so a new kind of file starts here, on this page.
@@ -62,7 +58,7 @@ An agent reads one text of rules. On a computer with several building blocks it 
 - Each part can be read without the others. Words such as "above" and "below" stop being true in a longer file.
 - It links to no file, because the text will stand somewhere else.
 - It says "status file" and "notes", never a file name of a topic: a Workspace may call them something else.
-- The piece of a building block has at most 8,000 bytes. Claude Code cuts what comes at the start of a conversation at 10,000 characters, Codex at about 2,500 tokens. `Start.md` has 6,352.
+- The piece of a building block has at most 8,000 bytes. Claude Code cuts what comes at the start of a conversation at 10,000 characters, Codex at about 2,500 tokens. `Start.md` has 6,069.
 
 **The order** is House Rules, Loading Dock, the other building blocks by the alphabet, the computer, the area, the person. The one who knows more comes later.
 
@@ -114,7 +110,7 @@ A mark that was left behind therefore never leaves an agent without rules. Betwe
 
 **A helper that an agent raises** gets nothing of this by itself. `Start.md` tells the agent to ask `whose` for each file the helper will touch, and to hand over the answers. Claude Code and Codex have an event for the start of a helper. The plugin does not use it: Claude Code takes the text there only as JSON, Copilot sends no event for its general helper, and each helper would read the whole text.
 
-One of them drifts when its descriptor or its reader changes. `doors-agree` sees the first with every commit. A test runs each command from each hook file and compares what comes out. Before a release the plugin goes into an empty home folder of each agent program, and each has to show five skills and the version.
+One of them drifts when its descriptor or its reader changes. `doors-agree` sees the first with every commit. A test runs each command from each hook file and compares what comes out. Before a release the plugin goes into an empty home folder of each agent program, and each has to show four skills and the version.
 
 ## Whose work is this
 
@@ -159,21 +155,22 @@ A program that meets a number it does not know cannot read the card, and nothing
 | `programs/start` | Hands the text and the list to the agent program. |
 | `programs/list` | Says whose folder this is, what waits, which topics are in work, and how to call the next two. |
 | `programs/whose` | Says whose a thing is and whether it may go to a place. |
-| `Workspace/.githooks/save` | Saves a Workspace, brings it up to date, makes proposals. |
+| `Workspace/.githooks/save` | Saves a Workspace, sends it, brings it up to date. |
 
-**They are written in `sh` and `awk`, and call `git`.** macOS and Linux bring the first two. Capitals and accents are folded by a table of letters, and links are followed one by one, because neither works the same everywhere. All questions were asked on Linux with each pair of four awks (mawk, gawk, busybox, and the original one that macOS ships) and four shells (dash, bash, busybox, and bash 3.2, the version of macOS). All scenes ran with two of the pairs: bash 3.2 with the original awk, and busybox alone. One question took between 0.1 and 1 s on a busy computer, and a folder with 20,000 files 2.6 s. A real Mac has not been tried.
+**They are written in `sh` and `awk`, and call `git`.** macOS and Linux bring the first two. Capitals and accents are folded by a table of letters, and links are followed one by one, because neither works the same everywhere. All questions were asked on Linux with each pair of four awks (mawk, gawk, busybox, and the original one that macOS ships) and four shells (dash, bash, busybox, and bash 3.2, the version of macOS). All scenes ran with two of the pairs: bash 3.2 with the original awk, and busybox alone. On a busy computer one question took 0.1 s, and one about a folder with 20,000 files 0.3 s. On a real Mac, with its own shell and awk, all tests ran as well.
 
-**The save comes from the plugin.** The list names its full path, and in a shared Workspace the save also points git at the checks in the plugin's folder. A copy lies in the Workspace for an agent program without the plugin. In a shared Workspace anybody in the team could change that copy, so an agent with the plugin never runs it. `AGENTS.md` in the Workspace names the plugin's save first, too.
+**The save comes from the plugin.** The list names its full path. A copy lies in the Workspace for an agent program without the plugin, and an agent with the plugin never runs that one: in a shared Workspace (not built yet) anybody in the team could change it. `AGENTS.md` in the Workspace names the plugin's save first, too.
 
 **What the save promises**
 
-- **It says where the work stands.** A Workspace has one main line, and only that is what others see. From a copy of the folder, which some agent programs make for a new conversation, the save brings the work to the main line and names the folder to go on in. When it cannot, it says "Saved only on …, and NOT on …" and ends with an error. A proposal is never brought there without its yes.
-- **It sends nothing that nobody looked at.** In a shared Workspace a new file goes only when somebody names it, also when it stood on git's list already. A folder is not a name. Without room in the temporary folder it saves nothing and says so.
-- **A Workspace with another copy, and nobody named who can open it, counts as shared.** A new file waits, and the save asks for the line `**Open to:**`. A `README.md` with a form of its own may leave the line out: `open=<name>` in `.githooks/settings` says the same.
-- **It touches nothing around it.** It stops in a Workspace that has no git of its own and lies inside another repository. A check that the person set up before a commit stays. The list calls the save to see what waits, and that call writes nothing.
-- **It names what it cannot save:** a folder with a git of its own, a file over 5 MB.
+- **It says where the work stands.** A Workspace has one main line, and only that is what the other laptops see. From a copy of the folder, which some agent programs make for a new conversation, the save brings the work to the main line and names the folder to go on in. When it cannot, it says "Saved only on …, and NOT on …" and ends with an error.
+- **It loses no line.** Several laptops, and several agents in one folder, save at the same moment. What another laptop sent comes in first, and only then the work goes out; nothing is ever sent over it. Two versions of one place stay side by side in the page until an agent joins them, and of a picture the person chooses one.
+- **It is for one person, and makes sure of it.** It stops before it changes anything when `README.md` or the settings name somebody else. When no page says who can open the Workspace, or somebody else signed a commit in it, the work is saved here, nothing is brought in or sent, and the save asks for the line `open=<name>` in `.githooks/settings`. That line with this person's name settles it. What lies on the server is read for the same signs before anything of it comes in. Proposals and Workspaces above are not built yet.
+- **Only the main line is ours.** The save fetches that line and sends that line. It never fetches, sends, takes away or counts another one, so a tool can keep its records on a line of its own on the same server.
+- **It touches nothing around it.** It stops in a Workspace that has no git of its own and lies inside another repository. A check that the person set up before a commit stays, also one for the whole computer, and the save then runs ours beside it.
+- **It names what it cannot save:** a folder with a git of its own, a file over 5 MB, a file that the person's own git ignores.
 - **It keeps only the first line of the words it is given.** What an agent program adds under them is not kept.
-- **Two saves in one folder wait for each other.** Without that, 2 of 48 files got lost when eight agents saved at once. A lock whose save is gone is read a second time and cleared by one at a time, because the next save may have taken it meanwhile. One older than ten minutes was left by a computer that went off, and no longer counts.
+- **Two saves in one folder wait for each other.** In a trial without that, 2 of 48 files got lost when eight agents saved at once. A lock whose save is gone is read a second time and cleared by one at a time, because the next save may have taken it meanwhile. One older than ten minutes was left by a computer that went off, and no longer counts.
 
 **When a program cannot run,** it says so in one sentence and ends with an error. The agent then follows the skill `areas` by hand, and asks before anything leaves. Without git there are no earlier versions and no copy, and a repository counts as one that cannot be read. Without Python and Node everything works except the law of the Workspace, which needs Lawcheck and so Node; the agent keeps to its rules unwatched.
 
@@ -182,20 +179,20 @@ A program that meets a number it does not know cannot read the card, and nothing
 `Workspace/` is copied by the agent after the person's yes. From then on it is the person's.
 
 - **What one Workspace does differently** stands in its `.githooks/settings`: `edition`, the number of the pattern it came from, `status` and `notes`, the names of its status files and notes folders, and `open`, who can open it when `README.md` does not say so. The list, the save and the law of the Workspace read them there. A Workspace that has no settings is saved all the same, and the list sends the agent to its `README.md`.
-- **A newer pattern** changes nothing by itself. The list says so when the number is lower than the plugin's. A Workspace without a number was not laid out from a pattern, and nobody is told anything. The agent compares, tells the person what is new and takes over what they say yes to, line by line. In a shared Workspace that is the person who says yes there. After a no the number is written too, so nobody is asked twice.
+- **A newer pattern** changes nothing by itself. The list says so when the number is lower than the plugin's. A Workspace without a number was not laid out from a pattern, and nobody is told anything. The agent compares, tells the person what is new and takes over what they say yes to, line by line. After a no the number is written too, so nobody is asked twice.
 - **A new version reads what the one before it wrote,** topics and Workspaces alike, and never changes the layout of an existing Workspace by itself.
 - **Its law** has four rules, written for Lawcheck: `topic-layout`, `dated-entry`, `known-place` and `human-names`. A copy with planted mistakes proves them, and a second copy with other names.
-- `pre-commit` needs no Lawcheck. It refuses a file over 5 MB, a page with two versions side by side, and in a shared Workspace a change that needs somebody's yes.
+- `pre-commit` needs no Lawcheck. It refuses a file over 5 MB, and a page with two versions side by side.
 
 **A seam with Records Room.** These lines are read by programs of two building blocks, so nobody changes their form alone:
 
 - In `README.md`: `` **Says yes to `Agreed.md` and `Knowledge/`:** Ida Morrow ``. The line begins with `**Says yes to ` in every language. A name between backticks is a path from the top of the Workspace. With `/` at its end it is the folder of knowledge, without it the file of what was agreed. After `:**` stands who says yes. Without the line the Workspace has no such agreements, and nobody guesses by the name of a file. With the line and without the file nothing is agreed yet.
 - In that file, the first line of an entry: `- **yyyy.mm.dd · What.**`
-- What comes from a Workspace above stands under `## From above`, as `- **yyyy.mm.dd · Taken: <what>.**` or `Not taken:`. The heading and these words are in English in every Workspace, whatever its language. Only an entry with exactly `Taken:` holds. A translation or a typing mistake does not.
+- What comes from a Workspace above (not built yet: no agent writes it so far) stands under `## From above`, as `- **yyyy.mm.dd · Taken: <what>.**` or `Not taken:`. The heading and these words are in English in every Workspace, whatever its language. Only an entry with exactly `Taken:` holds. A translation or a typing mistake does not.
 - `this computer` in `agents_on` of a card also lets the agents of that computer read the archive of the area there. In `sources`, a field of Records Room, it says who brings something and gives no right to read.
 - `read_by` on a card holds names of computers and `owner`. A name there is a computer also when an area is called the same.
 
-The save, the check before a commit and the law of the Workspace read the first of them. A scene with other names holds that.
+The save reads the first of them, to see whether it names somebody else, and the law of the Workspace reads it too. The tests of that law with other names hold that.
 
 ## No real name gets in
 
@@ -205,7 +202,7 @@ Three checks, each for what the one before cannot see:
 2. `.githooks/pre-push` holds every commit that is about to leave against a private list of words: the files, their names, the messages, the authors, the names of branches and tags, and the text of a tag. It asks the server itself which commits it has. What this copy remembers of a remote does not count, because a new address may stand behind the same name; a history sent there is read from its first commit. It finds a name inside a longer word, such as `tide_book_plan`, one that is broken over two lines, one whose hyphen was added or left out, and one in quotes from a printed page. It names the place and never prints the word.
 3. A person reads what is new before a release.
 
-The list lies outside the repository, in `~/.config/private-names`, one word or name a line. A rule of the law could not read it: Lawcheck runs rules without access to anything outside the repository. **On a computer without the list nothing is sent.** Somebody who has no names to keep back says so once for their copy: `git config house-rules.private-names none`. Each new copy of the repository turns the check on once, `git config core.hooksPath .githooks`, and the first lines of `README.md` say so. Git passes over a check that may not be run as a program and only hints at it, so a test pushes to a throwaway server and expects a refusal. It does not see everything, so a person reads what is new before a release.
+The list lies outside the repository, in `~/.config/private-names`, one word or name a line. A rule of the law could not read it: Lawcheck runs rules without access to anything outside the repository. **On a computer without the list nothing is sent.** Somebody who has no names to keep back says so once for their copy: `git config house-rules.private-names none`. Each new copy of the repository turns the check on once, `git config core.hooksPath .githooks`, and `README.md` says so. Git passes over a check that may not be run as a program and only hints at it, so a test pushes to a throwaway server and expects a refusal. It does not see everything, so a person reads what is new before a release.
 
 ## Everything is in English
 
@@ -217,18 +214,18 @@ The words it looks for lie in `.lawcheck/words-of-other-languages.txt`. The mess
 
 One command, `node --test`. Node is there for whoever builds House Rules, never for whoever uses it. No test waits, and each makes its own home folder and takes it away.
 
-| Tests | What they prove | Measured, on a quiet and on a busy computer |
+| Tests | What they prove | Measured on two busy computers |
 |---|---|---|
-| the questions, on every shell and awk | the program answers as the text says | 0.5 to 3 s for one pair |
-| scenes on the disk | `list` and `whose` with broken cards, links, missing folders, a gone Workspace | 2 to 16 s |
-| scenes of saving, in files that run at once | nothing gets lost or gets out with two computers, eight agents, a copy of the folder, a proposal, a full disk, a person who changed something by hand | 2 to 16 s |
-| the plugin's doors | each command of each hook file brings the whole text, the list, or silence where the text already stands | 0.2 to 5 s |
-| the check before a push | an invented name is refused wherever it hides, and the refusal does not show it | 0.4 to 1 s |
-| the Workspace's law, with planted mistakes | each of its rules bites, with other names too | 0.3 to 8 s |
-| planted mistakes in the law | the law of this repository bites | 2 to 24 s |
-| planted faults in the programs | the promises on this page have a question or a scene that goes red when somebody breaks them | 15 to 41 s |
+| the questions, on every shell and awk | the program answers as the text says | 2 to 29 s for one pair |
+| scenes on the disk | `list` and `whose` with broken cards, links, missing folders, a gone Workspace | 0.2 to 21 s |
+| scenes of saving, in files that run at once | nothing gets lost or gets out with five laptops, eight agents, a copy of the folder, a silent server, a full disk, a person who changed something by hand | 0.5 to 65 s |
+| the plugin's doors | each command of each hook file brings the whole text, the list, or silence where the text already stands | 0.1 to 8 s |
+| the check before a push | an invented name is refused wherever it hides, and the refusal does not show it | 13 to 63 s |
+| the Workspace's law, with planted mistakes | each of its rules bites, with other names too | 3 to 9 s |
+| planted mistakes in the law | the law of this repository bites | 11 to 33 s |
+| planted faults in the programs | the promises on this page have a question or a scene that goes red when somebody breaks them | 136 to 163 s |
 
-With almost four times more to do than the computer has cores, each took longer, the longest 78 s, and every result was the same.
+The groups run at once: the whole took 140 s in the container and 164 s on a Mac.
 
 The numbers of questions and scenes stand in what the tests print, and in no text.
 
@@ -241,7 +238,7 @@ They run on Linux with every change, and on macOS before a release. `.devcontain
 - In one scene the person speaks French. Their words lie beside the scene in `Said in French.txt`, the only kind of file that `in-english` leaves alone. The scene itself and what it expects are in English.
 - Codex and Copilot each play two scenes, for the way the text reaches them.
 
-That is about 18 conversations. The result goes into the release: the commit, the day, the model and the tries of each scene.
+That is about 20 conversations. The result goes into the release: the commit, the day, the model and the tries of each scene.
 
 **Left out,** because House Rules decides little and runs only when it is called:
 
@@ -257,12 +254,26 @@ That is about 18 conversations. The result goes into the release: the commit, th
 - An ssh setting that sends a known server through another name makes each push there a question. "From now on" writes the other name on the card, and then it goes.
 - A film that is left out of a save still takes its room in `.git` until git clears it.
 
+About the save:
+
+- **Another agent writes while git brings something in.** git looks at a file and puts the newer one in its place a moment later, in a large Workspace about a tenth of a second. A line written into the file itself in that moment is kept: the save holds a second name for each such file. A program that writes a whole new file and moves it over the old one in that same moment loses what it wrote, and the save does not see it. Trials with a plain join of git lost a line in none of 42 tries at ordinary speed, and in 4 of 30 on a slowed disk. To close it, the save would have to replace the files itself, one by one, and no longer git.
+- **Another program brings the folder up to date by itself.** The lock of the save does not hold it, and git by itself writes over a file that `.gitignore` names, a film that was left out for one, when another file comes in under that name. Whether git dropped something is looked at after the joins of the save, not after those of another program.
+- **Names that differ only in capitals.** On a Mac a page that got other capitals keeps its old name on the other laptops.
+- A name with a line break in it. Every list in the save has one name a line.
+- A folder with a git of its own is passed over. One that was put in with git itself before, and a link to a folder elsewhere, go out as git takes them.
+- A page that is moved and nearly all of it written anew in one step counts as a new one, and the old one as taken away.
+- **A name that was left out once stays out.** A film over 5 MB gets a line in `.gitignore`. When a small file comes under the same name later, the save says once that it is left out. The way back is to take that line out.
+- Lines in an existing page that look like the marks of git count as a join that is not finished.
+- Somebody who rewrites what lies on the server, with git itself, takes away what stood there. The next save joins what it still has.
+- An address where nobody answers at all holds a save as long as the computer waits for a connection. A server with another address for sending than for reading is called by the one for reading.
+- When the sandbox of an agent program forbids writing in `.git`, no save works there.
+
 ## The next change: how many files
 
 | Change | Files | Does the law lead there? |
 |---|---|---|
 | A fourth agent program | about 8: its hook file and its description, `programs/start`, `doors-agree`, the paths in the law, the test of the doors, this page, the design | Yes. It refuses a hook file for no program it knows. |
-| A sixth skill | 1, and the line in `Start.md` that sends an agent there | No. A skill that nothing names passes. |
+| A fifth skill | 1, and the line in `Start.md` that sends an agent there | No. A skill that nothing names passes. |
 | A new field on the card | 5: the form, the table in the skill, `programs/cards.awk`, the questions, the design | Half. It refuses a field that stands only in the form. |
 | Form 2 of the card | about 7, with the number in `programs/cards.awk` and the names of the files in `cards-agree` | No. A second form beside the first passes. |
 

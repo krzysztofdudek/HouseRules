@@ -1,4 +1,4 @@
-// Each entry failed, or would fail, on one of the shells and awks that test/tools.sh runs, or is not on a plain laptop at all.
+// Each entry failed, or would fail, on one of the shells and awks that test/laptop.mjs runs, or is not on a plain laptop at all.
 const SHELL = [
   [/(^|[\s;|&(`])(python3?|node|npm|npx|jq|perl|ruby|bash|zsh|gawk|realpath|tac|timeout|flock)(?=\s|$)/, 'is not on every laptop'],
   [/\[\[|(?<!<)<<<(?!<)|[<>]\(|\$'|(^|[\s;])(local|declare|typeset|source|mapfile|readarray|select)\s|(^|\s)function\s+\w|\w+=\(|\w\+=|&>|\$RANDOM\b|\$\{\w+(\/|\^|,|:\d)/, 'is bash and not every sh'],

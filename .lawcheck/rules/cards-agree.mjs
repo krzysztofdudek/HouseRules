@@ -36,7 +36,7 @@ export function check({ files: [file] }) {
   const form = read(from);
   if (!form) return [{ message: `${from} is not there or is not JSON` }];
   if (file.path === from) {
-    const silent = every(form).filter(([, one]) => !one.description).map(([field]) => ({ message: `the field ${field} has no description, and the builder of another block reads only this file` }));
+    const silent = every(form).filter(([, one]) => !one.description).map(([field]) => ({ message: `the field ${field} has no description, and the builder of another tool reads only this file` }));
     const program = words(PROGRAM); const table = words(SKILL);
     const unread = from === FORM ? every(form).filter(([field]) => !new RegExp(`(^|[^a-z_])${field}([^a-z_]|$)`, 'm').test(program) && !table.includes(`\`${field}\``)).map(([field]) => ({ message: `the field ${field} is in neither ${PROGRAM} nor the table of ${SKILL}, so nothing here checks it` })) : [];
     return [...silent, ...unread];

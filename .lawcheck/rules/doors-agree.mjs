@@ -25,7 +25,6 @@ export function check({ files: [file] }) {
   let first;
   try { first = JSON.parse(readFileSync(FIRST, 'utf8')); } catch { return [{ message: `${FIRST} is not there or is not JSON` }]; }
   if (file.path.endsWith('marketplace.json')) return door.plugins?.length === 1 && door.plugins[0].name === first.name && door.plugins[0].source === './' ? [] : [{ message: `has to offer one plugin, ${first.name}, from ./` }];
-  if (file.path === 'brick.json') return door.version === first.version ? [] : [{ message: `version is not the one in ${FIRST}` }];
   const told = TOLD[file.path]?.(door);
   return [...['name', 'version', 'description'].filter((key) => door[key] !== first[key]).map((key) => ({ message: `${key} is not the one in ${FIRST}` })), ...(typeof told === 'string' ? [{ message: told }] : [])];
 }

@@ -3,13 +3,13 @@
 const KNOWN = {
   'agent-plugins.org': 'the form of plugin.json',
   'json-schema.org': 'the form of the cards',
-  'github.com/krzysztofdudek/': 'this repository and the public building blocks beside it',
+  'github.com/krzysztofdudek/': 'this repository and the public tools beside it',
 };
 const RESERVED = /(^|\.)(example\.(com|net|org)|example|test|invalid|localhost)$/i;
 const NUMBERS = /^(127\.0\.0\.1|0\.0\.0\.0|192\.0\.2\.\d+|198\.51\.100\.\d+|203\.0\.113\.\d+)$/;
 const PLACES = [
   /\b[a-z][a-z\d+.-]*:\/\/(?:[^\s'"`/@]*@)?([\w.-]+)[^\s'"`)>]*/gi,
-  /[\w.+-]+@([\w-]+(?:\.[\w-]+)+)/g,
+  /[\w.+-]+@((?:[\w-]+\.)+[a-z][\w-]*)/gi, // name@1.2.3 is a version: no address ends in a number
   /(?<![\w./@-])((?:[\w-]+\.)+(?:com|net|org|io|dev|eu|app|cloud|pl|local|lan|internal))(?![\w.-]*\w)[^\s'"`)>]*/g,
   /(?<!\d|\d\.)(\d{1,3}(?:\.\d{1,3}){3})(?!\d|\.\d)/g,
 ];

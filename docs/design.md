@@ -2,9 +2,9 @@
 
 House Rules is how agents, and the people who work with them, work: a plugin for agent programs and a folder of plain files. Nothing runs in the background, and there is no server.
 
-With it a person picks up work the next morning in a new conversation, and finds every decision in a plain file, in their own words. The work of different people stays apart on one laptop, each with a small card that says where it may go. It holds for one person, on one laptop or on several. What was agreed can be shared with a team, a department and a company (not built yet).
+With it a person picks up work the next morning in a new conversation, and finds every decision in a plain file, in their own words. The work of different people stays apart on one laptop, each with a small card that says where it may go. It holds for one person, on one laptop or on several. A Workspace for a team comes later (not built yet).
 
-House Rules works alone. Other building blocks stand beside it: Minions keeps boards, Lawcheck checks files against rules, Loading Dock sets up several computers.
+House Rules works alone. Other tools may stand beside it, and each says how to use it through its own plugin.
 
 Everybody on this page is invented. Ida Morrow designs small exhibitions. She works alone, on one laptop, with Claude Code. She does not know git.
 
@@ -43,7 +43,6 @@ house-rules/
     topics/                     a piece of work, and the save
     areas/                      the cards
     handover/                   passing work to another lead
-    levels/                     a Workspace that others share (not built yet)
     conversations/              for somebody who keeps several open
   Workspace/                    as it looks before the first topic, with the save
   Cards/
@@ -64,7 +63,7 @@ After her yes on the first day her laptop also has the folder `Workspace` and on
 
 Speak the person's language. Leave out git, file formats and these rules unless they ask.
 
-Other rules come after this text: a building block's, the computer's, the area's, the person's own. Where two contradict each other, the later one holds. What one of them forbids stays forbidden until the person decides: tell them which two it is. Write what they decide into their own part of the rules, with their words, the day and where it holds. Such an entry holds over a ban there. A decision about one area does not lift a ban in another.
+Other rules may stand beside this text: the computer's, the area's, the person's own. Where two contradict each other, the later one holds. What one of them forbids stays forbidden until the person decides: tell them which two it is. Write what they decide into their own part of the rules, with their words, the day and where it holds. Such an entry holds over a ban there. A decision about one area does not lift a ban in another.
 
 Beside this text you get a list: whose folder this is, its card, what waits for the person, the topics in work. What waits you say first, whatever they begin with.
 
@@ -78,7 +77,7 @@ What a card does not say is not allowed. Material of one area never goes into th
 
 **Before something leaves this computer or its area,** ask `whose` with the place, also when the person told you to send it: they may not think of who can read it there. What it does not let go, you ask about: this once, from now on, or not. "From now on" goes into the card (skill `areas`).
 
-`send_to` on a card allows a place, never a text. Whatever other people will read, the person sees first, word for word. Only what the rules of a repository or of a topic's board let go out by themselves, such as commits, goes out without that.
+`send_to` on a card allows a place, never a text. Whatever other people will read, the person sees first, word for word. Only what the rules of a repository let go out by themselves, such as commits, goes out without that.
 
 Looking something up is not sending, as long as nothing from the work is in the question. Neither is a message to another conversation of the person, as long as it carries nothing of one area into another.
 
@@ -99,8 +98,6 @@ A topic has a status file and a notes folder. The `README.md` of the Workspace, 
 - What came from outside goes to `Sources`, as it came. What you make goes to the topic's notes, or to `Generated` when several topics use it.
 - Nothing stays only in the conversation. Write no memory of your own beside the Workspace.
 
-When a topic has a board, its questions, decisions and things to do are on the board and not in the status file. The board says how to use it.
-
 ## Saving
 
 Bring a Workspace that has another copy up to date before you work in it. Save it before your turn ends, also what the person or another agent changed (skill `topics`). Never ask or tell the person about saving, unless it fails and you cannot mend it, something was left out, or the save asks something of them.
@@ -112,15 +109,15 @@ A Workspace is for one person, on one laptop or on several. In one that more peo
 The person decides what they alone know or have to answer for. You decide the rest. Before you ask, look:
 
 1. in this conversation;
-2. in the topic: its status file, its notes, its board;
+2. in the topic: its status file and its notes;
 3. in `Agreed.md` and `Knowledge`;
 4. in the material itself.
 
 - Settled there: act on it, and say in one line where it was settled.
 - Technical, or undone in one step: choose, and say in one line what you chose. Never when something would leave that no card or rule lets go, when it costs money, or when it deletes for good what you did not make.
-- Anything else: ask. On the topic's board, or where a building block on this computer says, or here. A board's own rules come first: they say what needs no question there.
+- Anything else: ask. Where, says whatever plugin on this computer takes questions. Without one, ask here.
 
-Go on with what does not hang on the answer. When the person is away, the question waits on the board, or in the status file under what waits for them. No answer is not a yes.
+Go on with what does not hang on the answer. When the person is away, the question waits in the status file, under what waits for them. No answer is not a yes.
 
 ## Who leads
 
@@ -267,7 +264,7 @@ The list writes the real folder in the three places at its top. On this page the
 
 She can ask from any folder and in any agent program that has the plugin.
 
-The list names at most ten topics. Before them stands what waits for her: a question in a topic, a handover in a topic she leads (part 8), a proposal that needs her yes, part 7 (not built yet). She hears it first, whatever she begins with.
+The list names at most ten topics. Before them stands what waits for her: a question in a topic, or a handover in a topic she leads (part 7). She hears it first, whatever she begins with.
 
 ---
 
@@ -299,7 +296,7 @@ You can open, change and add anything here yourself. The agent notices.
 **Says yes to `Agreed.md` and `Knowledge/`:** Ida Morrow
 ```
 
-`AGENTS.md` is for an agent program without the plugin (part 9). The rest has names that hide it from Ida: the law, the save with its check, a list of files that are not kept, and git's own folder.
+`AGENTS.md` is for an agent program without the plugin (part 8). The rest has names that hide it from Ida: the law, the save with its check, a list of files that are not kept, and git's own folder.
 
 Something that never ends is a topic named by its name alone: `Topics/Visitors' page`.
 
@@ -313,7 +310,7 @@ The agent saves the whole Workspace every time it finishes answering, also what 
 
 For the agent a save is one line, `save "Paper maps: the labels"`, and the answer is `Saved.`
 
-The save is the plugin's own. A copy lies in the Workspace for an agent program without the plugin. An agent with the plugin never runs that one, because in a shared Workspace (not built yet) somebody else could change it.
+The save is the plugin's own. A copy lies in the Workspace for an agent program without the plugin. An agent with the plugin never runs that one.
 
 Some agent programs copy the folder for a new conversation. From there the save brings the work to the Workspace itself and names the folder to go on in. When it cannot, it says so.
 
@@ -345,7 +342,7 @@ What she allowed "from now on" on the other laptop, the agent asks again here.
 
 She can work on both laptops, and in several conversations on each, at the same time. Every save brings in what the others sent and sends its own. When two of them wrote in the same place of a page, the agent joins the two versions. Of two versions of a picture she chooses one.
 
-On the server the save looks after one line of work, the main one. What another tool keeps there beside it, such as the record of a board, it neither brings in nor sends nor takes away.
+On the server the save looks after one line of work, the main one. What another tool keeps there on a line of its own, it neither brings in nor sends nor takes away.
 
 The save sends nothing until it is sure that Ida is alone. When no page says who can open the Workspace, or somebody else signed work in it, it saves on this laptop only, and the agent asks once:
 
@@ -369,7 +366,7 @@ An area is a wall between the work of different people: Ida's own work is one, a
 
 It stands in the list of part 2. The work is Ida's own, and what belongs to no topic goes to her. Agents may work on it on this laptop. The card has no line for where the work may be sent and who may see it: nowhere and nobody, until she is asked.
 
-Whichever building block starts first on a laptop writes this card, in these words, and none changes a card that is there without the person's word. On a client's computer the client's card is put there beforehand.
+Nobody changes a card that is there without the person's word. On a client's computer the client's card is put there beforehand.
 
 The agent reads her scans and looks things up on the web without a question. When she says "Put my page on my site", it asks, because the card names no place:
 
@@ -444,13 +441,13 @@ Two lines changed: `"agents_on": []` and `"send_to": []`.
 | `kind` | `own`: the person's own work. `client`: somebody else's. | It counts as a client's. |
 | `lead` | Who leads it: a person, or the title of a conversation. | The person at this computer. |
 | `recognise` | What shows that a thing is theirs: `folders`, `repositories`, `words` in a name, and `computers` whose work is theirs unless something else says otherwise. | Only their Workspace is. As the only card: everything on the computer. |
-| `agents_on` | The computers where agents may work on it. `this computer` is only for a card written on the laptop itself, and also lets its agents read the archive of the area there. | The agent asks first. |
+| `agents_on` | The computers where agents may work on it. `this computer` is only for a card written on the laptop itself. | The agent asks first. |
 | `send_to` | The places it may go to. | Nowhere, before somebody is asked. |
 | `workspace_folder` | The folder with its topics on this computer. | The agent asks before it writes anything down. |
 
 A folder is written `~/Studio/**`, with everything in it. A place is one address, without `https://` and without a slash at the end: `ida-morrow.example`. `*` stands for everything under it. A person's address is written whole: `tomas@museum.example`. Two addresses in one, or one with `..` in it, are asked about every time.
 
-A building block may have fields of its own. A tool skips a field it does not know, because a new field may only allow something. The list names it all the same: it may be misspelt. Under `recognise` a word that is not in the table makes the card unreadable. A field that forbids comes with a new number in `area`, and a tool that does not know the number cannot read the card. A password or a key never stands on a card.
+Another tool may have fields of its own on the card. Nobody is told about them, because a new field may only allow something. The list names a field only when it is one or two letters off one of these: it may be misspelt. Under `recognise` a word that is not in the table makes the card unreadable. A field that forbids comes with a new number in `area`, and a tool that does not know the number cannot read the card. A password or a key never stands on a card.
 
 ### When a card does not settle it
 
@@ -463,7 +460,7 @@ An agent asks. A program that has nobody to ask refuses.
 | Two cards claim one thing. | "I can't tell whose the visitor page in Studio is. It's in your folder, and it came from the museum's server. I haven't changed it." |
 | No card claims it. | "Whose is measurements.pdf? Nothing in its name tells me." |
 | The museum's card is broken, or newer than the plugin. | "I can't read the museum's card, so I can't tell what is theirs. I go on working. Until the card is mended I ask before anything leaves." |
-| A card has a field that no rule knows. | "The museum's card says `recognize`, and I know only `recognise`. So nothing under it counts now. Shall I mend it?" |
+| A field on a card is nearly one of these. | "The museum's card says `recognize`, and I know only `recognise`. So nothing under it counts now. Shall I mend it?" |
 | The work may not go there. | "This plan is the museum's, and their card lets it go only to their server. I haven't put it on your site. Shall I, this once?" |
 
 ---
@@ -509,132 +506,21 @@ The program follows a link, and reads every address a repository has, also one t
 
 What lies in an area's Workspace leaves without a question only for that Workspace's own copy. A folder leaves only when everything in it may.
 
-`Whose work is this.json` holds the cards of this page and questions with their answers. Each building block that reads the cards runs all of them among its own tests and says how many it got right.
+`Whose work is this.json` holds the cards of this page and questions with their answers. Each tool that reads the cards runs all of them among its own tests and says how many it got right.
 
 ---
 
-## 6. Without boards and with boards
+## 6. A team and a department (not built yet)
 
-Minions says how to use a board. House Rules says where things are kept:
+In this version a Workspace is for one person, and part 3 says what happens in one that more people can open. Later a team has a Workspace of its own, and a department one above it:
 
-| | Without a board | With a board |
-|---|---|---|
-| A question for Ida | in the conversation, or where another building block says; in `Status.md` while she is away | on the board |
-| A decision, a thing to do | `Status.md` | on the board |
-
-The goal, where it stands and the next step are always in `Status.md`, and what holds for more than one topic in `Agreed.md`.
-
-When Ida says "Put Paper maps on a board", the decisions go there in her words, with the three things still to do. In `Status.md` one line takes their place: "Questions, decisions and things to do are on this topic's board." Nothing is written twice.
+- The record of work, such as a status, notes and sources, goes to the team as soon as an agent has answered. A file that a person put there by hand is held back until they say that it is meant for the team.
+- A promise, which is what others will rely on, stands in `Agreed.md` or `Knowledge/`. It changes only with the yes of the person whom `README.md` names, and until then it waits as a proposal.
+- What a Workspace above has agreed holds in one below only after somebody there has taken it.
 
 ---
 
-## 7. A team and a department
-
-**This part is not built yet.** In this version a Workspace is for one person, and part 3 says what happens in one that more people can open. (not built yet)
-
-> **Ida:** Tomas says the exhibitions team has a Workspace now: git.example.org/saltmere/exhibitions.
->
-> **Agent:** I made a copy of it here, and one of the department's Workspace, which stands above it. What you do with the team goes into theirs, and the whole team can read it. Your own drafts for the museum stay in yours.
-
-`~/Saltmere` now holds three Workspaces. Only the last lines of each `README.md` differ:
-
-| Folder | Open to | Says yes to `Agreed.md` and `Knowledge/` | Names who comes after | Above this Workspace |
-|---|---|---|---|---|
-| `Workspace`, Ida's own for the museum | Ida Morrow | Ida Morrow | | Exhibitions |
-| `Exhibitions`, a copy of the team's | the Exhibitions team | Tomas Reed | Nadia Flint | Public Programmes |
-| `Public Programmes`, a copy of the department's | everybody in Public Programmes | Nadia Flint | the director | nothing |
-
-Programs read these lines, so each keeps its English beginning in every language. Between the backticks stand the names of the file and the folder, which may be other ones. Without the line `Says yes to` there are no such agreements.
-
-Whoever names who comes after may change that name in `README.md`. A company would be one more level above.
-
-A topic is kept in the lowest Workspace that everybody who works on it can open. In a shared one, the top of `Status.md` also says who leads it: `**Lead:** Ida Morrow`. A decision inside the topic needs only that person's yes.
-
-### The record of work goes in directly
-
-Ida's status, notes and sources in the team's topic `2027.04.06 - Evening opening` are with the team as soon as her agent has answered.
-
-A file that Ida put there herself would be seen by the whole team. The save leaves it out, and the agent asks. One she only renamed or moved inside the Workspace is not new.
-
-> **Agent:** In the team's Sources there is "Harbour House, fee and terms", your offer to somebody else. I left it out. Is it meant for the team?
->
-> **Ida:** Oh no, that's mine.
->
-> **Agent:** I moved it to the Workspace of your own work. The team never had it.
-
-### A promise goes up with a yes
-
-A promise is what others will rely on: a decision, a requirement, a rule, a piece of knowledge. It stands in `Agreed.md` or `Knowledge/`, and in a shared Workspace nothing there changes without the yes of the person `README.md` names.
-
-On 23 April, after the evening opening, she adds a line to the team's `Agreed.md` by hand: wall labels at 24 points or larger. The save says:
-
-```
-Saved and sent to git.example.org/saltmere/exhibitions.
-Left out: Agreed.md. Here Tomas Reed says yes to it. Make it a proposal (skill levels) and tell the person in one sentence.
-```
-
-> **Agent:** Your line about the labels is with Tomas now. It holds for the team when he says yes, and the topic stays open until then.
-
-At the end of a topic the agent itself offers to propose what is worth keeping.
-
-In the topic's `Status.md` it stands under "Waiting for Tomas", with the day and the name of the proposal, `2027.04.23-wall-labels`.
-
-A proposal waits on the team's server, beside the Workspace and not in it. Where the server has pull requests, it is a pull request too. Tomas's agent finds it when it brings his copy up to date:
-
-> **Agent:** Ida proposes a rule for the team: wall labels are set at 24 points or larger. At the evening opening visitors read the 18-point labels by the light of their phones. Do you want it?
->
-> **Tomas:** Yes, for all of them.
-
-A no goes into Ida's topic as a handover, with Tomas's reason, and the proposal is taken away. One that was merged or closed on the server is answered too. Nobody is asked twice, and no save sends it again.
-
-### What comes from above
-
-Monday, 10 May. Tomas starts his week:
-
-> **Agent:** Public Programmes decided on Friday: from September every exhibition has one quiet hour a week, without sound and with soft light. It doesn't hold for your team until you take it. Two of your exhibitions run in September, and one has sound. Do you take it?
->
-> **Tomas:** Take it. Tuesday mornings, ten to eleven.
-
-Nothing from above holds by itself. What was not taken is written down as well, so nobody asks Tomas again. The heading `## From above` and the words `Taken:` and `Not taken:` are in English in every Workspace, and only an entry with exactly `Taken:` holds. The team's `Agreed.md`, whole:
-
-```markdown
-# Agreed
-
-What holds for every topic in this Workspace. Newest first.
-
-- **2027.04.23 · Wall labels are set at 24 points or larger.**
-  Tomas Reed: "Yes, for all of them."
-  Because: at the evening opening on 21 April visitors read the 18-point labels by the light of their phones.
-  From: Ida Morrow, [Evening opening](<Topics/2027.04.06 - Evening opening/Status.md>)
-
-## From above
-
-- **2027.05.10 · Taken: from September, one quiet hour a week in every exhibition.**
-  Tomas Reed: "Take it. Tuesday mornings, ten to eleven."
-  From: Public Programmes, 2027.05.07 · One quiet hour a week
-- **2027.04.12 · Not taken: posters in the department's colours.**
-  Tomas Reed: "No. Every exhibition has its own colours."
-  From: Public Programmes, 2027.04.09 · Posters in our colours
-```
-
-"From" names the original with its day. When Public Programmes changes it later, the agent asks Tomas again, about the change only. Ida is not asked: her agent finds the quiet hour in the team's `Agreed.md`.
-
-### What `Start.md` will say then
-
-In "Whose work is this": two things go out without the person seeing them first, what the rules of a repository or of a topic's board let go out by themselves, such as commits, and what an agent writes down in a shared Workspace.
-
-In "Saving", in place of the sentence that a Workspace is for one person:
-
-> A Workspace is shared when its `README.md` opens it to more people than this one. There:
->
-> - `Agreed.md`, `Knowledge`, `README.md` and the hidden files are not saved with the rest. A change in them, whoever made it, becomes a proposal to the person who says yes there (skill `levels`). Tell your person so in one sentence.
-> - A new file that no agent wrote is named to the person before its first save. Until they say yes it stays out. When it is not for these people, it goes to the area it belongs to.
-
-In "Who decides", after `Agreed.md` and `Knowledge`: what stands only in a Workspace above does not hold here until the person who says yes here takes it (skill `levels`). The agent names it when it asks.
-
----
-
-## 8. Who leads, and who decides
+## 7. Who leads, and who decides
 
 ### The lead
 
@@ -670,18 +556,18 @@ The skill `conversations` has a page on this for each agent program, `T3 Code.md
 
 ### A handover
 
-19 April. Ida works on the evening opening. The visitor page is a topic in the team's Workspace (not built yet), led by Owen Hale. Between two conversations of one person a handover goes the same way.
+19 April. Ida works on the evening opening. Her visitor page is a topic that another conversation leads, `Visitor page • Lead`.
 
 > **Ida:** The visitor page says we close at six on Wednesdays. It's nine now.
 >
-> **Agent:** The visitor page is Owen's, so I don't change it. I handed it to him and I'll tell you what he says.
+> **Agent:** Another conversation leads the visitor page, so I don't change it. I handed it over, and I'll tell you when it is mended.
 
-The handover is a note in Owen's topic, `Notes/2027.04.19 11.05 - Handover from Evening opening/Handover.md`. What stands under the line is Owen's answer:
+The handover is a note in that topic, `Notes/2027.04.19 11.05 - Handover from Evening opening/Handover.md`. What stands under the line is the answer:
 
 ```markdown
 # Handover to the lead of Visitor page
 
-From: Ida Morrow's agent, in Evening opening, 2027.04.19
+From: Evening opening, 2027.04.19
 
 **A mistake.** On Wednesdays the visitor page says the museum closes at 18:00. It closes at 21:00. Whoever plans a Wednesday evening from the page stays at home.
 
@@ -695,15 +581,11 @@ From: Ida Morrow's agent, in Evening opening, 2027.04.19
 
 ---
 
-Taken, 2027.04.19. Owen Hale: "Good catch. Today."
+Taken, 2027.04.19.
 Done, 2027.04.19, 15:40.
 ```
 
-Ida's agent writes "Waiting for Owen" into her own topic, so a later conversation looks for the answer:
-
-> **Agent, to Ida:** Owen mended the Wednesday hours at 15:40.
-
-A handover that Ida did not ask for says so in the place of her words. Owen decides whether it becomes work, or the rules of his board do. In another team's Workspace that Ida can open (not built yet), the same note goes into the topic's notes; otherwise the agent tells her whom it waits for. Between two open conversations that can write to each other it goes as a message.
+The agent writes "Waiting for Visitor page" into its own topic, so a later conversation looks for the answer. A handover that Ida did not ask for says so in the place of her words, and she decides whether it becomes work. Between two open conversations that can write to each other it goes as a message.
 
 ### Before an agent asks
 
@@ -713,12 +595,10 @@ It looks where `Start.md` says, and then it does one of three things:
 >
 > **Agent:** The labels are ready, except for one line.
 >
-> - Settled before: 24 points, by the team's `Agreed.md`.
+> - Settled before: 24 points, by your `Agreed.md`.
 > - I chose without asking: the typeface of your last panels.
 >
 > The lamp in case 4 has two names in your papers. The loan letter calls it a ship's lamp, your list calls it a harbour lamp. Which one goes on the label?
-
-The `Agreed.md` of a team comes with part 7 (not built yet). Until then it is her own.
 
 ### While the person is away
 
@@ -736,7 +616,7 @@ On Thursday it is the first thing she hears. No answer is not a yes: until then 
 
 ---
 
-## 9. Nothing there, something broken, something old
+## 8. Nothing there, something broken, something old
 
 ### Notes from before
 
@@ -788,7 +668,7 @@ The agent writes that into Jon's part of the rules, with his words, the day and 
 
 ### The rules change
 
-Ida updates the plugin with her agent program, in Claude Code with `claude plugin update house-rules@house-rules-marketplace`. The next conversation works by the new text. Her cards and Workspace stay. When the empty Workspace in the plugin has changed, the agent says in a sentence what is new and takes over what she says yes to, or in a shared Workspace (not built yet) the person who says yes there. After a no it does not ask again. A Workspace that was not laid out from it is left as it is. In Codex she trusts the plugin again (part 1).
+Ida updates the plugin with her agent program, in Claude Code with `claude plugin update house-rules@house-rules-marketplace`. The next conversation works by the new text. Her cards and Workspace stay. When the empty Workspace in the plugin has changed, the agent says in a sentence what is new and takes over what she says yes to. After a no it does not ask again. A Workspace that was not laid out from it is left as it is. In Codex she trusts the plugin again (part 1).
 
 ### Taking House Rules away
 
@@ -804,72 +684,15 @@ The Workspace and the cards stay. To be rid of them too she deletes the folders 
 
 ---
 
-## 10. Several computers
+## 9. Several computers
 
-Jon sits at the computer `Counter`. `Cellar` is an old one that is always on. The cards of his computers and areas are in his map, a repository only he can open. Loading Dock reads them there.
+Jon Abara sits at one computer, and an old one in the cellar is always on. Whatever sets his computers up puts the cards there and writes two things of its own:
 
-`Cellar.json`, in the map:
+- `This computer.txt` beside the cards, with one word: `Cellar`. The cards call the computer by that name, in place of `this computer`.
+- The field `here` on each card. `works for`: agents work on that area here. `holds`: this computer only keeps its things.
 
-```json
-{
-  "computer": 1,
-  "name": "Cellar",
-  "reach": { "tailnet": "cellar" },
-  "system": "linux",
-  "always_on": true,
-  "works_for": ["Print shop"],
-  "holds": ["Marl Street Theatre"],
-  "reaches": ["Counter"],
-  "bricks": {
-    "front-desk": ["serves"],
-    "engine-room": ["works"]
-  },
-  "limits": { "disk_free_gb": 30 }
-}
-```
+A card with `here` is written anew at the next visit. So what Jon allows "from now on" is changed where the card came from. Until the new card is there, his yes stands in the topic, and it counts.
 
-| Field | What it says |
-|---|---|
-| `computer`, `name` | The form of the card, and what the areas' cards call this computer. |
-| `works_for` | The areas agents work for on it. |
-| `holds` | The areas whose things it only keeps. No agent works for the theatre on Cellar. |
-| `reaches` | The computers whose conversations its agents may write to, when both cards name each other. |
-| `bricks` | The building blocks on it and what each does there, in that block's own words. |
-| `reach` | How others get to it: `tailnet`, its name in Jon's private network; `on`, the computer a virtual one lives on; `ssh`, its name for ssh, only while something uses it. |
-| `system`, `always_on` | `linux` or `macos`, and whether silence means that something is broken. |
-| `limits` | `disk_free_gb`: a warning comes when less room is free. |
+When a client goes, their card stays on the computer Jon sits at, so a file of theirs that turns up is still known.
 
-The last three rows only describe. What the others do not say is not allowed. A password or a key never stands on it.
-
-Loading Dock puts on each computer only the cards of the areas it works for or holds, and beside them `This computer.txt` with one word, `Cellar`.
-
-When a client goes, that area stays in `holds` of the computer Jon sits at, so a file of theirs that turns up is still known.
-
-With several computers the card of a person's own area needs `words`. Jon's rules for agents go to all his computers, and Loading Dock keeps every line that holds one of these words away from a client's.
-
-The print shop's card has fields that Ida does without:
-
-```
-  "here": "works for",
-  "recognise": { "computers": ["Cellar"], "words": ["Print shop"] },
-  "heavy_on": ["Counter", "Cellar"],
-  "stays": ["jon-abara/price-list"],
-  "read_by": ["owner", "Counter"],
-  "seen_outside": "counts",
-```
-
-| Field | What it says | When it is not there |
-|---|---|---|
-| `here` | `works for`: agents work on it here. `holds`: this computer only keeps its things. | As `agents_on` says. |
-| `heavy_on` | The computers that may take its heavy work. | Only the one where it was started. |
-| `rented` | Whether heavy work may go to a rented computer. | No. |
-| `stays` | The repositories that never go away with heavy work. | None. |
-| `as_you` | The repositories whose heavy commands run in the person's own folder, with their keys, because they cannot run as a job. Only the card may say it. | None. |
-| `read_by` | The computers that may read its questions, jobs and archive, and `owner`, the person whose cards these are. A name is a computer, never an area. | Only the owner. |
-| `sources` | Which computer brings what to the archive, for Records Room: `{ "kind": "workspace", "on": "Cellar" }`. `this computer` only on a card written there, never in the map. It gives no right to read. | Each computer in `agents_on` brings its own conversations, and nobody the rest. |
-| `people` | Other people who may read them. (not built yet) | Nobody else. |
-| `seen_outside` | What others see: `nothing`, `counts` (how many things wait) or `all`. | `nothing`. |
-
-A card with `here` came from the map, and the next visit of Loading Dock writes it anew. So what Jon allows "from now on" is changed in the map. Until the new card is there, his yes stands in the topic, and it counts.
-
-When Loading Dock has put `Start.md` into an agent program's rules, it says so beside the cards, in `Rules in place.txt`. The plugin then leaves `Start.md` out, but only while every line of it really stands in the rules that this conversation reads. The list of part 2 comes in either case.
+`Cards/Area card.json` and `Cards/Computer card.json` say of every field what it means, also of the ones that House Rules does not read, such as the computers that take heavy work. A password or a key never stands on a card.

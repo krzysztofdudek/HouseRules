@@ -89,6 +89,20 @@ scenes('whose: no card on the computer', () => {
 });
 
 scenes('whose: a card that cannot be read', () => {
+  scene('a copy of the museum\'s plan cannot be seen, so with two cards every answer tells not to mix', async (home) => {
+    const APART = "Nothing of another area goes into it. A copy of somebody else's text stays theirs: ask with the file it came from.\n";
+    home.write(PAGE);
+    home.write(CASE_TEXTS);
+    both(home);
+
+    has(await home.whose(PAGE), APART);
+    has(await home.whose(PAGE, SITE), MAY_GO, APART);
+    has(await home.whose(CASE_TEXTS, SITE), ASK, APART);
+
+    home.cards({ own: OWN });
+    hasNot(await home.whose(PAGE, SITE), 'another area');
+  });
+
   scene('every card can be read: a word of the museum in the name holds the file back', async (home) => {
     both(home);
     home.write(CASE_TEXTS);

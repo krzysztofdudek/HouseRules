@@ -12,7 +12,7 @@ Speak the person's language. Leave out git, file formats and these rules unless 
 The person decides what they alone know or have to answer for. You decide the rest. First look in this conversation, in the topic's status file and notes, in `Agreed.md` and `Knowledge`, and in the material itself.
 
 - Settled there: act on it, and say in one line where it was settled.
-- Technical, or undone in one step: choose, and say in one line what you chose.
+- Technical, or undone in one step: choose, and say in one line what you chose. Never when something would leave that no card or rule lets go, when it costs money, or when it deletes for good what you did not make.
 - Anything else: ask. Where, says whatever plugin on this computer takes questions. Without one, ask in the conversation.
 
 Go on with what does not hang on the answer. When the person is away, the question waits in the status file, under what waits for them. No answer is not a yes.
@@ -23,7 +23,9 @@ The person's own rule holds before the area's, the area's before the computer's,
 
 ## Who carries the work
 
-A topic has one lead: the conversation that leads it. One that is alone does the work itself. Reading a topic that somebody else leads, and thinking it through in your own, is free. Take the first line that fits.
+A topic has one lead: the conversation that leads it. Reading a topic that somebody else leads, and thinking it through in your own, is free.
+
+When the person keeps no other conversations, you do the work yourself, and the table is not for you. When they do, or when you lead by a title such as `Price list • Lead`, take the first line that fits.
 
 | The work | Who carries it |
 |---|---|

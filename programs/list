@@ -311,7 +311,10 @@ say_other_areas <<CARDS
 $(facts_about card)
 CARDS
 
-[ -n "$workspace_on_card" ] || exit 0
+if [ -z "$workspace_on_card" ]; then
+  [ -z "$card" ] || echo "The card of $area names no Workspace. Ask before you write anything down."
+  exit 0
+fi
 if [ -z "$workspace" ]; then
   echo "The card names the Workspace \`$workspace_on_card\`, and there is no such folder. Ask the person where it went."
   echo

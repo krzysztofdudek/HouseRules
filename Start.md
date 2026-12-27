@@ -2,7 +2,7 @@
 
 What is worked on, what was decided and whose it is stands in plain files, not in a conversation. Below: whose folder this is, what waits for the person (say it first), the topics in work.
 
-- **Before you change or send a thing outside the Workspace:** `whose "<thing>" ["<place>"]`. Do what it answers, and pass the answer on to a helper you raise.
+- **Before you change or send a thing outside the Workspace:** `whose "<thing>" ["<place>"]`. Do what it answers, and pass the answer on to a helper you raise. Looking something up needs none, as long as nothing from the work is in the question.
 - **What other people will read,** the person sees first, word for word.
 - **Before you delete for good what you did not make, or spend money:** ask.
 - **Work you will not finish in this sitting, or that somebody else will carry:** skill `topics`, before you begin.

@@ -1,6 +1,6 @@
 ---
 name: handover
-description: Pass on what should change a topic you do not lead, or take what was passed to you.
+description: Pass on what should change a topic you do not lead, or take what was passed to you. Use when the list names a handover without an answer, or before you ask another lead for a change.
 ---
 
 # Handover

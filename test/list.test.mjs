@@ -131,7 +131,10 @@ scenes('list: the cards', () => {
     const { workspace_folder, ...card } = FIRST;
     home.cards({ own: card });
 
-    hasNot(await home.list(), '.githooks/save');
+    const said = await home.list();
+
+    hasNot(said, '.githooks/save');
+    has(said, 'The card of Own work names no Workspace. Ask before you write anything down.');
   });
 
   scene('the Workspace has another copy: bring it up to date first', async (home) => {
@@ -178,7 +181,7 @@ scenes('list: what waits, and the topics', () => {
     await question(home);
     home.write(handover, '# Handover\n\nPlease answer here.\n');
 
-    has(await home.list(), 'the handover `Notes/2027.04.29 09.00 - Handover from Paper maps` has no answer yet');
+    has(await home.list(), 'the handover `Notes/2027.04.29 09.00 - Handover from Paper maps` has no answer yet (skill `handover`)');
 
     home.append(handover, '\n---\n\nTaken, 2027.04.29.\n');
 

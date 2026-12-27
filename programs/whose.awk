@@ -182,8 +182,11 @@ function print_answer(   broken) {
   print VALUE[AREA, "name"] ": " reason_in_words() "." broken
   if (VALUE[AREA, "here"] == "holds") print "This computer only keeps its things. No agent works on it here."
   else if (!works_here(AREA)) print "The card does not say that agents may work on it on " COMPUTER ". Change nothing, send nothing, and ask first."
-  else if (TO == "") print_only_whose()
-  else print_whether_it_may_go()
+  else {
+    if (TO == "") print_only_whose()
+    else print_whether_it_may_go()
+    if (CARDS > 1) print "Nothing of another area goes into it. A copy of somebody else's text stays theirs: ask with the file it came from."
+  }
 }
 
 function print_no_card(   i, came) {

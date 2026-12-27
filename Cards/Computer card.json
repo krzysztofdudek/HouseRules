@@ -79,18 +79,6 @@
       },
       "description": "The computers whose conversations its agents may write to. Both cards have to name each other."
     },
-    "bricks": {
-      "type": "object",
-      "additionalProperties": {
-        "type": "array",
-        "items": {
-          "type": "string",
-          "pattern": "\\S"
-        },
-        "description": "Words that tool knows."
-      },
-      "description": "The tools on it by their names, and what each does there."
-    },
     "limits": {
       "type": "object",
       "properties": {

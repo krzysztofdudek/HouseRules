@@ -107,7 +107,7 @@ function tell_handover(   folder) {
   folder = FILE
   sub(/\/[^\/]*$/, "", folder)
   sub(/^Topics\/[^\/]*\//, "", folder)
-  tell(1, DAY_OF[TOPIC], "the handover `" folder "` has no answer yet")
+  tell(1, DAY_OF[TOPIC], "the handover `" folder "` has no answer yet (skill `handover`)")
 }
 
 function tell(order, day, text) {

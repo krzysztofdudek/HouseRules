@@ -217,6 +217,13 @@ const FAULTS = {
   ],
   'whose.test.mjs': [
     {
+      what: 'nobody hears that the work of two areas does not mix',
+      scene: 'a copy of the museum\'s plan cannot be seen, so with two cards every answer tells not to mix',
+      in: ANSWER,
+      from: 'if (CARDS > 1) print',
+      to: 'if (CARDS > 9) print',
+    },
+    {
       what: 'without a card nothing may be changed',
       scene: 'the agent does what it is asked for',
       in: ANSWER,
@@ -337,6 +344,13 @@ const FAULTS = {
     },
   ],
   'list.test.mjs': [
+    {
+      what: 'a card without a Workspace, and nothing is said about it',
+      scene: 'the card names no Workspace: no save is offered',
+      in: LIST,
+      from: '[ -z "$card" ] || echo "The card of $area',
+      to: '[ -n "$card" ] || echo "The card of $area',
+    },
     {
       what: 'a field of another tool is taken for a misspelt one',
       scene: 'the fields of other tools: not a word about them, also when they look like ours',

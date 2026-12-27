@@ -34,8 +34,8 @@ types:
     waivers: false
     paths: ["Topics/**", "!Topics/*/.*/**"]
     rules: [dated-entry, topic-layout, human-names]
-  topic-board:
-    about: What a board keeps in its topic.
+  topic-tool:
+    about: What a tool keeps in a topic, in a hidden folder of its own.
     waivers: false
     paths: ["Topics/*/.*/**"]
   tooling:

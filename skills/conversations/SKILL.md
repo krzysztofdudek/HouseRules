@@ -18,7 +18,7 @@ Take the first line that fits.
 
 Write a piece down in the topic before somebody else starts it, and give it with the words that its lead gave it: then it may change the topic. A helper leaves nothing and starts nobody. A conversation started for one piece starts nobody unless its brief says so, and answers to the one that started it. That one writes down what must stay. A conversation the person sees is started only on their word, or by a rule that names it.
 
-A lead decides, checks what comes back and puts it where it belongs. It never carries a piece of work that is written down, not even a small one. It keeps its turns short, so a handover or a question never waits behind work. When a small thing grows, it writes it down and hands the rest to another conversation, with what it has done so far. After a restart, or when its program shortened it, it starts from the status file and the board.
+A lead decides, checks what comes back and puts it where it belongs. It never carries a piece of work that is written down, not even a small one. It keeps its turns short, so a handover or a question never waits behind work. When a small thing grows, it writes it down and hands the rest to another conversation, with what it has done so far. After a restart, or when its program shortened it, it starts from the status file.
 
 Take the first line that fits here too.
 

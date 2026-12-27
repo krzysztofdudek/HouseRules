@@ -36,7 +36,7 @@
         "ssh": {
           "type": "string",
           "pattern": "\\S",
-          "description": "Its name for ssh, as long as a building block still uses it."
+          "description": "Its name for ssh, as long as something still uses it."
         }
       },
       "additionalProperties": {
@@ -87,9 +87,9 @@
           "type": "string",
           "pattern": "\\S"
         },
-        "description": "Words the block knows."
+        "description": "Words that tool knows."
       },
-      "description": "The building blocks on it, and what each does there."
+      "description": "The tools on it by their names, and what each does there."
     },
     "limits": {
       "type": "object",

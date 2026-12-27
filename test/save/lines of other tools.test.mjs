@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { has, hasNot, scene, scenes } from '../home.mjs';
 import { EVENING, laptops, server, STATUS, idaAlone, Workspace } from './workspaces.mjs';
 
-const RECORDS = 'records/board-7';
+const RECORDS = 'records/7';
 const TOOL = `${EVENING}/.tool`;
 
 /** Records of a tool, sent to this server on a line of their own. They share no page and no history with the Workspace. */
@@ -21,7 +21,7 @@ async function withTool(home) {
   const all = await laptops(home);
   const { desk } = all;
   desk.write(`${TOOL}/.gitignore`, '/record/\n');
-  desk.write(`${TOOL}/Board.md`, 'a board\n');
+  desk.write(`${TOOL}/Page.md`, 'a page\n');
   await sendRecords(home, desk.at(`${TOOL}/record`), all.server);
   return { ...all, record: new Workspace(home, desk.at(`${TOOL}/record`)) };
 }
@@ -32,11 +32,11 @@ scenes('a tool keeps its records on a line of its own', () => {
     record.write('2.json', '{}\n');
     const there = await home.git(other.place, 'rev-parse', RECORDS);
 
-    const said = await desk.save('A board');
+    const said = await desk.save('A page of the tool');
 
     has(said, 'Saved and sent');
     hasNot(said, 'record');
-    assert.equal(await other.read(`${TOOL}/Board.md`), 'a board\n');
+    assert.equal(await other.read(`${TOOL}/Page.md`), 'a page\n');
     assert.deepEqual((await other.files()).filter((file) => file.includes('record')), []);
     assert.equal(await home.git(other.place, 'rev-parse', RECORDS), there);
     assert.equal(await record.git('status', '--porcelain'), '?? 2.json');
@@ -45,7 +45,7 @@ scenes('a tool keeps its records on a line of its own', () => {
 
   scene('the other laptop does not bring that line in, and does not take it away', async (home) => {
     const { desk, travel, server: other } = await withTool(home);
-    await desk.save('A board');
+    await desk.save('A page of the tool');
 
     await travel.save('--update');
     travel.append(STATUS, 'x\n');
@@ -57,7 +57,7 @@ scenes('a tool keeps its records on a line of its own', () => {
 
   scene('the tool brought its line here itself, and it is gone from the server: it stays here', async (home) => {
     const { desk, travel, server: other } = await withTool(home);
-    await desk.save('A board');
+    await desk.save('A page of the tool');
     await travel.git('fetch', '-q');
     await home.git(other.place, 'update-ref', '-d', `refs/heads/${RECORDS}`);
     await travel.git('config', 'fetch.prune', 'true');

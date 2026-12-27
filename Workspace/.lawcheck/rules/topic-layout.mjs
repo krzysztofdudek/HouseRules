@@ -1,4 +1,4 @@
-// In a topic stand only the status file, the folder of notes, and hidden folders such as a board. The notes hold folders
+// In a topic stand only the status file, the folder of notes, and hidden folders of tools. The notes hold folders
 // named "yyyy.mm.dd HH.MM - Name". A Workspace with other names says so in .githooks/settings.
 import { existsSync, readFileSync } from 'node:fs';
 
@@ -21,7 +21,7 @@ function mistake(path) {
   if (place !== 'Topics' || inTopic === undefined || inTopic.startsWith('.')) return undefined;
   const isFile = note === undefined;
   if (isFile && inTopic === STATUS) return undefined;
-  if (inTopic !== NOTES || isFile) return `"${inTopic}" lies straight in the topic, which holds only ${STATUS}, ${NOTES} and its board. Put it into ${NOTES}/${FORM}/`;
+  if (inTopic !== NOTES || isFile) return `"${inTopic}" lies straight in the topic, which holds only ${STATUS} and ${NOTES}. Put it into ${NOTES}/${FORM}/`;
   if (!inNote.length) return `"${note}" lies straight in ${NOTES}; put it into a folder named "${FORM}"`;
   const moment = NOTE.exec(note)?.slice(1).map(Number);
   if (!moment) return `"${note}" in ${NOTES} is not named "${FORM}", for example "2027.03.02 10.40 - Which maps fit"`;

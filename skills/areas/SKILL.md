@@ -31,7 +31,7 @@ One question, before you begin on the work: a folder Workspace in the home folde
 On the person's word, and say in one sentence what it says now.
 
 - "From now on" for a place: add the place to `send_to`, and what the thing lies in to `recognise`: its folder, written `~/Studio/**`, or, when it lies in a repository, the address of that. Nothing in a Workspace: it leaves without a question only for that Workspace's own copy. Say which folder and which place are open now.
-- A card with the field `here` was brought from the person's map, and the next visit writes it anew: a change made only here is lost. Change it in the map, the way the rules of this computer or the building block that brought it say. Write the yes into the topic, under what was decided: it counts until the new card is here.
+- A card with the field `here` is written anew from outside: a change made only here is lost. Change it where it came from: whatever sets this computer up writes this field, and says how. Write the yes into the topic, under what was decided: it counts until the new card is here.
 - A place is one address, written without `https://` and without a slash at the end: `ida-morrow.example`. `*` stands for everything under it. A person's address is written whole: `tomas@museum.example`. Two in one, or one with `..` in it, is asked about every time. At a public address everybody sees what is put there: say so when you ask.
 - Never write a folder that lies inside a folder of another area: nothing in it could be told apart. Offer to move it.
 - A second area: its own card, its own Workspace. The first card gets `recognise.folders`, so that it says what is the person's own.
@@ -46,14 +46,11 @@ On the person's word, and say in one sentence what it says now.
 | `kind` | `own` or `client`. | `client`. |
 | `lead` | Who leads it: a person, or the name of a conversation. | The person at this computer. |
 | `recognise` | `folders`, `repositories`, `words` and `computers` that show the work is theirs. With several computers the person's own area needs words too: they keep the person's own rules away from a client's computer. | Only its Workspace is, and with no other card everything on the computer. |
-| `agents_on` | The computers where agents may work on it. `this computer`, on a card written on the computer itself, also lets its agents read the archive of the area there. | An agent asks first. |
+| `agents_on` | The computers where agents may work on it. `this computer` stands only on a card written on the computer itself. | An agent asks first. |
 | `send_to` | The places a result may go to. | Nowhere without a question. |
 | `workspace_folder` | The folder with its topics on this computer. | The agent asks before it writes anything down. |
 
-More fields come with several computers, and `Cards/Area card.json` in the plugin explains each. Two of them are easily mistaken:
-
-- `read_by` holds the names of computers, and `owner` for the person. A name there never means an area.
-- `sources` belongs to Records Room and says which computer brings what to the archive. `this computer` may stand there too, on a card written on the computer itself. It gives no right to read: only `agents_on` and `read_by` do.
+More fields come with several computers. `Cards/Area card.json` in the plugin explains each, and other tools read them. A field that is not there either belongs to another tool: leave it.
 
 ## How `whose` decides
 

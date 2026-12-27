@@ -9,7 +9,7 @@ import { Broken, Rules } from './rules.mjs';
 
 const LARGE = 5_300_000;
 const PICTURE = `${NOTES}/Doors.png`;
-const RECORDS = 'records/board-7'; // the line of another tool
+const RECORDS = 'records/7'; // the line of another tool
 
 /** What Ida set up for her own git. A game has some of it, or nothing. */
 const SETTINGS = {

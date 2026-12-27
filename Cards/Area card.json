@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "The card of an area, form 1",
-  "description": "What a card does not say is not allowed. A field that is not named here belongs to a building block: skip it. A card on a computer has to fit this form, a card in a map also \"#/$defs/in a map\". Its file is called <name>.json. When both can be read and differ, name counts, and the name of the file only for a card that cannot be read.",
+  "description": "What a card does not say is not allowed. A field that is not named here belongs to another tool: skip it. A card on a computer has to fit this form, a card in a map also \"#/$defs/in a map\". Its file is called <name>.json. When both can be read and differ, name counts, and the name of the file only for a card that cannot be read.",
   "type": "object",
   "required": [
     "area",
@@ -30,7 +30,7 @@
         "works for",
         "holds"
       ],
-      "description": "Whether agents work on it on this computer, or the computer only keeps its things. Written by what puts the card on the computer."
+      "description": "Whether agents work on it on this computer, or the computer only keeps its things. Whatever sets the computer up writes this field, and writes the card anew at its next visit."
     },
     "lead": {
       "type": "string",
@@ -141,7 +141,7 @@
           "kind": {
             "type": "string",
             "pattern": "\\S",
-            "description": "What is brought, in the words of Records Room."
+            "description": "What is brought, in the words of the archive."
           },
           "on": {
             "type": "string",
@@ -150,7 +150,7 @@
           }
         }
       },
-      "description": "A field of Records Room: which computer brings each kind of source to the archive. \"this computer\" may stand in \"on\", on a card written on that computer itself. It says who brings something and gives no right to read."
+      "description": "Which computer brings each kind of source to the archive. \"this computer\" may stand in \"on\", on a card written on that computer itself. It says who brings something and gives no right to read."
     },
     "seen_outside": {
       "enum": [

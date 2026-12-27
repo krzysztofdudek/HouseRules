@@ -93,7 +93,7 @@ scenes('whose: a card that cannot be read', () => {
     both(home);
     home.write(CASE_TEXTS);
 
-    has(await home.whose(CASE_TEXTS, SITE), 'Own work: the card names the folder', ASK, 'word of another area');
+    has(await home.whose(CASE_TEXTS, SITE), 'Own work: the card names the folder', ASK, 'word of another area', 'this once, from now on, or not');
   });
 
   const broken = {
@@ -116,7 +116,9 @@ scenes('whose: a card that cannot be read', () => {
       home.write(PAGE);
 
       has(await home.whose(CASE_TEXTS, SITE), 'Own work', 'cannot be read, and it may be theirs', `${ASK}, because a card on this computer cannot be read`);
-      has(await home.whose(PAGE, SITE), ASK);
+      const said = await home.whose(PAGE, SITE);
+      has(said, ASK, 'Offer to mend the card');
+      hasNot(said, 'from now on');
     });
   }
 
@@ -366,7 +368,7 @@ scenes('whose: where a repository came from', () => {
     await home.repository(PAGES, { origin: HERS });
 
     has(await home.whose(FILE, SITE), MAY_GO);
-    has(await home.whose(FILE, 'https://git.example.org/ida-morrow/pages.git'), 'It may go to git.example.org/ida-morrow/pages');
+    has(await home.whose(FILE, 'https://git.example.org/ida-morrow/pages.git'), 'It may go to git.example.org/ida-morrow/pages', 'such as commits, goes');
   });
 
   scene('a repository that git cannot read asks first', async (home) => {
@@ -392,7 +394,9 @@ scenes('whose: from a Workspace', () => {
   scene('to her site it asks first, the whole and one page of it', async (home) => {
     await workspace(home);
 
-    has(await home.whose('~/Workspace', SITE), 'it lies in its Workspace', ASK, 'only to its own copy');
+    const said = await home.whose('~/Workspace', SITE);
+    has(said, 'it lies in its Workspace', ASK, 'only to its own copy');
+    hasNot(said, 'from now on');
     has(await home.whose('~/Workspace/Agreed.md', SITE), ASK);
   });
 
@@ -420,7 +424,7 @@ scenes('whose: a person\'s address', () => {
   scene('Tomas is on the card: a mail to him may go', async (home) => {
     byMail(home);
 
-    has(await home.whose(PAGE, 'tomas@museum.example'), 'It may go to tomas@museum.example');
+    has(await home.whose(PAGE, 'tomas@museum.example'), 'It may go to tomas@museum.example', 'The person sees the text first');
   });
 
   scene('somebody else at the museum, and the museum as a whole, are not', async (home) => {

@@ -1,9 +1,9 @@
 // Ida alone, on one laptop, without a second copy.
 import assert from 'node:assert/strict';
-import { has, scene, scenes } from '../home.mjs';
+import { has, hasNot, scene, scenes } from '../home.mjs';
 import { idaAlone, NOTES, STATUS, Workspace } from './workspaces.mjs';
 
-const SAVED = 'Saved.\n';
+const SAVED = 'Saved.\nThe person need not hear of it.\n';
 
 /** A Workspace that was never saved, and git was never told who works here. */
 async function untouched(home) {
@@ -54,7 +54,9 @@ scenes('saving alone', () => {
     const ida = await idaAlone(home);
     ida.write(`${NOTES}/Film [cut].mov`, Buffer.alloc(6_000_000));
 
-    has(await ida.save('film'), 'has 6 MB');
+    const said = await ida.save('film');
+    has(said, 'has 6 MB');
+    hasNot(said, 'need not hear');
     assert.equal(await ida.save('film'), SAVED);
   });
 
@@ -65,7 +67,9 @@ scenes('saving alone', () => {
     ida.write(`${NOTES}/Scan.tif`, Buffer.alloc(7_000_000));
     ida.append(STATUS, 'b\n');
 
-    has(await ida.save('grown'), 'has grown to 7 MB');
+    const said = await ida.save('grown');
+    has(said, 'has grown to 7 MB');
+    hasNot(said, 'need not hear');
     assert.equal(await ida.git('show', `HEAD:${STATUS}`), 'a\nb');
 
     ida.append(STATUS, 'c\n');

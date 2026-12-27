@@ -1,5 +1,5 @@
 #!/bin/sh
-# list   what a conversation is told when it starts: whose folder this is, the card, what waits, the topics in work
+# list   what a conversation is told when it starts: whose folder this is, what waits, the topics in work
 #
 # An agent program cuts a long text at its end. So the commands stand first, and every part here has a limit.
 
@@ -10,6 +10,7 @@ unset CDPATH GIT_DIR GIT_WORK_TREE GIT_COMMON_DIR GIT_INDEX_FILE
 programs=$(cd "$(dirname "$0")" && pwd) || exit 1
 plugin=${programs%/*}
 save=$plugin/Workspace/.githooks/save
+MOST_TOPICS=5
 areas=$HOME/.config/areas
 home=$(cd "$HOME" && pwd -P)
 here=$(pwd -P)
@@ -63,34 +64,26 @@ open_to() {
 
 # --- the commands -----------------------------------------------------------------------------------------------------
 
-say_command() {
-  echo "$1"
-  echo
-  echo '```'
-  echo "$2"
-  echo '```'
-  echo
-}
-
+# A card that names no Workspace means one that is saved in its own way.
 say_commands() {
-  say_command 'Before you change a thing outside a Workspace, ask whose it is. Before you send one, ask with the place:' \
-    "sh \"$programs/whose\" \"<file or folder>\" [\"<place it should go to>\"]"
-  if [ -n "$workspace_on_card" ]; then
-    say_command 'Save a Workspace, in its folder, before your turn ends:' "sh \"$save\" \"<what changed>\""
+  echo "- \`whose\`: sh \"$programs/whose\" \"<file or folder>\" [\"<place it should go to>\"]"
+  if [ -z "$card" ] || [ -n "$workspace_on_card" ]; then
+    echo "- \`save\`, in the folder of the Workspace: sh \"$save\" \"<what changed>\""
   fi
-  echo "An empty Workspace to copy: \`$plugin/Workspace\`."
   echo
 }
 
 # --- the cards --------------------------------------------------------------------------------------------------------
 
 say_no_card() {
-  echo 'No card.'
-  echo
   if [ -d "$home/Workspace/Topics" ]; then
-    echo 'There is a Workspace in `~/Workspace`, so there was a card once. Say in your first answer that it is missing, and offer to write it again.'
+    echo 'No card. There is a Workspace in `~/Workspace`, so there was a card once. Say in your first answer that it is missing, and offer to write it again (skill `areas`).'
+  else
+    echo 'No card, and no Workspace. When the person starts something that you will not finish in this sitting, read the skill `areas`, "The first offer", before you begin on it.'
     echo
+    echo "An empty Workspace to copy: \`$plugin/Workspace\`."
   fi
+  echo
 }
 
 say_what_is_wrong_with_cards() {
@@ -106,18 +99,21 @@ say_what_is_wrong_with_cards() {
 
 say_whose_folder_this_is() {
   if [ -n "$card" ]; then
-    echo "This conversation started in \`$(short "$here")\`: $area, because $(reason_in_words)."
-    echo
-    echo "Card \`~/.config/areas/$card\`:"
-    echo
-    cat "$areas/$card"
-    echo
+    started="$area, because $(reason_in_words)."
+    if [ "$works_here" = no ]; then started="$started Its card does not let agents work on it on this computer: change nothing of it and send nothing of it without asking."; fi
+    [ -z "$workspace" ] || started="$started $(workspace_in_words | tr '\n' ' ')"
   elif [ "$decided_by" = 'two cards' ]; then
-    echo "This conversation started in \`$(short "$here")\`. Two cards claim it."
+    started='two cards claim it.'
   else
-    echo "This conversation started in \`$(short "$here")\`. No card says whose that is."
+    started='no card says whose that is.'
   fi
+  echo "This conversation started in \`$(short "$here")\`: ${started% }"
   echo
+}
+
+workspace_in_words() {
+  if [ "$decided_by" != 'its Workspace' ]; then echo "Its Workspace is \`$(short "$workspace")\`."; fi
+  if [ -n "$(git -C "$workspace" remote 2>/dev/null)" ]; then echo 'It has another copy: `save --update` before you work in it.'; fi
 }
 
 reason_in_words() {
@@ -146,24 +142,16 @@ say_other_areas() {
   [ -n "$names" ] || return 0
 
   if [ -n "$card" ]; then
-    echo "Other areas on this computer: $names. Their cards are in \`~/.config/areas\`."
+    echo "Other areas on this computer: $names."
   elif [ -n "$workspaces" ]; then
-    echo "Areas on this computer: $names. Their cards are in \`~/.config/areas\`. Until you know which one the person means, look into the Workspace of each: $workspaces. Ask only when that does not show it."
+    echo "Areas on this computer: $names. Until you know which one the person means, look into the Workspace of each: $workspaces. Ask only when that does not show it."
   else
-    echo "Areas on this computer: $names. Their cards are in \`~/.config/areas\`."
+    echo "Areas on this computer: $names."
   fi
   echo
 }
 
 # --- the Workspace ----------------------------------------------------------------------------------------------------
-
-# "Its Workspace `~/Workspace`, open to Ida Morrow, has no other copy."
-say_workspace() {
-  who=$(open_to "$workspace")
-  copies='has no other copy.'
-  [ -z "$(git -C "$workspace" remote 2>/dev/null)" ] || copies='has another copy: bring it up to date before you work in it.'
-  echo "Its Workspace \`$(short "$workspace")\`${who:+, open to $who,} $copies"
-}
 
 # A Workspace without a number was not laid out from a pattern, and nobody is told anything.
 say_newer_pattern() {
@@ -174,6 +162,7 @@ say_newer_pattern() {
   esac
   if [ "$number_here" -lt "${number_in_plugin:-0}" ]; then
     echo "It was laid out from pattern $number_here, and the plugin has pattern $number_in_plugin (skill \`topics\`, \"A newer pattern\")."
+    echo
   fi
 }
 
@@ -223,16 +212,18 @@ rows_of_kind() {
   printf '%s\n' "$rows" | sed -n "s/^$1$tab[^$tab]*$tab//p"
 }
 
-# The first lines of a long text, and how many more there are.
+# The first lines of a text, as many as there is room for.
 first_lines() {
-  printf '%s\n' "$1" | sed "${2}q"
-  more=$(($(count_lines "$1") - $2))
-  [ $more -le 0 ] || echo "- and $more more"
+  printf '%s\n' "$1" | sed "$2q"
   echo
 }
 
-in_one_line() {
-  printf '%s\n' "$1" | awk '{ printf "%s%s", (NR > 1 ? ", " : ""), $0 }'
+# How many lines of a text do not fit.
+left_out() {
+  [ -n "$1" ] || { echo 0; return; }
+  number=$(($(count_lines "$1") - $2))
+  [ $number -gt 0 ] || number=0
+  echo $number
 }
 
 say_topics() {
@@ -242,30 +233,49 @@ say_topics() {
   cannot_be_read=$(rows_of_kind 3)
   remarks=$(rows_of_kind 4)
 
-  room=10
+  room=$MOST_TOPICS
   if [ -n "$waits" ]; then
-    echo 'Waits for the person. Say it before anything else, whatever they begin with:'
+    echo 'Waits for the person:'
     echo
-    first_lines "$waits" 10
-    room=$((10 - $(count_lines "$waits")))
-    [ $room -ge 3 ] || room=3
+    first_lines "$waits" $room
+    room=$((room - $(count_lines "$waits")))
+    [ $room -gt 0 ] || room=0
   fi
-  if [ -n "$in_work" ]; then
-    echo 'Topics in work, the latest first:'
+  if [ -n "$in_work" ] && [ $room -gt 0 ]; then
+    echo 'In work, the latest first:'
     echo
     first_lines "$in_work" $room
-  elif [ -z "$waits$cannot_be_read$remarks" ]; then
-    echo 'No topics in work.'
-    echo
   fi
-  if [ -n "$cannot_be_read" ]; then
-    echo "The list cannot read these topics, so open one before you say anything about it: $(in_one_line "$cannot_be_read"); it needs the three lines \`State\`, \`Updated\` and \`Next\` of a status file, in the form that stands in the skill \`topics\`."
-    echo
-  fi
+  say_what_was_left_out "$(left_out "$waits" $MOST_TOPICS)" "$(left_out "$in_work" $room)"
+  say_what_cannot_be_read
   if [ -n "$remarks" ]; then
     printf '%s\n' "$remarks"
     echo
   fi
+  if [ -z "$rows" ]; then
+    echo 'No topics in work.'
+    echo
+  fi
+}
+
+say_what_was_left_out() {
+  more=
+  [ "$1" -eq 0 ] || more="$1 more that wait for something"
+  [ "$2" -eq 0 ] || more="$more${more:+, }$2 more in work"
+  [ -n "$more" ] || return 0
+  echo "Left out: $more. All of them are in \`$(short "$workspace")/Topics\`."
+  echo
+}
+
+say_what_cannot_be_read() {
+  [ -n "$cannot_be_read" ] || return 0
+  number=$(count_lines "$cannot_be_read")
+  names=
+  if [ -n "$waits$in_work" ] && [ $number -le $MOST_TOPICS ]; then
+    names=" ($(printf '%s\n' "$cannot_be_read" | awk '{ printf "%s%s", (NR > 1 ? ", " : ""), $0 }'))"
+  fi
+  echo "Topics that this list cannot read, because \`State\`, \`Updated\` or \`Next\` is not there: $number$names. Open the status file before you say anything about one."
+  echo
 }
 
 # --- the list ---------------------------------------------------------------------------------------------------------
@@ -279,6 +289,9 @@ decided_by=$(printf '%s\n' "$decided" | cut -f2)
 card=$(printf '%s\n' "$decided" | cut -f3)
 workspace_on_card=$(printf '%s\n' "$decided" | cut -f4)
 lead=$(printf '%s\n' "$decided" | cut -f5)
+works_here=$(facts_about 'works here')
+workspace=
+if [ -n "$workspace_on_card" ]; then workspace=$(cd "$(with_home "$workspace_on_card")" 2>/dev/null && pwd -P); fi
 
 echo '## This computer'
 echo
@@ -299,7 +312,6 @@ $(facts_about card)
 CARDS
 
 [ -n "$workspace_on_card" ] || exit 0
-workspace=$(cd "$(with_home "$workspace_on_card")" 2>/dev/null && pwd -P)
 if [ -z "$workspace" ]; then
   echo "The card names the Workspace \`$workspace_on_card\`, and there is no such folder. Ask the person where it went."
   echo
@@ -307,8 +319,6 @@ if [ -z "$workspace" ]; then
 fi
 
 people=$lead$newline$(open_to "$workspace")
-say_workspace
 say_newer_pattern
-echo
 say_topics
 exit 0

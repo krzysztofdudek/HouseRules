@@ -1,4 +1,4 @@
-// Runs every command that a hook file names, the way its agent program does.
+// Runs the command that each hook file names, the way its agent program does.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -13,7 +13,7 @@ const DOORS = [
   { program: 'copilot', hooks: 'com.github.copilot/hooks/hooks.json' },
 ];
 
-/** The commands of a hook file, in their order, wherever they stand in it. */
+/** The commands of a hook file, wherever they stand in it. */
 function commandsIn(value) {
   if (!value || typeof value !== 'object') return [];
   return Object.entries(value).flatMap(([key, one]) => {
@@ -22,19 +22,22 @@ function commandsIn(value) {
   });
 }
 
-/** Runs one command of a hook file and gives the text that reaches the agent. */
-async function hear(home, { program, hooks }, which) {
-  const command = commandsIn(JSON.parse(read(hooks)))[which === 'rules' ? 0 : 1];
+/** Runs the one command of a hook file and gives the text that reaches the agent. */
+async function hear(home, { program, hooks }) {
+  const [command, ...more] = commandsIn(JSON.parse(read(hooks)));
+  assert.deepEqual(more, []);
   const { exit, out, said } = await home.run('sh', ['-c', command], { env: { PLUGIN_ROOT: PLUGIN, CLAUDE_PLUGIN_ROOT: PLUGIN } });
   assert.equal(exit, 0, said);
-  return program === 'copilot' && out ? JSON.parse(out).additionalContext : out;
+  return program === 'copilot' ? JSON.parse(out).additionalContext : out;
 }
 
 for (const door of DOORS) {
   scenes(`the door of ${door.program}`, () => {
-    scene('a new conversation gets the whole text, letter by letter, and the list', async (home) => {
-      assert.equal(await hear(home, door, 'rules'), START);
-      has(await hear(home, door, 'list'), '## This computer');
+    scene('a new conversation gets the whole text, letter by letter, and under it the list', async (home) => {
+      const said = await hear(home, door);
+
+      assert.ok(said.startsWith(`${START}\n## This computer\n`), said);
+      has(said, 'programs/whose"');
     });
   });
 }

@@ -1,30 +1,12 @@
 #!/bin/sh
-# start <claude-code|codex|copilot> <rules|list>   what the plugin tells an agent when a conversation starts
-#
-# rules: the text of Start.md
-# list:  what programs/list says
+# start <claude-code|codex|copilot>   what the plugin tells an agent when a conversation starts: Start.md, then the list
 
 programs=$(cd "$(dirname "$0")" && pwd) || exit 1
-text=${programs%/*}/Start.md
-agent_program=${1:-}
-wanted=${2:-}
-
-usage() {
-  echo 'start <claude-code|codex|copilot> <rules|list>'
-  exit 1
-}
-
-case $agent_program in
-  claude-code | codex | copilot) ;;
-  *) usage ;;
-esac
 
 say() {
-  case $wanted in
-    list) sh "$programs/list" ;;
-    rules) cat "$text" ;;
-    *) usage ;;
-  esac
+  cat "${programs%/*}/Start.md"
+  echo
+  sh "$programs/list"
 }
 
 # The text as one value of JSON, without the signs that JSON does not allow.
@@ -33,11 +15,11 @@ as_json() {
   sed "s/\\\\/\\\\\\\\/g; s/\"/\\\\\"/g; s/$tab/\\\\t/g; s/\$/\\\\n/" | tr -d '\001-\037'
 }
 
-if [ "$agent_program" != copilot ]; then
-  say
-  exit
-fi
-
-# GitHub Copilot CLI takes nothing but JSON.
-said=$(say)
-printf '{"additionalContext":"%s"}\n' "$(printf '%s\n' "$said" | as_json)"
+case ${1:-} in
+  claude-code | codex) say ;;
+  copilot) printf '{"additionalContext":"%s"}\n' "$(say | as_json)" ;;   # it takes nothing but JSON
+  *)
+    echo 'start <claude-code|codex|copilot>'
+    exit 1
+    ;;
+esac

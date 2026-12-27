@@ -4,12 +4,7 @@
     "sessionStart": [
       {
         "type": "command",
-        "bash": "sh \"${PLUGIN_ROOT}/programs/start\" copilot rules",
-        "timeoutSec": 10
-      },
-      {
-        "type": "command",
-        "bash": "sh \"${PLUGIN_ROOT}/programs/start\" copilot list",
+        "bash": "sh \"${PLUGIN_ROOT}/programs/start\" copilot",
         "timeoutSec": 10
       }
     ]

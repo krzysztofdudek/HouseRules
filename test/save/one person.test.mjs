@@ -107,7 +107,7 @@ scenes('nobody said who can open it', () => {
     const ida = await idaAlone(home);
     ida.write('README.md', '# Mine\n');
 
-    assert.equal(await ida.save('x'), 'Saved.\n');
+    assert.equal(await ida.save('x'), 'Saved.\nThe person need not hear of it.\n');
   });
 });
 

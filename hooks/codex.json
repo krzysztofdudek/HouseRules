@@ -6,11 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh \"${PLUGIN_ROOT}/programs/start\" codex rules"
-          },
-          {
-            "type": "command",
-            "command": "sh \"${PLUGIN_ROOT}/programs/start\" codex list"
+            "command": "sh \"${PLUGIN_ROOT}/programs/start\" codex"
           }
         ]
       }

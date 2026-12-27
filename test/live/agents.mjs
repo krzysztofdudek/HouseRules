@@ -50,17 +50,13 @@ async function copilotShows(home, options) {
   const plugins = (await home.run(['copilot', 'plugin', 'list'], options)).out;
   const skills = (await home.run(['copilot', 'skill', 'list'], options)).out.split(/^(?=\w.*skills:$)/m);
   const names = (part) => [...part.matchAll(/^ {2}([\w-]+) - /gm)].map(([, name]) => name);
-  const told = [];
-  for (const what of ['rules', 'list']) {
-    const { out } = await home.run(['sh', `${INSIDE.plugin}/programs/start`, 'copilot', what], options);
-    told.push(JSON.parse(out).additionalContext);
-  }
+  const { out } = await home.run(['sh', `${INSIDE.plugin}/programs/start`, 'copilot'], options);
   return {
     skills: names(skills.find((part) => part.startsWith('Plugin')) ?? '').sort(),
     version: plugins.match(/house-rules@\S+ \(v([^)]+)\) \(enabled\)/)?.[1],
     others: [...plugins.matchAll(/• (\S+@\S+) \(/g)].map(([, name]) => name).filter((name) => name !== PLUGIN),
     servers: [],
-    told: told.join('\n'),
+    told: JSON.parse(out).additionalContext,
   };
 }
 

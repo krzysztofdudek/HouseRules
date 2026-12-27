@@ -6,11 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/programs/start\" claude-code rules"
-          },
-          {
-            "type": "command",
-            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/programs/start\" claude-code list"
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/programs/start\" claude-code"
           }
         ]
       }

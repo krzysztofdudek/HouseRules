@@ -83,11 +83,11 @@ scenes('list: the cards', () => {
     home.workspace('~/Workspace', 'Ida Morrow');
     home.folderAt('~/Workspace/Topics');
 
-    has(await home.list(), 'No card.', 'there was a card once');
+    has(await home.list(), 'No card.', 'there was a card once', '.githooks/save"');
   });
 
   scene('the first day, nothing is there yet: the list still ends well, or an agent program would throw it away', async (home) => {
-    has(await home.list(), 'No card.', 'An empty Workspace to copy');
+    has(await home.list(), 'No card, and no Workspace.', 'An empty Workspace to copy', '.githooks/save"');
   });
 
   scene('two areas, in the home folder: both are named, and the agent looks into both', async (home) => {
@@ -95,7 +95,8 @@ scenes('list: the cards', () => {
 
     has(
       await home.list(),
-      'No card says whose that is.',
+      'no card says whose that is.',
+      '.githooks/save"',
       'Areas on this computer: Own work, Saltmere Museum',
       'look into the Workspace of each: `~/Workspace`, `~/Saltmere/Workspace`',
     );
@@ -109,6 +110,37 @@ scenes('list: the cards', () => {
 
     has(said, 'Other areas on this computer: Saltmere Museum');
     hasNot(said, '~/Saltmere/Workspace');
+  });
+
+  scene('nothing of the card itself is printed', async (home) => {
+    home.cards({ 'Own work': OWN });
+    home.folderAt('~/Studio');
+
+    hasNot(await home.list('~/Studio'), '"send_to"', '"name"');
+  });
+
+  scene('the card does not let agents work here: said before the first change', async (home) => {
+    home.cards({ 'Own work': { ...OWN, agents_on: ['Cellar'] } });
+    has(await home.list(), 'does not let agents work on it on this computer');
+
+    home.computer('Cellar');
+    hasNot(await home.list(), 'does not let agents work');
+  });
+
+  scene('the card names no Workspace: no save is offered', async (home) => {
+    const { workspace_folder, ...card } = FIRST;
+    home.cards({ own: card });
+
+    hasNot(await home.list(), '.githooks/save');
+  });
+
+  scene('the Workspace has another copy: bring it up to date first', async (home) => {
+    await ida(home);
+    hasNot(await home.list(), 'another copy');
+
+    await home.git('~/Workspace', 'remote', 'add', 'origin', 'https://git.example.org/ida-morrow/workspace');
+    has(await home.list(), 'Its Workspace is `~/Workspace`. It has another copy: `save --update` before you work in it.\n');
+    hasNot(await home.list('~/Workspace'), 'Its Workspace is');
   });
 });
 
@@ -126,7 +158,7 @@ scenes('list: what waits, and the topics', () => {
 
     const said = await home.list();
 
-    has(said, 'Waits for the person. Say it before anything else');
+    has(said, 'Waits for the person:');
     before(
       said,
       '- 2027.03.02 - Paper maps · Since 2027.04.27: may the text for case 7 name the family that lent the letters? (and 1 more)',
@@ -163,7 +195,7 @@ scenes('list: what waits, and the topics', () => {
 
     assert.ok(said.length < 9000, `${said.length} characters: an agent program would cut it`);
     before(said, 'programs/whose"', '.githooks/save"');
-    before(said, '.githooks/save"', 'Topics in work');
+    before(said, '.githooks/save"', 'In work, the latest first');
   });
 
   scene('a long line without spaces, in Japanese: it is not cut inside a letter', async (home) => {
@@ -192,7 +224,7 @@ scenes('list: what waits, and the topics', () => {
     await question(home);
     home.replace(`${VISITORS}/Status.md`, /^\*\*State.*\n/m, '');
 
-    has(await home.list(), "The list cannot read these topics, so open one before you say anything about it: Visitors' page;", '`State`, `Updated` and `Next`', 'the skill `topics`');
+    has(await home.list(), "is not there: 1 (Visitors' page). Open the status file before you say anything about one.");
   });
 
   /** 29 topics, and the first ones of them have a status file in a form of their own. */
@@ -205,28 +237,51 @@ scenes('list: what waits, and the topics', () => {
     return names;
   };
 
-  scene('29 topics, and none can be read: one sentence names them all, and nothing says that there are none', async (home) => {
+  scene('29 topics, and none can be read: one line, without their names, and nothing says that there are none', async (home) => {
     await ida(home);
     const names = manyTopics(home, 29);
 
     const said = await home.list();
 
-    const sentences = said.split('\n').filter((line) => line.startsWith('The list cannot read these topics'));
-    assert.equal(sentences.length, 1);
-    has(sentences[0], ...names);
-    hasNot(said, 'No topics in work');
-    hasNot(said, 'Topics in work, the latest first');
+    has(said, 'is not there: 29. Open');
+    hasNot(said, 'No topics in work', 'In work', names[0]);
   });
 
-  scene('29 topics, and 5 cannot be read: they push none of the others out', async (home) => {
+  scene('29 topics: the five latest, how many were left out, and the names of a few that cannot be read', async (home) => {
     await ida(home);
     const names = manyTopics(home, 5);
 
     const said = await home.list();
 
-    before(said, '- 2027.03.29 - Hall 29 · updated 2027.04.29', '- 2027.03.20 - Hall 20 · updated');
-    before(said, '- and 14 more', 'The list cannot read these topics');
-    has(said.split('\n').find((line) => line.startsWith('The list cannot read')), ...names.slice(0, 5));
+    before(said, '- 2027.03.29 - Hall 29 · updated 2027.04.29', '- 2027.03.25 - Hall 25 · updated');
+    hasNot(said, 'Hall 24');
+    before(said, 'Left out: 19 more in work. All of them are in `~/Workspace/Topics`.', `is not there: 5 (${names.slice(0, 5).reverse().join(', ')})`);
+  });
+
+  /** A topic for each day of April, and in the first ones something waits. */
+  const waitingTopics = async (home, waiting) => {
+    await ida(home);
+    for (let day = 1; day <= 8; day += 1) {
+      home.write(`~/Workspace/Topics/Room ${day}/Status.md`, status({ updated: `2027.04.0${day}`, next: 'x', waiting: day <= waiting ? '- Which colour?' : undefined }));
+    }
+    return home.list();
+  };
+
+  scene('two topics wait and six are in work: those that wait come first, and five are named in all', async (home) => {
+    const said = await waitingTopics(home, 2);
+
+    before(said, '- Room 2 · Which colour?', 'In work, the latest first');
+    before(said, 'In work, the latest first', '- Room 8 · updated');
+    assert.equal(said.match(/^- Room/gm).length, 5);
+    has(said, 'Left out: 3 more in work.');
+  });
+
+  scene('seven topics wait: five are named, and none in work', async (home) => {
+    const said = await waitingTopics(home, 7);
+
+    assert.equal(said.match(/^- Room/gm).length, 5);
+    hasNot(said, 'In work, the latest first');
+    has(said, 'Left out: 2 more that wait for something, 1 more in work.');
   });
 });
 

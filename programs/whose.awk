@@ -89,13 +89,14 @@ $1 == "thing" {
   whose(THING)
   THINGS_AREA = AREA
   THINGS_REASON = BY
+  GOES_HOME = TO != "" && came_from(INSIDE, TO)
   for (c = 1; c <= CARDS; c++) if (READABLE[c]) CLAIMS_IT[c] = claims_in_words(c)
   if (TO == "") exit
 
   look(THING, ENVIRON["GIVEN"])
   if (WHY_NOT != "") exit
   # What a repository sends home goes through git, so nothing that lies beside it leaves.
-  if (came_from(INSIDE, TO)) exit
+  if (GOES_HOME) exit
   if (UNSURE) {
     WHY_NOT = "not everything in it can be opened"
     exit
@@ -222,9 +223,20 @@ function print_only_whose(   word) {
 }
 
 function print_whether_it_may_go() {
-  if (WHY_NOT == "") print "It may go to " place_shown() " without a question about the place. The person sees every new text before other people do."
-  else if (WHERE == THING || WHERE == "") print "To " place_shown() ": ask first, because " WHY_NOT "."
-  else print "To " place_shown() ": ask first. " short(WHERE) " is in it, and " WHY_NOT "."
+  if (WHY_NOT == "" && BY == "its Workspace") print "It may go to " place_shown() " without a question."
+  else if (WHY_NOT == "" && GOES_HOME) print "It may go to " place_shown() " without a question. What the rules of the repository let out by themselves, such as commits, goes. The person sees any other text first, word for word."
+  else if (WHY_NOT == "") print "It may go to " place_shown() " without a question about the place. The person sees the text first, word for word."
+  else {
+    if (WHERE == THING || WHERE == "") print "To " place_shown() ": ask first, because " WHY_NOT "."
+    else print "To " place_shown() ": ask first. " short(WHERE) " is in it, and " WHY_NOT "."
+    print_how_to_ask()
+  }
+}
+
+function print_how_to_ask() {
+  if (BROKEN) print "Offer to mend the card (skill `areas`)."
+  else if (AREA && BY == "its Workspace") print "Show the person what would go, say who can read it there, and ask."
+  else print "Show the person what would go, say who can read it there, and ask: this once, from now on, or not. \"From now on\" goes onto the card (skill `areas`)."
 }
 
 function place_shown() {

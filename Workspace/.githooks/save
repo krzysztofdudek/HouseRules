@@ -704,6 +704,7 @@ save() {
   doubt=
   told=$(git rev-parse --git-path told)   # what was left out before, so that it is said once
   touch "$told"
+  left_out_before=$(cat "$told" .gitignore 2>/dev/null)
 
   choose_everything
   leave_out_large_files
@@ -717,6 +718,7 @@ save() {
   if [ -n "$doubt" ]; then say_how_to_settle_it; fi
   say_what_git_ignores
   if [ -n "$where_it_stands" ]; then echo "$where_it_stands"; fi
+  if [ -z "$doubt$where_it_stands" ] && [ "$left_out_before" = "$(cat "$told" .gitignore 2>/dev/null)" ]; then echo 'The person need not hear of it.'; fi
 }
 
 # --- what was asked for -----------------------------------------------------------------------------------------------

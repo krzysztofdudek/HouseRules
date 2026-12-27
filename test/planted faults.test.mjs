@@ -301,6 +301,20 @@ const FAULTS = {
       to: '  return $2',
     },
     {
+      what: 'a mail to somebody is taken for something that goes home',
+      scene: 'Tomas is on the card: a mail to him may go',
+      in: ANSWER,
+      from: 'else if (WHY_NOT == "" && GOES_HOME) print',
+      to: 'else if (WHY_NOT == "") print',
+    },
+    {
+      what: 'a card that cannot be read is to be opened further',
+      scene: "the museum's card, it has the number 2: nothing leaves",
+      in: ANSWER,
+      from: '  if (BROKEN) print "Offer',
+      to: '  if (0) print "Offer',
+    },
+    {
       what: 'a third word is passed over',
       scene: 'a name with spaces and no quotes: told, and not answered for half of it',
       in: WHOSE,
@@ -366,6 +380,27 @@ const FAULTS = {
       to: '  say_no_card\n  exit 1',
     },
     {
+      what: 'topics that wait take no room from the others',
+      scene: 'two topics wait and six are in work: those that wait come first, and five are named in all',
+      in: LIST,
+      from: '    room=$((room - $(count_lines "$waits")))\n',
+      to: '',
+    },
+    {
+      what: 'nobody hears that topics were left out',
+      scene: 'seven topics wait: five are named, and none in work',
+      in: LIST,
+      from: '  [ "$1" -eq 0 ] || more=',
+      to: '  [ "$1" -eq 0 ] || : ',
+    },
+    {
+      what: 'the start does not say that agents may not work here',
+      scene: 'the card does not let agents work here: said before the first change',
+      in: LIST,
+      from: '[ "$works_here" = no ]',
+      to: 'false',
+    },
+    {
       what: 'a line is cut inside a letter',
       scene: 'a long line without spaces, in Japanese: it is not cut inside a letter',
       in: TOPICS,
@@ -383,15 +418,15 @@ const FAULTS = {
   'doors.test.mjs': [
     {
       what: 'a word that only bash knows, in a program that sh runs',
-      scene: 'a new conversation gets the whole text, letter by letter, and the list',
+      scene: 'a new conversation gets the whole text, letter by letter, and under it the list',
       needs: '/usr/bin/dash',
       in: START,
-      from: 'if [ "$agent_program" != copilot ]; then',
-      to: 'if [[ $agent_program != copilot ]]; then',
+      from: '  sh "$programs/list"',
+      to: '  [[ -n $programs ]] && sh "$programs/list"',
     },
     {
       what: 'a quotation mark ends the text for Copilot',
-      scene: 'a new conversation gets the whole text, letter by letter, and the list',
+      scene: 'a new conversation gets the whole text, letter by letter, and under it the list',
       in: START,
       from: String.raw`; s/\"/\\\\\"/g`,
       to: '',
@@ -404,11 +439,11 @@ const FAULTS = {
       to: '',
     },
     {
-      what: 'one program gets the list twice',
-      scene: 'a new conversation gets the whole text, letter by letter, and the list',
+      what: 'one program is taken for another',
+      scene: 'a new conversation gets the whole text, letter by letter, and under it the list',
       in: 'hooks/codex.json',
-      from: 'codex rules',
-      to: 'codex list',
+      from: 'start\\" codex',
+      to: 'start\\" copilot',
     },
   ],
   'before a push.test.mjs': [
@@ -696,6 +731,13 @@ const FAULTS = {
     },
   ],
   'save/alone.test.mjs': [
+    {
+      what: 'a film was left out, and the person need not hear of it',
+      scene: 'a large film with brackets in its name: left out, and said once',
+      in: SAVE,
+      from: ' && [ "$left_out_before" = "$(cat "$told" .gitignore 2>/dev/null)" ]',
+      to: '',
+    },
     {
       what: 'the words of a save are kept with every line',
       scene: 'words of several lines: only the first line is kept',

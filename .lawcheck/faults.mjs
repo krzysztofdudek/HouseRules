@@ -10,8 +10,8 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
 const about = { name: 'house-rules', version: '0.0.1', description: 'How we work.' };
-const start = (variable, program) => ['rules', 'list'].map((what) => `sh "\${${variable}}/programs/start" ${program} ${what}`);
-const session = (variable, program) => json({ hooks: { SessionStart: [{ matcher: 'startup|resume|clear|compact|fork', hooks: start(variable, program).map((command) => ({ type: 'command', command })) }] } });
+const start = (variable, program) => `sh "\${${variable}}/programs/start" ${program}`;
+const session = (variable, program) => json({ hooks: { SessionStart: [{ matcher: 'startup|resume|clear|compact|fork', hooks: [{ type: 'command', command: start(variable, program) }] }] } });
 const page = (name, text) => `---\nname: ${name}\ndescription: Use when somebody needs it.\n---\n\n# ${name}\n\n${text}\n`;
 const text = { type: 'string', description: 'A word.' };
 
@@ -34,7 +34,7 @@ const RIGHT = {
   'plugin.json': json({ $schema: 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json', ...about, extensions: { 'com.openai': { hooks: './hooks/codex.json' } } }),
   'hooks/claude.json': session('CLAUDE_PLUGIN_ROOT', 'claude-code'),
   'hooks/codex.json': session('PLUGIN_ROOT', 'codex'),
-  'com.github.copilot/hooks/hooks.json': json({ version: 1, hooks: { sessionStart: start('PLUGIN_ROOT', 'copilot').map((bash) => ({ type: 'command', bash, timeoutSec: 10 })) } }),
+  'com.github.copilot/hooks/hooks.json': json({ version: 1, hooks: { sessionStart: [{ type: 'command', bash: start('PLUGIN_ROOT', 'copilot'), timeoutSec: 10 }] } }),
   'test/whose.test.mjs': "import test from 'node:test';\n\ntest('an address', () => 'https://git.example.org:8443/saltmere/plans.git and tomas@museum.example and 192.0.2.7');\n",
   '.githooks/pre-push': '#!/bin/sh\nexit 0\n',
   '.devcontainer/devcontainer.json': json({ name: 'house-rules', image: 'debian:trixie-slim' }),
@@ -71,7 +71,7 @@ const FAULTS = [
   ['a remark in Polish in a program', 'in-english', 'programs/whose', add(glue('# ni|e ru|szac, bo si|e psu|je'))],
   ['a link to a file beside the start text', 'start-form', 'Start.md', add('\nSee [the design](docs/design.md).')],
   ['the start text says Status.md', 'start-form', 'Start.md', add('\nWrite it into Status.md.')],
-  ['the start text grows past what a start shows', 'start-form', 'Start.md', add('One more sentence that seemed important. '.repeat(220))],
+  ['the start text grows by a few rules that seemed important', 'start-form', 'Start.md', add('- One more rule that seemed important to somebody.\n'.repeat(25))],
   ['a skill renamed in its folder only', 'skill-form', 'skills/areas/SKILL.md', swap('name: areas', 'name: area')],
   ['a description with a colon in it', 'skill-form', 'skills/areas/SKILL.md', (was) => was.replace(/^description: .*$/m, 'description: The card: write it.')],
   ['a skill that calls another tool', 'speaks-only-for-itself', 'skills/areas/SKILL.md', add('Then run `minions next`.')],
@@ -99,7 +99,7 @@ const FAULTS = [
   ['nothing after a conversation was made shorter', 'doors-agree', 'hooks/codex.json', edit((d) => { d.hooks.SessionStart[0].matcher = 'startup|resume|clear|fork'; })],
   ['one second is all a program gets', 'doors-agree', 'com.github.copilot/hooks/hooks.json', edit((d) => { d.hooks.sessionStart[0].timeoutSec = 1; })],
   ['Codex is not told of its hook file', 'doors-agree', 'plugin.json', edit((d) => { delete d.extensions['com.openai'].hooks; })],
-  ['one program starts without the list', 'doors-agree', 'com.github.copilot/hooks/hooks.json', edit((d) => { d.hooks.sessionStart.pop(); })],
+  ['one program starts with a second command of its own', 'doors-agree', 'com.github.copilot/hooks/hooks.json', edit((d) => { d.hooks.sessionStart.push({ type: 'command', bash: 'date', timeoutSec: 10 }); })],
   ['one program gets words of its own', 'doors-agree', 'hooks/codex.json', edit((d) => { d.hooks.SessionStart[0].hooks[0].command = 'echo "Be kind."'; })],
   ['a test that sleeps', 'tests-never-wait', 'test/whose.test.mjs', add('await new Promise((done) => setTimeout(done, 500));')],
   ['a check on the server that sleeps', 'tests-never-wait', '.github/workflows/check.yml', add('      - run: sleep 30')],

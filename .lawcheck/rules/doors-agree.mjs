@@ -2,13 +2,13 @@ import { existsSync, readFileSync } from 'node:fs';
 
 const FIRST = '.claude-plugin/plugin.json';
 const COPILOT = 'com.github.copilot/hooks/hooks.json';
-const run = (variable, program) => ['rules', 'list'].map((what) => `sh "\${${variable}}/programs/start" ${program} ${what}`);
-const session = (variable, program) => ({ hooks: { SessionStart: [{ matcher: 'startup|resume|clear|compact|fork', hooks: run(variable, program).map((command) => ({ type: 'command', command })) }] } });
-/** What each hook file holds, word for word: the event, when a conversation starts, the time limit, the two commands. */
+const run = (variable, program) => `sh "\${${variable}}/programs/start" ${program}`;
+const session = (variable, program) => ({ hooks: { SessionStart: [{ matcher: 'startup|resume|clear|compact|fork', hooks: [{ type: 'command', command: run(variable, program) }] }] } });
+/** What each hook file holds, word for word: the event, when a conversation starts, the time limit, the command. */
 const HOOKS = {
   'hooks/claude.json': session('CLAUDE_PLUGIN_ROOT', 'claude-code'),
   'hooks/codex.json': session('PLUGIN_ROOT', 'codex'),
-  [COPILOT]: { version: 1, hooks: { sessionStart: run('PLUGIN_ROOT', 'copilot').map((bash) => ({ type: 'command', bash, timeoutSec: 10 })) } },
+  [COPILOT]: { version: 1, hooks: { sessionStart: [{ type: 'command', bash: run('PLUGIN_ROOT', 'copilot'), timeoutSec: 10 }] } },
 };
 /** Where each agent program is told of its hook file. Copilot looks for it at a fixed place. */
 const TOLD = {

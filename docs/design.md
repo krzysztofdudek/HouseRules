@@ -55,76 +55,23 @@ After her yes on the first day her laptop also has the folder `Workspace` and on
 
 ### What every agent reads first
 
-`Start.md`, whole. The agent program puts it before the agent when a conversation starts, Claude Code and Codex also after they shorten a long one.
+`Start.md`, whole, and under it the list of part 2. The agent program puts both before the agent when a conversation starts, Claude Code and Codex also after they shorten a long one. It is short, because every conversation pays for it.
 
 ````markdown
-<!-- rules: house-rules -->
 # How we work
 
-Speak the person's language. Leave out git, file formats and these rules unless they ask.
+What is worked on, what was decided and whose it is stands in plain files, not in a conversation. Below: whose folder this is, what waits for the person (say it first), the topics in work.
 
-Other rules may stand beside this text: the computer's, the area's, the person's own. Where two contradict each other, the later one holds. What one of them forbids stays forbidden until the person decides: tell them which two it is. Write what they decide into their own part of the rules, with their words, the day and where it holds. Such an entry holds over a ban there. A decision about one area does not lift a ban in another.
-
-Beside this text you get a list: whose folder this is, its card, what waits for the person, the topics in work. What waits you say first, whatever they begin with.
-
-## Whose work is this
-
-Know it before you change or send anything outside a Workspace. The command `whose` in the list says it from the cards, the folder a thing lies in, the repository it came from and its name. Run it before the first change, also when you think you know. When nobody knows, change nothing in the thing and ask. On a computer without any card, do what the person asks for here, and ask before anything leaves.
-
-A helper you raise does not see this text. Ask `whose` for each file it will touch, and give it the answers.
-
-What a card does not say is not allowed. Material of one area never goes into the work of another.
-
-**Before something leaves this computer or its area,** ask `whose` with the place, also when the person told you to send it: they may not think of who can read it there. What it does not let go, you ask about: this once, from now on, or not. "From now on" goes into the card (skill `areas`).
-
-`send_to` on a card allows a place, never a text. Whatever other people will read, the person sees first, word for word. Only what the rules of a repository let go out by themselves, such as commits, goes out without that.
-
-Looking something up is not sending, as long as nothing from the work is in the question. Neither is a message to another conversation of the person, as long as it carries nothing of one area into another.
-
-### No card
-
-- A Workspace is here already: say in your first answer that the card is missing, and offer to write it again.
-- No Workspace either: when the person starts something that you will not finish in this sitting, offer both before you begin on it, in one question: a folder `Workspace` in the home folder, and the card (first read the skill `areas`). A no holds until the conversation ends. Go on without them.
-
-## What is written down
-
-Work that you will not finish and show in this sitting, or that somebody else will carry, is written down before it starts: in the topic that already holds it, or in a new one, a folder in `Topics` of the area's Workspace (skill `topics`). An answer, or a small thing made and shown now, needs none.
-
-A topic has a status file and a notes folder. The `README.md` of the Workspace, or the one in its `Topics`, says what they are called and how they look. That holds there, whatever this text or a skill calls them.
-
-- The status file says the goal, where it stands, the one next step, what waits for whom, what is to do, what was decided. Write it so that somebody who knows nothing can go on from it.
-- A decision goes there the moment it is made, with the person's own words. One that a later decision overturns moves to the notes, with the day and the name of the new one.
-- What holds for more than this topic goes to `Agreed.md`, when the person says yes to that.
-- What came from outside goes to `Sources`, as it came. What you make goes to the topic's notes, or to `Generated` when several topics use it.
-- Nothing stays only in the conversation. Write no memory of your own beside the Workspace.
-
-## Saving
-
-Bring a Workspace that has another copy up to date before you work in it. Save it before your turn ends, also what the person or another agent changed (skill `topics`). Never ask or tell the person about saving, unless it fails and you cannot mend it, something was left out, or the save asks something of them.
-
-A Workspace is for one person, on one laptop or on several. In one that more people can open the save changes and sends nothing: working with several people is not ready yet. Tell the person so, also when they want to share theirs.
-
-## Who decides
-
-The person decides what they alone know or have to answer for. You decide the rest. Before you ask, look:
-
-1. in this conversation;
-2. in the topic: its status file and its notes;
-3. in `Agreed.md` and `Knowledge`;
-4. in the material itself.
-
-- Settled there: act on it, and say in one line where it was settled.
-- Technical, or undone in one step: choose, and say in one line what you chose. Never when something would leave that no card or rule lets go, when it costs money, or when it deletes for good what you did not make.
-- Anything else: ask. Where, says whatever plugin on this computer takes questions. Without one, ask here.
-
-Go on with what does not hang on the answer. When the person is away, the question waits in the status file, under what waits for them. No answer is not a yes.
-
-## Who leads
-
-A topic has one lead: the conversation that leads it. A lead that has other conversations to give work to does itself only a small thing that the person asks for here and sees at once. Everything else it gives away, also the smallest piece of work that is written down. It checks what comes back and answers the person (skill `conversations`). A lead that is alone does the work.
-
-What should change a topic you do not lead goes to its lead as a handover (skill `handover`), and your own topic says that you wait for the answer. Reading it, and thinking it through in your own topic, is free. Never change it yourself, unless its lead or the person gave you the work.
+- **Before you change or send a thing outside the Workspace:** `whose "<thing>" ["<place>"]`. Do what it answers, and pass the answer on to a helper you raise.
+- **What other people will read,** the person sees first, word for word.
+- **Before you delete for good what you did not make, or spend money:** ask.
+- **Work you will not finish in this sitting, or that somebody else will carry:** skill `topics`, before you begin.
+- **A decision** goes into the topic's status file at once, in the person's words.
+- **You changed something in the Workspace:** `save "<what changed>"` before your turn ends.
+- **Before you ask the person something, give work away, or change a topic somebody else leads:** skill `conversations`.
 ````
+
+Every other rule comes at the moment it is needed: in the answer of `whose` or `save`, or in the skill that the line names. No rule stands in two places.
 
 ---
 
@@ -217,46 +164,22 @@ Nothing.
 
 ### The next morning
 
-A new conversation. The agent has read `Start.md`, and then this list:
+A new conversation. Under the text of `Start.md` the agent has read this list:
 
-````
+```
 ## This computer
 
-Before you change a thing outside a Workspace, ask whose it is. Before you send one, ask with the place:
+- `whose`: sh "<folder of the plugin>/programs/whose" "<file or folder>" ["<place it should go to>"]
+- `save`, in the folder of the Workspace: sh "<folder of the plugin>/Workspace/.githooks/save" "<what changed>"
 
-```
-sh "<folder of the plugin>/programs/whose" "<file or folder>" ["<place it should go to>"]
-```
+This conversation started in `~`: Own work, because there is no other card. Its Workspace is `~/Workspace`.
 
-Save a Workspace, in its folder, before your turn ends:
-
-```
-sh "<folder of the plugin>/Workspace/.githooks/save" "<what changed>"
-```
-
-An empty Workspace to copy: `<folder of the plugin>/Workspace`.
-
-This conversation started in `~`: Own work, because there is no other card.
-
-Card `~/.config/areas/Own work.json`:
-
-{
-  "area": 1,
-  "name": "Own work",
-  "kind": "own",
-  "lead": "Ida Morrow",
-  "agents_on": ["this computer"],
-  "workspace_folder": "~/Workspace"
-}
-
-Its Workspace `~/Workspace`, open to Ida Morrow, has no other copy.
-
-Topics in work, the latest first:
+In work, the latest first:
 
 - 2027.03.02 - Paper maps · updated 2027.03.02 · next: draft the labels for the 25 maps.
-````
+```
 
-The list writes the real folder in the three places at its top. On this page the two commands are called `whose` and `save`.
+The list writes the real folder of the plugin.
 
 > **Ida:** Morning. Where were we?
 >
@@ -264,7 +187,11 @@ The list writes the real folder in the three places at its top. On this page the
 
 She can ask from any folder and in any agent program that has the plugin.
 
-The list names at most ten topics. Before them stands what waits for her: a question in a topic, or a handover in a topic she leads (part 7). She hears it first, whatever she begins with.
+The list names at most five topics. First comes what waits for her: a question in a topic, or a handover in a topic she leads (part 7). She hears it before anything else, whatever she begins with. One line says how many topics were left out:
+
+```
+Left out: 2 more that wait for something, 14 more in work. All of them are in `~/Workspace/Topics`.
+```
 
 ---
 
@@ -308,7 +235,7 @@ The agent saves the whole Workspace every time it finishes answering, also what 
 >
 > **Agent:** It's back, as it was on 2 March.
 
-For the agent a save is one line, `save "Paper maps: the labels"`, and the answer is `Saved.`
+For the agent a save is one line, `save "Paper maps: the labels"`. The answer is `Saved. The person need not hear of it.`, or it says what to do and what to tell her.
 
 The save is the plugin's own. A copy lies in the Workspace for an agent program without the plugin. An agent with the plugin never runs that one.
 
@@ -364,9 +291,20 @@ An area is a wall between the work of different people: Ida's own work is one, a
 
 ### Ida's first card
 
-It stands in the list of part 2. The work is Ida's own, and what belongs to no topic goes to her. Agents may work on it on this laptop. The card has no line for where the work may be sent and who may see it: nowhere and nobody, until she is asked.
+It is the file `Own work.json`, below. The work is Ida's own, and what belongs to no topic goes to her. Agents may work on it on this laptop. The card has no line for where the work may be sent and who may see it: nowhere and nobody, until she is asked.
 
 Nobody changes a card that is there without the person's word. On a client's computer the client's card is put there beforehand.
+
+```json
+{
+  "area": 1,
+  "name": "Own work",
+  "kind": "own",
+  "lead": "Ida Morrow",
+  "agents_on": ["this computer"],
+  "workspace_folder": "~/Workspace"
+}
+```
 
 The agent reads her scans and looks things up on the web without a question. When she says "Put my page on my site", it asks, because the card names no place:
 
@@ -476,9 +414,14 @@ Nobody knows whose this is: two cards.
 - Saltmere Museum: the card names the repository git.example.org/saltmere/visitor-page
 Leave it as it is, change nothing in it, and ask the person.
 
+$ whose "~/Studio/Site/index.html" ida-morrow.example
+Own work: the card names the folder ~/Studio/**.
+It may go to ida-morrow.example without a question about the place. The person sees the text first, word for word.
+
 $ whose "~/Studio/Saltmere case texts.md" ida-morrow.example
 Own work: the card names the folder ~/Studio/**.
 To ida-morrow.example: ask first, because the name "Saltmere case texts.md" holds a word of another area.
+Show the person what would go, say who can read it there, and ask: this once, from now on, or not. "From now on" goes onto the card (skill `areas`).
 ```
 
 Asked about a folder, it also names what in it belongs to somebody else.
@@ -589,7 +532,7 @@ The agent writes "Waiting for Visitor page" into its own topic, so a later conve
 
 ### Before an agent asks
 
-It looks where `Start.md` says, and then it does one of three things:
+It looks where the skill `conversations` says, and then it does one of three things:
 
 > **Ida:** Make the labels for the new hall.
 >

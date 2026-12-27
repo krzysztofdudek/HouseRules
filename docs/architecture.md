@@ -33,13 +33,13 @@ Lawcheck can hold imports of code apart (`may_use`). It sees none in Markdown, s
 |---|---|---|
 | `invented-only` | Every push is seen by the whole world at once. It refuses addresses and numbers of computers that could be real, folders of somebody's disk, and keys. | the name of a real person or client. The check before a push does that. |
 | `in-english` | Anybody in the world may read this repository, and a text in another language is closed to most of them. It finds two words of one other language in one paragraph, with or without accents. | a single foreign word, a very short line, a language that is not in its list |
-| `start-form` | `Start.md` stands before an agent in every conversation, beside texts it knows nothing of. It has a largest size, links to no file, and names no file of a topic, because a Workspace may call them something else. | whether a sentence is worth its place |
+| `start-form` | `Start.md` stands before an agent in every conversation, beside texts it knows nothing of. It has at most 200 words, links to no file, and names no file of a topic, because a Workspace may call them something else. | whether a sentence is worth its place |
 | `skill-form` | A skill with a broken head is not there, and nobody is told. | whether the description brings an agent to it |
 | `speaks-only-for-itself` | The text has to hold for somebody who has no other tool, in every agent program. Another tool says through its own plugin how to use it, so neither a text for agents nor the form of a card names one. | a tool that is described without its name, or a rule that says the opposite of what was meant |
 | `pointers-hold` | An agent that is sent to a skill, a part or a page that is not there goes on without the rule. | whether the part says what the pointer promises |
 | `plain-laptop` | Python, Node and jq are not on every laptop, and some options of a tool mean something else on macOS. It refuses both, because a run on Linux shows neither. | a word that only one shell or one awk knows. The tests run the programs on each of them. |
 | `cards-agree` | The form of the cards, the table in the skill `areas` and the questions are three descriptions of one thing. Each field has a description, because the builder of another tool reads nothing else, and each stands in `programs/cards.awk` or in that table, or nothing here would check it. | whether the program follows them. The questions show that. |
-| `doors-agree` | Three agent programs load one plugin. It holds the name and the version together, and each hook file to one table: the event, when a conversation starts, the time limit, the two commands. Each description has to name its hook file. | whether the agent program still reads the file. An installation before each release does. |
+| `doors-agree` | Three agent programs load one plugin. It holds the name and the version together, and each hook file to one table: the event, when a conversation starts, the time limit, the command. Each description has to name its hook file. | whether the agent program still reads the file. An installation before each release does. |
 | `tests-never-wait` | A wait is too long on a quiet computer and too short on a busy one. | a program that waits inside |
 | `document-names-the-law` | A type or a rule that this page does not explain is one nobody can agree to. | whether the explanation is true |
 
@@ -49,7 +49,9 @@ Lawcheck can hold imports of code apart (`may_use`). It sees none in Markdown, s
 
 ## How the text reaches an agent
 
-`programs/start <agent program> <rules|list>` is all that the plugin runs. Each agent program calls it twice when a conversation starts: once for `Start.md`, once for the list. They come as two pieces, so a long list never cuts the rules. In the list the two commands stand first and each line has a limit, because an agent program cuts at the end.
+`programs/start <agent program>` is all that the plugin runs, once when a conversation starts. It prints `Start.md`, and under it the list. An agent program cuts a long text at its end, so the rules stand first, then the two commands, and every part of the list has a limit.
+
+**A rule stands where an agent needs it.** Text at the start is paid for in every conversation, and an agent opens a skill less often than it runs a command. So `Start.md` holds only what has to be known before an agent reaches for anything, and what does harm that nobody can undo. `start-form` holds it to 200 words. What to do in one case stands in the answer of the command, in that case only. The rest is in a skill. A rule moves back into `Start.md` when the trial with live agents shows that it is missed.
 
 **What the three agent programs share** is everything except the descriptors:
 
@@ -62,7 +64,7 @@ Lawcheck can hold imports of code apart (`may_use`). It sees none in Markdown, s
 
 **Codex forgets the yes with every update.** The yes covers the whole plugin, so a new word in a skill takes it away too. Until the person says yes again in `/hooks`, an agent in Codex has neither these rules nor the list. The text of every release says so in this sentence: "Codex asks you to trust the plugin again after this update. Until you say yes in `/hooks`, its agents have neither these rules nor the list."
 
-**A helper that an agent raises** gets nothing of this by itself. `Start.md` tells the agent to ask `whose` for each file the helper will touch, and to hand over the answers. Claude Code and Codex have an event for the start of a helper. The plugin does not use it: Claude Code takes the text there only as JSON, Copilot sends no event for its general helper, and each helper would read the whole text.
+**A helper that an agent raises** gets nothing of this by itself. `Start.md` tells the agent to pass on what `whose` answered. Claude Code and Codex have an event for the start of a helper. The plugin does not use it: Claude Code takes the text there only as JSON, Copilot sends no event for its general helper, and each helper would read the whole text.
 
 One of them drifts when its descriptor or its reader changes. `doors-agree` sees the first with every commit. A test runs each command from each hook file and compares what comes out. Before a release the plugin goes into an empty home folder of each agent program, and each has to show four skills and the version.
 
@@ -106,7 +108,7 @@ A program that meets a number it does not know cannot read the card, and nothing
 
 | Program | What it does |
 |---|---|
-| `programs/start` | Hands the text and the list to the agent program. |
+| `programs/start` | Hands the text and the list to the agent program, as one piece. |
 | `programs/list` | Says whose folder this is, what waits, which topics are in work, and how to call the next two. |
 | `programs/whose` | Says whose a thing is and whether it may go to a place. |
 | `Workspace/.githooks/save` | Saves a Workspace, sends it, brings it up to date. |
@@ -171,7 +173,7 @@ One command, `node --test`. Node is there for whoever builds House Rules, never 
 | the questions, on every shell and awk | the program answers as the text says | 2 to 29 s for one pair |
 | scenes on the disk | `list` and `whose` with broken cards, links, missing folders, a gone Workspace | 0.2 to 21 s |
 | scenes of saving, in files that run at once | nothing gets lost or gets out with five laptops, eight agents, a copy of the folder, a silent server, a full disk, a person who changed something by hand | 0.5 to 65 s |
-| the plugin's doors | each command of each hook file brings the whole text, the list | 0.1 to 8 s |
+| the plugin's doors | the command of each hook file brings the whole text and the list | 0.1 to 8 s |
 | the check before a push | an invented name is refused wherever it hides, and the refusal does not show it | 13 to 63 s |
 | the Workspace's law, with planted mistakes | each of its rules bites, with other names too | 3 to 9 s |
 | planted mistakes in the law | the law of this repository bites | 11 to 33 s |

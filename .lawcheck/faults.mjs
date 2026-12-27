@@ -75,6 +75,7 @@ const FAULTS = [
   ['a skill renamed in its folder only', 'skill-form', 'skills/areas/SKILL.md', swap('name: areas', 'name: area')],
   ['a description with a colon in it', 'skill-form', 'skills/areas/SKILL.md', (was) => was.replace(/^description: .*$/m, 'description: The card: write it.')],
   ['a skill that calls another tool', 'speaks-only-for-itself', 'skills/areas/SKILL.md', add('Then run `minions next`.')],
+  ['the form of a card that says whose field it is', 'speaks-only-for-itself', 'Cards/Area card.json', edit((d) => { d.properties.name.description = 'For Records Room.'; })],
   ['the start text names a tool of one agent program', 'speaks-only-for-itself', 'Start.md', add('\nAsk with AskUserQuestion.')],
   ['a pointer to a skill that is not there', 'pointers-hold', 'Start.md', add('\nSave it (skill `saving`).')],
   ['a pointer to a part that was renamed', 'pointers-hold', 'Start.md', add('\nSee skill `areas`, "Change a card".')],

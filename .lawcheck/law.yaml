@@ -51,7 +51,7 @@ types:
   card:
     about: The form of the two cards and the examples "whose work is this". Other tools copy these files.
     paths: ["Cards/*.json"]
-    rules: [invented-only, in-english, cards-agree]
+    rules: [invented-only, in-english, speaks-only-for-itself, cards-agree]
   plugin-door:
     about: What one agent program reads to find the plugin and to start it. Says nothing of its own.
     paths: ["plugin.json", ".claude-plugin/*.json", "hooks/*.json", "com.github.copilot/hooks/hooks.json"]

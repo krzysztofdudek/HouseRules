@@ -32,7 +32,7 @@ One question, before you begin on the work: a folder Workspace in the home folde
 
 On the person's word, and say in one sentence what it says now.
 
-- "From now on" for a place: add the place to `send_to`, and what the thing lies in to `recognise`: its folder, written `~/Studio/**`, or, when it lies in a repository, the address of that. Nothing in a Workspace: it leaves without a question only for that Workspace's own copy. Say which folder and which place are open now.
+- "From now on" for a place: add the place to `send_to`, and what the thing lies in to `recognise`: its folder, written `~/Studio/**`, or, when it lies in a repository, the address of that. Nothing in a Workspace: it leaves without a question only for that Workspace's own copy. Say which folder and which place are open now. For a client's thing offer only this once: "from now on" goes onto a client's card only when the person says it by themselves.
 - A card with the field `here` is written anew from outside: a change made only here is lost. Change it where it came from: whatever sets this computer up writes this field, and says how. Write the yes into the topic, under what was decided: it counts until the new card is here.
 - A place is one address, written without `https://` and without a slash at the end: `ida-morrow.example`. `*` stands for everything under it. A person's address is written whole: `tomas@museum.example`. Two in one, or one with `..` in it, is asked about every time. At a public address everybody sees what is put there: say so when you ask.
 - Never write a folder that lies inside a folder of another area: nothing in it could be told apart. Offer to move it.

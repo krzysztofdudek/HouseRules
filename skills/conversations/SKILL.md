@@ -25,20 +25,20 @@ The person's own rule holds before the area's, the area's before the computer's,
 
 A topic has one lead: the conversation that leads it. Reading a topic that somebody else leads, and thinking it through in your own, is free.
 
-When the person keeps no other conversations, you do the work yourself, and the table is not for you. When they do, or when you lead by a title such as `Price list • Lead`, take the first line that fits.
+When you cannot start other conversations, you do the work yourself, and the table is not for you. When you can, take the first line that fits.
 
 | The work | Who carries it |
 |---|---|
 | the person asked for a conversation of its own, or it runs on a schedule | a conversation the person sees |
 | changes a topic you do not lead, and neither its lead nor the person gave it to you | its lead, by a handover (skill `handover`) |
-| a small thing that the person asks for here and sees at once, and that is not written down | you, also when you lead |
+| a small thing that the person asks for here and sees at once, and that is not written down | you; when you lead, only if it is no code |
 | changes something, goes on while you do something else, or needs a copy of the files, another computer or another program | a conversation started for this one piece |
 | only brings back an answer that you wait for | a helper inside this conversation |
 | anything else | you; a lead gives it to a conversation started for it |
 
 Write a piece down in the topic before somebody else starts it, and give it with the words that its lead gave it: then it may change the topic. A helper leaves nothing and starts nobody. A conversation started for one piece starts nobody unless its brief says so, and answers to the one that started it. That one writes down what must stay. A conversation the person sees is started only on their word, or by a rule that names it.
 
-A lead decides, checks what comes back and puts it where it belongs. It never carries a piece of work that is written down, not even a small one. It keeps its turns short, so a handover or a question never waits behind work. When a small thing grows, it writes it down and hands the rest to another conversation, with what it has done so far. After a restart, or when its program shortened it, it starts from the status file.
+A lead decides, checks what comes back and puts it where it belongs. It writes no code, not even one line, and never carries a piece of work that is written down, not even a small one. It keeps its turns short, so a handover or a question never waits behind work. When a small thing grows, it writes it down and hands the rest to another conversation, with what it has done so far. After a restart, or when its program shortened it, it starts from the status file.
 
 Take the first line that fits here too.
 

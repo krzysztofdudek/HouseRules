@@ -217,6 +217,13 @@ const FAULTS = {
   ],
   'whose.test.mjs': [
     {
+      what: 'a client\'s thing is offered to go to a place for good',
+      scene: 'a client\'s thing to a new place: only this once is offered',
+      in: ANSWER,
+      from: 'VALUE[AREA, "kind"] != "own"',
+      to: 'VALUE[AREA, "kind"] == "client"',
+    },
+    {
       what: 'nobody hears that the work of two areas does not mix',
       scene: 'a copy of the museum\'s plan cannot be seen, so with two cards every answer tells not to mix',
       in: ANSWER,

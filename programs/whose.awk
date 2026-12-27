@@ -239,6 +239,7 @@ function print_whether_it_may_go() {
 function print_how_to_ask() {
   if (BROKEN) print "Offer to mend the card (skill `areas`)."
   else if (AREA && BY == "its Workspace") print "Show the person what would go, say who can read it there, and ask."
+  else if (VALUE[AREA, "kind"] != "own") print "Show the person what would go, say who can read it there, and ask: this once, or not."
   else print "Show the person what would go, say who can read it there, and ask: this once, from now on, or not. \"From now on\" goes onto the card (skill `areas`)."
 }
 

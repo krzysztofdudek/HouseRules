@@ -103,6 +103,20 @@ scenes('whose: a card that cannot be read', () => {
     hasNot(await home.whose(PAGE, SITE), 'another area');
   });
 
+  scene('a client\'s thing to a new place: only this once is offered', async (home) => {
+    const PLAN = '~/Saltmere/Plan.md';
+    const { kind, ...withoutKind } = MUSEUM;
+    home.write(PLAN);
+    for (const card of [MUSEUM, withoutKind]) {
+      home.cards({ own: OWN, museum: card });
+
+      const said = await home.whose(PLAN, SITE);
+
+      has(said, ASK, 'and ask: this once, or not.\n');
+      hasNot(said, 'from now on');
+    }
+  });
+
   scene('every card can be read: a word of the museum in the name holds the file back', async (home) => {
     both(home);
     home.write(CASE_TEXTS);

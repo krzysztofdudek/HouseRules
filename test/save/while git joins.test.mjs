@@ -79,6 +79,16 @@ scenes('another agent writes into a page while git puts a newer one in its place
     has(desk.read(STATUS), '- another agent');
   });
 
+  scene('--update takes the join back, because the page has an unsent line here and was taken away there: what the other agent wrote stays', async (home) => {
+    const { desk } = await newerPages(home, (travel) => travel.remove(STATUS));
+    desk.append(STATUS, '- on the train\n');
+    await desk.git('commit', '-qam', 'on the train');
+
+    has((await desk.saving(['--update'], { before: whoWritesMeanwhile(home) })).said, 'Save first');
+
+    has(desk.read(STATUS), '- on the train', '- another agent');
+  });
+
   scene('there is a folder on the other laptop where the page was: what the other agent wrote gets a place of its own', async (home) => {
     const { desk } = await newerPages(home, (travel) => {
       travel.remove(STATUS);

@@ -329,6 +329,7 @@ turn_on_the_check() {
 bring_together() {
   before_it=$(git rev-parse -q --verify HEAD)
   keep_what_git_replaces "$1"
+  compare --name-only -z HEAD | as_lines > "$temporary/unsaved"
   let_git_join "$@"
   joined=$?
   if [ $joined -eq 0 ] && it_brought_nothing; then
@@ -336,8 +337,18 @@ bring_together() {
     let_git_join "$@"
     joined=$?
   fi
+  if [ $joined -ne 0 ] && [ "$request" = --update ]; then take_the_join_back; fi
   put_back_what_was_written_meanwhile
   return $joined
+}
+
+# When a page was taken away there, git begins the join although the page has a line here that is not saved. Taking the
+# join back, it would put the last saved version over that line. So for git nothing unsaved is in dispute any more: then it
+# leaves it alone.
+take_the_join_back() {
+  there_is MERGE_HEAD || return 0
+  if [ -s "$temporary/unsaved" ]; then patient_git reset -q -- $(cat "$temporary/unsaved") >/dev/null; fi
+  patient_git merge --abort >/dev/null
 }
 
 let_git_join() {
@@ -597,7 +608,6 @@ bring_in() {
   if ! there_is "$1" || is_in "$1" HEAD; then return 0; fi
   stop_when_something_lies_in_the_way "$1"
   bring_together "$1" && return 0
-  git merge --abort 2>/dev/null
   echo 'Save first: that joins your changes with theirs.'
   exit 1
 }

@@ -84,6 +84,22 @@ scenes('a page that moved', () => {
     assert.equal(await server.read(`${NOTES}/Doors.md`), '');
   });
 
+  scene('--update: it was taken away on the other laptop, and here it has a line that is not sent and one that is not saved: both stay', async (home) => {
+    const { desk, travel } = await laptops(home);
+    travel.remove(STATUS);
+    await travel.save('x');
+    desk.append(STATUS, '- on the train\n');
+    await desk.git('commit', '-qam', 'on the train');
+    desk.append(STATUS, '- not saved yet\n');
+
+    const said = await desk.save('--update');
+
+    has(said, 'Save first');
+    hasNot(said, 'was written to here');
+    has(desk.read(STATUS), '- on the train', '- not saved yet');
+    assert.equal(desk.has('.git/MERGE_HEAD'), false);
+  });
+
   scene('it was taken away here, and got a line on the other laptop: nobody is asked for a version that is not there', async (home) => {
     const { desk, travel } = await laptops(home);
     desk.remove(`${NOTES}/Doors.md`);

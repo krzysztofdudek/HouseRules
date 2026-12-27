@@ -1078,6 +1078,13 @@ const FAULTS = {
       to: '--diff-filter=M "HEAD...$1"',
     },
     {
+      what: 'a join is taken back after the second names are gone',
+      scene: '--update takes the join back, because the page has an unsent line here and was taken away there: what the other agent wrote stays',
+      in: SAVE,
+      from: '= --update ]; then take_the_join_back; fi\n  put_back_what_was_written_meanwhile\n',
+      to: '= --update ]; then put_back_what_was_written_meanwhile; take_the_join_back; fi\n  put_back_what_was_written_meanwhile\n',
+    },
+    {
       what: 'the page of before covers what came in',
       scene: 'an ordinary save: both lines are in the page',
       in: SAVE,
@@ -1115,11 +1122,18 @@ const FAULTS = {
   ],
   'save/only here.test.mjs': [
     {
+      what: 'git takes a join back together with what is not saved',
+      scene: '--update: it was taken away on the other laptop, and here it has a line that is not sent and one that is not saved: both stay',
+      in: SAVE,
+      from: 'if [ -s "$temporary/unsaved" ]; then',
+      to: 'if false; then',
+    },
+    {
       what: 'git writes over a film that was left out',
       scene: '--update: the one here stays, and the agent hears what to do',
       in: SAVE,
-      from: '"$1" HEAD; then return 0; fi\n  stop_when_something_lies_in_the_way "$1"\n  bring_together "$1" && return 0\n  git merge --abort',
-      to: '"$1" HEAD; then return 0; fi\n  bring_together "$1" && return 0\n  git merge --abort',
+      from: '"$1" HEAD; then return 0; fi\n  stop_when_something_lies_in_the_way "$1"\n  bring_together "$1" && return 0\n  echo \'Save first',
+      to: '"$1" HEAD; then return 0; fi\n  bring_together "$1" && return 0\n  echo \'Save first',
     },
     {
       what: 'a save writes over a film that was left out',

@@ -14,14 +14,14 @@
 
 # --- reading a card ---------------------------------------------------------------------------------------------------
 
-# Afterwards CARDS counts one more. READABLE[c] says whether card c can be used, UNKNOWN[c] names its fields that no rule
-# knows, and BROKEN is the last card that cannot be read.
+# Afterwards CARDS counts one more. READABLE[c] says whether card c can be used, MISSPELT[c] names its fields that are
+# nearly one of ours, and BROKEN is the last card that cannot be read.
 function read_card(path,   c, is_json) {
   c = ++CARDS
   CARD_FILE[c] = path
   sub(/.*\//, "", CARD_FILE[c])
   is_json = read_json(text_of(path), c)
-  UNKNOWN[c] = unknown_fields(c)
+  MISSPELT[c] = misspelt_fields(c)
   READABLE[c] = is_json && path ~ /\.json$/ && fits_the_form(c)
   if (!READABLE[c]) {
     BROKEN = c
@@ -43,19 +43,46 @@ function text_of(path,   line, text, mark) {
   return text
 }
 
-# Every field of the form. One that is not here belongs to another building block, or is misspelt: the list names it.
-function is_in_the_form(field) {
-  return index(" area name kind here lead recognise agents_on heavy_on rented stays as_you send_to read_by sources people seen_outside workspace_folder ", " " field " ")
-}
-
-function unknown_fields(c,   i, path, unknown) {
-  unknown = ""
+# Every field of the form. One that is not here belongs to another tool, and nobody is told. Only when it is nearly one of
+# ours, and ours is not on the card, may it be a misspelt one.
+function misspelt_fields(c,   i, path, ours, told) {
+  told = ""
   for (i = 1; i <= PATHS[c]; i++) {
     path = PATH_AT[c, i]
-    if (path == "" || path ~ /^\$/ || path ~ /\./ || is_in_the_form(path)) continue
-    unknown = unknown (unknown == "" ? "" : ", ") path
+    if (path == "" || path ~ /^\$/ || path ~ /\./) continue
+    ours = nearly_one_of_ours(path)
+    if (ours == "" || kind_of(c, ours) != "") continue
+    told = told (told == "" ? "" : ", ") "`" path "`, nearly `" ours "`"
   }
-  return unknown
+  return told
+}
+
+# Gives nothing for a field that is ours, or far from each of them.
+function nearly_one_of_ours(field,   n, i, ours, off, near) {
+  n = split("area name kind here lead recognise agents_on heavy_on rented stays as_you send_to read_by sources seen_outside workspace_folder", ours, " ")
+  near = ""
+  for (i = 1; i <= n; i++) {
+    off = letters_off(field, ours[i])
+    if (off == 0) return ""
+    if (off == 1 || (off == 2 && length(ours[i]) > 5)) near = ours[i]
+  }
+  return near
+}
+
+# How many letters have to be added, taken away, changed or turned round to make one word into the other.
+function letters_off(one, other,   i, j, a, b, least, D) {
+  for (i = 0; i <= length(one); i++) D[i, 0] = i
+  for (j = 0; j <= length(other); j++) D[0, j] = j
+  for (i = 1; i <= length(one); i++) for (j = 1; j <= length(other); j++) {
+    a = substr(one, i, 1)
+    b = substr(other, j, 1)
+    least = D[i - 1, j - 1] + (a != b)
+    if (D[i - 1, j] + 1 < least) least = D[i - 1, j] + 1
+    if (D[i, j - 1] + 1 < least) least = D[i, j - 1] + 1
+    if (i > 1 && j > 1 && a == substr(other, j - 1, 1) && b == substr(one, i - 1, 1) && D[i - 2, j - 2] + 1 < least) least = D[i - 2, j - 2] + 1
+    D[i, j] = least
+  }
+  return D[length(one), length(other)]
 }
 
 # A field of another kind than the form says makes the whole card unreadable. Its meaning is never guessed at.

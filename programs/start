@@ -1,12 +1,11 @@
 #!/bin/sh
 # start <claude-code|codex|copilot> <rules|list>   what the plugin tells an agent when a conversation starts
 #
-# rules: the text of Start.md, or nothing when it already stands in the rules file that this conversation reads
+# rules: the text of Start.md
 # list:  what programs/list says
 
 programs=$(cd "$(dirname "$0")" && pwd) || exit 1
 text=${programs%/*}/Start.md
-marks="$HOME/.config/areas/Rules in place.txt"
 agent_program=${1:-}
 wanted=${2:-}
 
@@ -16,48 +15,14 @@ usage() {
 }
 
 case $agent_program in
-  claude-code)
-    rules_file=${CLAUDE_CONFIG_DIR:-$HOME/.claude}/CLAUDE.md
-    ;;
-  codex)
-    rules_file=${CODEX_HOME:-$HOME/.codex}/AGENTS.override.md
-    [ -s "$rules_file" ] || rules_file=${CODEX_HOME:-$HOME/.codex}/AGENTS.md
-    ;;
-  copilot)
-    rules_file=${COPILOT_HOME:-$HOME/.copilot}/copilot-instructions.md
-    ;;
-  *)
-    usage
-    ;;
+  claude-code | codex | copilot) ;;
+  *) usage ;;
 esac
-
-# Whether every line of the text stands in this file.
-holds_the_text() {
-  [ -s "$1" ] || return 1
-  grep -qvxF -f "$1" "$text" 2>/dev/null
-  [ $? -eq 1 ]   # 0: a line is missing there. 2: the file cannot be read
-}
-
-# A mark names an agent program and its rules file. It may have been left behind, and one program may have more than
-# one such file. So it counts only when the file on it holds the text, and the one this conversation reads holds it too.
-is_in_place() {
-  [ -f "$marks" ] || return 1
-  holds_the_text "$rules_file" || return 1
-  sed -n "s/^$agent_program //p" "$marks" | {
-    while IFS= read -r marked; do
-      case $marked in
-        "~/"*) marked=$HOME/${marked#"~/"} ;;
-      esac
-      holds_the_text "$marked" && exit 0
-    done
-    exit 1
-  }
-}
 
 say() {
   case $wanted in
     list) sh "$programs/list" ;;
-    rules) is_in_place || cat "$text" ;;
+    rules) cat "$text" ;;
     *) usage ;;
   esac
 }
@@ -75,5 +40,4 @@ fi
 
 # GitHub Copilot CLI takes nothing but JSON.
 said=$(say)
-[ -n "$said" ] || exit 0
 printf '{"additionalContext":"%s"}\n' "$(printf '%s\n' "$said" | as_json)"

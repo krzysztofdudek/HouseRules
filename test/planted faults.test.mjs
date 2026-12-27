@@ -324,18 +324,25 @@ const FAULTS = {
   ],
   'list.test.mjs': [
     {
-      what: 'a field of another block is taken for a misspelt one',
-      scene: 'a field of another building block is not taken for a misspelt one',
+      what: 'a field of another tool is taken for a misspelt one',
+      scene: 'the fields of other tools: not a word about them, also when they look like ours',
       in: CARDS,
-      from: ' read_by sources people ',
-      to: ' read_by people ',
+      from: '(off == 2 && length(ours[i]) > 5)',
+      to: 'off == 2',
     },
     {
-      what: 'a misspelt field at the top is not named',
+      what: 'a field like one of ours is told although ours is on the card',
+      scene: 'the fields of other tools: not a word about them, also when they look like ours',
+      in: CARDS,
+      from: 'if (ours == "" || kind_of(c, ours) != "") continue',
+      to: 'if (ours == "") continue',
+    },
+    {
+      what: 'two letters turned round are not a misspelt field',
       scene: 'a misspelt field at the top is named',
       in: CARDS,
-      from: ' || is_in_the_form(path)) continue',
-      to: ' || 1) continue',
+      from: 'if (i > 1 && j > 1 && a ==',
+      to: 'if (0 && a ==',
     },
     {
       what: 'a long line in the list',
@@ -375,17 +382,18 @@ const FAULTS = {
   ],
   'doors.test.mjs': [
     {
-      what: 'a mark is believed when its first line is there',
-      scene: 'a mark, and the rules file holds only its first line: the text comes',
+      what: 'a word that only bash knows, in a program that sh runs',
+      scene: 'a new conversation gets the whole text, letter by letter, and the list',
+      needs: '/usr/bin/dash',
       in: START,
-      from: '  grep -qvxF -f "$1" "$text" 2>/dev/null\n  [ $? -eq 1 ]',
-      to: '  grep -qxF -e "$(sed 1q "$text")" "$1" 2>/dev/null\n  [ $? -eq 0 ]',
+      from: 'if [ "$agent_program" != copilot ]; then',
+      to: 'if [[ $agent_program != copilot ]]; then',
     },
     {
-      what: 'the file of this conversation is not looked at',
-      scene: 'the mark names one rules file and this conversation reads another: the text comes',
+      what: 'a quotation mark ends the text for Copilot',
+      scene: 'a new conversation gets the whole text, letter by letter, and the list',
       in: START,
-      from: '  holds_the_text "$rules_file" || return 1\n',
+      from: String.raw`; s/\"/\\\\\"/g`,
       to: '',
     },
     {
@@ -401,13 +409,6 @@ const FAULTS = {
       in: 'hooks/codex.json',
       from: 'codex rules',
       to: 'codex list',
-    },
-    {
-      what: 'the mark of another agent program counts',
-      scene: 'the text stands there, and only another agent program was marked: the text comes',
-      in: START,
-      from: 'sed -n "s/^$agent_program //p" "$marks"',
-      to: 'sed "s/^[a-z-]* //" "$marks"',
     },
   ],
   'before a push.test.mjs': [

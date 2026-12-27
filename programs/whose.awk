@@ -156,7 +156,7 @@ function print_facts(   c) {
   if (TO != "") print "leaves\t" (WHY_NOT == "" ? "yes" : "no") "\t" WHY_NOT
   if (AREA) print "works here\t" (works_here(AREA) ? "yes" : "no")
   for (c = 1; c <= CARDS; c++) {
-    if (READABLE[c] && UNKNOWN[c] != "") print "odd\t" CARD_FILE[c] "\t" UNKNOWN[c]
+    if (READABLE[c] && MISSPELT[c] != "") print "misspelt\t" CARD_FILE[c] "\t" MISSPELT[c]
   }
   for (c = 1; c <= CARDS; c++) {
     if (READABLE[c]) print "card\t" VALUE[c, "name"] "\t" CARD_FILE[c] "\t" VALUE[c, "workspace_folder"]

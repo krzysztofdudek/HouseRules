@@ -98,8 +98,8 @@ say_what_is_wrong_with_cards() {
     echo "The card \`~/.config/areas/$file\` cannot be read by these rules. It still counts as a card. Tell the person. Until it is mended, ask before anything leaves."
     echo
   done
-  facts_about odd | while IFS=$tab read -r file fields; do
-    echo "The card \`~/.config/areas/$file\` has a field that these rules do not know: \`$fields\`. It counts for nothing here. When it is a misspelt one, tell the person and offer to mend it."
+  facts_about misspelt | while IFS=$tab read -r file fields; do
+    echo "The card \`~/.config/areas/$file\` has a field that may be misspelt: $fields. As it stands it counts for nothing. Tell the person and offer to mend it."
     echo
   done
 }

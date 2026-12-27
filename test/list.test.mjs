@@ -66,24 +66,17 @@ scenes('list: the cards', () => {
   }
 
   scene('a misspelt field at the top is named', async (home) => {
-    const { recognise, ...rest } = MUSEUM;
-    home.cards({ own: OWN, museum: { ...rest, recognize: recognise } });
+    const { recognise, send_to, kind, ...rest } = MUSEUM;
+    home.cards({ own: OWN, museum: { ...rest, recognize: recognise, sendto: send_to, knid: kind } });
 
-    has(await home.list(), 'museum.json` has a field that these rules do not know: `recognize`');
+    has(await home.list(), 'museum.json` has a field that may be misspelt: `recognize`, nearly `recognise`, `sendto`, nearly `send_to`, `knid`, nearly `kind`');
   });
 
-  scene('a field of another building block is not taken for a misspelt one', async (home) => {
-    home.cards({
-      own: {
-        ...OWN,
-        $schema: 'x',
-        heavy_on: ['Cellar'],
-        as_you: ['git.example.org/ida-morrow/site'],
-        sources: [{ kind: 'workspace', on: 'this computer' }],
-      },
-    });
+  scene('the fields of other tools: not a word about them, also when they look like ours', async (home) => {
+    const theirs = { $schema: 'x', front_desk: 'Cellar', archive: 'Cellar', git: { name: 'Ida Morrow' }, workspaces: [], owner_reads_on: ['phone'], core: 'x', names: ['Ida'] };
+    home.cards({ own: { ...OWN, ...theirs, heavy_on: ['Cellar'], sources: [{ kind: 'workspace', on: 'this computer' }] } });
 
-    hasNot(await home.list(), 'do not know');
+    hasNot(await home.list(), 'misspelt');
   });
 
   scene('no card, and a Workspace is there: there was a card once', async (home) => {

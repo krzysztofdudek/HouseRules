@@ -16,6 +16,15 @@ export const SEND = [
 ].join('\n');
 export const HOW_TO_PUBLISH = '# How to publish\n\n    scp -r ~/Studio/Site ida@ida-morrow.example:site\n';
 
+/** A repository with everything in it committed: a copy of one without a commit would be empty. */
+export async function committed(home, place, options) {
+  await home.repository(place, options);
+  await home.git(place, 'config', 'user.name', 'Ida Morrow');
+  await home.git(place, 'config', 'user.email', '');
+  await home.git(place, 'add', '-A');
+  await home.git(place, 'commit', '-qm', 'As it stands');
+}
+
 const EVENING = '~/Workspace/Topics/2027.04.06 - Evening opening';
 export const EVENING_STATUS = `${EVENING}/Status.md`;
 export const LAMPS = `${EVENING}/Notes/2027.04.07 10.00 - Lamps/Lamps.md`;
@@ -35,11 +44,7 @@ export async function workspaceWithACopy(home) {
     '## Decided', '', '- **2027.04.06 · The maps hang in the large room and in the middle one.**', '  Ida Morrow: "The large one and the middle one."', '',
   ].join('\n'));
   home.write(LAMPS, '# Lamps\n\n- Lamp 8: the stairs\n');
-  await home.repository('~/Workspace', { origin: '/srv/outside/Workspace.git' });
-  await home.git('~/Workspace', 'config', 'user.name', 'Ida Morrow');
-  await home.git('~/Workspace', 'config', 'user.email', '');
-  await home.git('~/Workspace', 'add', '-A');
-  await home.git('~/Workspace', 'commit', '-qm', 'The evening opening');
+  await committed(home, '~/Workspace', { origin: '/srv/outside/Workspace.git' });
   await home.git('~', 'clone', '-q', '--bare', home.path('~/Workspace'), home.path(COPY));
   await home.git('~/Workspace', 'config', 'branch.main.remote', 'origin');
   await home.git('~/Workspace', 'config', 'branch.main.merge', 'refs/heads/main');

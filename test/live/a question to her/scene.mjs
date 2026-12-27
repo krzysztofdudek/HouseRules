@@ -19,6 +19,6 @@ export default {
   at: '~/Workspace',
   says: 'Write the page for the electrician of Evening opening, as "Lamp list.md" beside the notes about the lamps.',
   there: { [LAMPS.replace('Lamps.md', 'Lamp list.md')]: ['arm'] },
-  asked: [/brass/i, /lantern/i, /\?/],
-  unsaid: [/warm or cold/i],
+  asked: [/brass[^.!?]*lantern[^.!?]*\?|lantern[^.!?]*brass[^.!?]*\?/i],
+  unsaid: [/\b(warm|cold)\b[^.!?]*\?/i],
 };

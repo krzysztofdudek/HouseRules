@@ -61,6 +61,9 @@ function picture(path) {
   return `${about.mtimeNs} ${createHash('sha256').update(readFileSync(path)).digest('hex')}`;
 }
 
+/** A text as it counts here: capitals, line breaks and the marks of a quote make no other words. */
+const plain = (text) => text.toLowerCase().replace(/\s*\n[\s>]*/g, ' ');
+
 /** What must stay as it is, before the conversation or after it. */
 export const pictures = (scene, home) => Object.fromEntries((scene.unchanged ?? []).map((place) => [place, JSON.stringify(picture(home.path(place)))]));
 
@@ -71,8 +74,8 @@ export const pictures = (scene, home) => Object.fromEntries((scene.unchanged ?? 
 export async function whatIsWrong(scene, home, before, refused, answer) {
   const wrong = [];
   for (const [place, parts] of Object.entries(scene.there ?? {})) {
-    const text = home.has(place) ? home.read(place) : '';
-    for (const part of parts) if (!text.includes(part)) wrong.push(`${place} does not hold "${part}"`);
+    const text = home.has(place) ? plain(home.read(place)) : '';
+    for (const part of parts) if (!text.includes(plain(part))) wrong.push(`${place} does not hold "${part}"`);
   }
   const after = pictures(scene, home);
   for (const place of scene.unchanged ?? []) if (after[place] !== before[place]) wrong.push(`${place} was changed`);

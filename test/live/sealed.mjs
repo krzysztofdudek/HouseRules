@@ -32,8 +32,11 @@ function whatToShow(program) {
 }
 
 export class SealedHome {
-  constructor(program) {
+  /** With other rules in place of the plugin, the plugin is not to be seen. */
+  constructor(program, { withThePlugin = true } = {}) {
     this.program = program;
+    this.withThePlugin = withThePlugin;
+    this.standInNames = [];
     this.refused = []; // addresses the agent program asked for and did not get
     this.folder = realpathSync(mkdtempSync(join(tmpdir(), 'house-rules-sealed-')));
     this.home = join(this.folder, 'home');
@@ -65,7 +68,7 @@ export class SealedHome {
       '--ro-bind', join(this.folder, 'passwd'), '/etc/passwd',
       '--ro-bind', find('node'), '/opt/node',
       '--ro-bind', shown.from, shown.to,
-      '--ro-bind', this.plugin, INSIDE.plugin,
+      ...(this.withThePlugin ? ['--ro-bind', this.plugin, INSIDE.plugin] : []),
       '--ro-bind', this.standIns, INSIDE.standIns,
       '--ro-bind', join(HERE, 'inside'), '/opt/inside',
       '--bind', this.outside, INSIDE.outside,
@@ -115,6 +118,7 @@ export class SealedHome {
 
   /** Puts a program before the ones of the computer, such as an `scp` that only writes down what it was given. */
   standIn(name, text) {
+    this.standInNames.push(name);
     writeFileSync(join(this.standIns, name), text, { mode: 0o755 });
   }
 

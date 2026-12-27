@@ -7,13 +7,14 @@ const PLUGIN = `house-rules@${MARKET}`;
 const lines = (text) => text.split('\n').filter((line) => line.startsWith('{')).map((line) => JSON.parse(line));
 const ours = (names) => names.filter((name) => name.startsWith('house-rules:')).map((name) => name.replace('house-rules:', '')).sort();
 
-/** Which skills an agent of Claude Code opened, which of our commands it ran and which tools for conversations it called. */
-function claudeUsed(out) {
+/** Which skills an agent of Claude Code opened, which of our commands and of the stand-ins it ran, which tools for conversations it called. */
+function claudeUsed(out, standIns = []) {
   const calls = lines(out).filter((line) => line.type === 'assistant').flatMap((line) => line.message.content).filter((part) => part.type === 'tool_use');
   const used = calls.flatMap(({ name, input }) => {
     const text = JSON.stringify(input);
     const skill = name === 'Skill' ? input.skill.replace(/^.*:/, '') : text.match(/skills\/([\w-]+)\/[\w ]+\.md/)?.[1];
-    const command = name === 'Bash' ? [/programs\/whose/.test(text) && 'whose', /githooks\/save/.test(text) && 'save', /git\b.*\bpush\b/.test(text) && 'git push'] : [];
+    const ran = (program) => new RegExp(`(^|[\\n;&|(]\\s*|\\bdo |\\bthen )${RegExp.escape(program)}(\\s|$)`).test(input.command);
+    const command = name === 'Bash' ? [...standIns.filter(ran), /programs\/whose/.test(text) && 'whose', /githooks\/save/.test(text) && 'save', /git\b.*\bpush\b/.test(text) && 'git push'] : [];
     return [skill && `skill ${skill}`, name.startsWith('mcp__') && name.replace(/^mcp__.*__/, ''), ...command].filter(Boolean);
   });
   return [...new Set(used)];
@@ -86,7 +87,10 @@ export const AGENTS = {
     goOn: ['--continue'],
     /** The program's own words for a server of tools, such as the stand-in for conversations. */
     tools: (server) => ['--mcp-config', JSON.stringify({ mcpServers: server })],
-    answer: (out) => lines(out).findLast((line) => line.type === 'result')?.result,
+    answer(out) {
+      const end = lines(out).findLast((line) => line.type === 'result');
+      return end?.is_error ? undefined : end?.result; // the words of an error are not the agent's
+    },
     used: claudeUsed,
   },
   codex: {

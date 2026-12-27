@@ -1064,6 +1064,13 @@ const FAULTS = {
       to: '',
     },
     {
+      what: 'a page that was moved here is not kept in its new place',
+      scene: 'the page was moved here and changed on the other laptop: both lines are in it, in its new place',
+      in: SAVE,
+      from: '    compare --name-only -z --diff-filter=A "$1...HEAD"\n',
+      to: '',
+    },
+    {
       what: 'a page that was taken away is not kept',
       scene: 'it was taken away on the other laptop: what the other agent wrote lies there still',
       in: SAVE,

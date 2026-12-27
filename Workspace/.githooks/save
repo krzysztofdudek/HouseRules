@@ -351,10 +351,14 @@ it_brought_nothing() {
 }
 
 # git looks at a file, and a moment later it puts another one in its place. What somebody writes there in between would
-# be gone. So each of those files keeps a second name (a hard link) until git is done.
+# be gone. So each of those files keeps a second name (a hard link) until git is done. A page that was moved here takes
+# in its new place what came for the old one, so what is new here counts too.
 keep_what_git_replaces() {
   rm -rf "$kept"
-  compare --name-only -z --diff-filter=MD "HEAD...$1" 2>/dev/null | as_lines > "$temporary/replaced"
+  {
+    compare --name-only -z --diff-filter=MD "HEAD...$1"
+    compare --name-only -z --diff-filter=A "$1...HEAD"
+  } 2>/dev/null | as_lines > "$temporary/replaced"
   while IFS= read -r file; do
     if [ ! -f "$file" ] || [ -h "$file" ]; then continue; fi
     folder_of_it=$kept/${file%"${file##*/}"}

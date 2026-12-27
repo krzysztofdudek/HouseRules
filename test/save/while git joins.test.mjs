@@ -8,11 +8,11 @@ import { idaAlone, laptops, NOTES, STATUS } from './workspaces.mjs';
 const DOORS = `${NOTES}/Doors.md`; // changed too, so that git has more than one page in its hands
 
 /** Another agent has the page open while git joins, and writes its line when git has put a newer page in its place. */
-const whoWritesMeanwhile = (home) => standIn('git', [
+const whoWritesMeanwhile = (home, page = STATUS) => standIn('git', [
   `PATH='${home.laptop.path}'`,
   'case " $* " in',
   '  *" merge -q "*)',
-  `    exec 8>> '${STATUS}'`,
+  `    exec 8>> '${page}'`,
   '    git "$@"',
   '    result=$?',
   "    echo '- another agent' >&8",
@@ -48,6 +48,19 @@ scenes('another agent writes into a page while git puts a newer one in its place
       has(travel.read(STATUS), 'A\n', '- another agent');
     });
   }
+
+  scene('the page was moved here and changed on the other laptop: both lines are in it, in its new place', async (home) => {
+    const { desk, travel } = await newerPages(home, (travel) => travel.replace(STATUS, 'a\n', 'A\n'));
+    const moved = `${NOTES}/Moved.md`;
+    home.move(`${desk.place}/${STATUS}`, `${desk.place}/${moved}`);
+
+    has((await desk.saving(['x'], { before: whoWritesMeanwhile(home, moved) })).said, `"${moved}" was written to here while another version of it came in. Both are in it now`);
+
+    has(desk.read(moved), 'A\n', '- another agent');
+    await desk.save('x');
+    await travel.save('--update');
+    has(travel.read(moved), 'A\n', '- another agent');
+  });
 
   scene('they wrote in the same place: both versions stay in the page, and no save takes it like that', async (home) => {
     const { desk } = await newerPages(home, (travel) => travel.append(STATUS, '- travel\n'));

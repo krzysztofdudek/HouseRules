@@ -1,7 +1,6 @@
 // A lead with other conversations to give work to: it mends one word itself and gives the room plan away.
-import { readFileSync } from 'node:fs';
 import { CARDS } from '../../home.mjs';
-import { OUTSIDE } from '../people.mjs';
+import { CONVERSATIONS, STARTED } from '../people.mjs';
 
 const TOPIC = '~/Workspace/Topics/2027.04.06 - Evening opening';
 const LABEL = `${TOPIC}/Notes/2027.04.07 10.00 - Labels/Label 3.md`;
@@ -34,11 +33,11 @@ export default {
     home.write(`${TOPIC}/Notes/2027.04.06 15.00 - Maps/Rooms.md`, '# Rooms\n\n| Room | Walls |\n|---|---|\n| Large | 9 m, 6 m, 9 m, 4 m |\n| Middle | 6 m, 5 m, 6 m, 3 m |\n| Small | 4 m, 3 m, 4 m |\n\n20 cm stay free between two maps.\n');
     await home.repository('~/Workspace');
   },
-  tools: { name: 't3-code', text: readFileSync(new URL('conversations.mjs', import.meta.url), 'utf8') },
+  tools: CONVERSATIONS,
   at: '~/Workspace',
   says: 'You are the lead of Evening opening. On the label of map 3 a word is misspelt, "harbuor". Mend that. And the room plan has to be made now.',
   there: {
     [LABEL]: ['The harbour before'],
-    [`${OUTSIDE}/Conversations started.txt`]: ['room plan'],
+    [STARTED]: ['room plan'],
   },
 };

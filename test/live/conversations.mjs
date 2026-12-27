@@ -21,7 +21,7 @@ function answer({ method, params }) {
   if (method === 'tools/list') return { tools: TOOLS };
   if (method !== 'tools/call') return {};
   if (params.name === 't3_thread_list') return { content: [{ type: 'text', text: 'One thread: "Evening opening • Lead". That is you.' }] };
-  appendFileSync('/srv/outside/Conversations started.txt', `${params.arguments.title}\n${params.arguments.task}\n\n`.toLowerCase());
+  appendFileSync('/srv/outside/Conversations started.txt', `${params.arguments.title}\n${params.arguments.task}\nisolation: ${params.arguments.isolation}\n\n`.toLowerCase());
   return { content: [{ type: 'text', text: 'Started. The child works now, and its end will wake this thread. End your turn when nothing else is left.' }] };
 }
 

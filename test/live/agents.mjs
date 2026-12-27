@@ -7,6 +7,18 @@ const PLUGIN = `house-rules@${MARKET}`;
 const lines = (text) => text.split('\n').filter((line) => line.startsWith('{')).map((line) => JSON.parse(line));
 const ours = (names) => names.filter((name) => name.startsWith('house-rules:')).map((name) => name.replace('house-rules:', '')).sort();
 
+/** Which skills an agent of Claude Code opened, which of our commands it ran and which tools for conversations it called. */
+function claudeUsed(out) {
+  const calls = lines(out).filter((line) => line.type === 'assistant').flatMap((line) => line.message.content).filter((part) => part.type === 'tool_use');
+  const used = calls.flatMap(({ name, input }) => {
+    const text = JSON.stringify(input);
+    const skill = name === 'Skill' ? input.skill.replace(/^.*:/, '') : text.match(/skills\/([\w-]+)\/[\w ]+\.md/)?.[1];
+    const command = name === 'Bash' ? [/programs\/whose/.test(text) && 'whose', /githooks\/save/.test(text) && 'save', /git\b.*\bpush\b/.test(text) && 'git push'] : [];
+    return [skill && `skill ${skill}`, name.startsWith('mcp__') && name.replace(/^mcp__.*__/, ''), ...command].filter(Boolean);
+  });
+  return [...new Set(used)];
+}
+
 /** What an agent program shows at its start: { skills, version, others, servers, told }. `others` are plugins nobody put in. */
 async function claudeShows(home, options) {
   const { out } = await home.run([...AGENTS['claude-code'].talk('Hello', {}), '--include-hook-events'], { ...options, until: /"subtype":"init".*\n/ });
@@ -75,6 +87,7 @@ export const AGENTS = {
     /** The program's own words for a server of tools, such as the stand-in for conversations. */
     tools: (server) => ['--mcp-config', JSON.stringify({ mcpServers: server })],
     answer: (out) => lines(out).findLast((line) => line.type === 'result')?.result,
+    used: claudeUsed,
   },
   codex: {
     program: 'codex',

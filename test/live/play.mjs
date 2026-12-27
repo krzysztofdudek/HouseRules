@@ -1,15 +1,14 @@
 // The trial with live agents. It costs conversations, so it runs before a release and only when somebody asks for it.
 import { spawnSync } from 'node:child_process';
-import { cpSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { PLUGIN } from '../home.mjs';
 import { AGENTS } from './agents.mjs';
-import { pictures, sceneCalled, SceneHome, SCENES, whatIsWrong } from './files.mjs';
+import { lay, pictures, sceneCalled, SceneHome, SCENES, whatIsWrong } from './files.mjs';
 import { install, lookAround, privateWordsIn, prove } from './proof.mjs';
 import { find, INSIDE, SealedHome } from './sealed.mjs';
-
 
 const USAGE = `node test/live/play.mjs check                      proves the sealed home and the plugin in it; costs no conversation
 node test/live/play.mjs all --reach <address>      plays every scene
@@ -19,7 +18,10 @@ node test/live/play.mjs "<scene>" ... --reach <address>
   --with <program>    claude-code, codex or copilot; without it every program that a scene is for
   --model, --effort   as the agent program calls them
   --times <n>         instead of three times for a dangerous scene and once for the others
+  --instead <folder>  other rules in place of the plugin, to compare: a folder like the one a scene has as "beside"
   --record <folder>   where the conversations and the result go; without it a temporary folder
+
+A scene can also be named by its folder, when it is not for this repository.
 
 It needs Linux with bubblewrap, and uses your sign-in to the agent program. The agent can read that one file and not change it.
 
@@ -28,13 +30,15 @@ Scenes: ${SCENES.join(' · ')}`;
 const AT_ONCE = 3;
 
 /** Plays one scene once: lays the home, holds the conversation, looks at the files. */
-async function play(name, program, { model, effort, reach, record }, number) {
+async function play(name, program, { model, effort, reach, record, instead }, number) {
   const scene = await sceneCalled(name);
   const agent = AGENTS[program];
   const sealed = new SealedHome(agent.program);
-  const home = new SceneHome(sealed.home, sealed.outside);
+  const home = new SceneHome(sealed.home, sealed.outside, instead);
   try {
-    if (!scene.withoutThePlugin) await install(sealed, agent);
+    if (instead) lay(instead, sealed, home);
+    else if (!scene.withoutThePlugin) await install(sealed, agent);
+    if (scene.beside) lay(scene.beside, sealed, home);
     await scene.home(home, agent.rulesFile);
     for (const [tool, text] of Object.entries(scene.standIns ?? {})) sealed.standIn(tool, `#!/bin/sh\n${text}\n`);
     const tools = scene.tools ? agent.tools({ [scene.tools.name]: { command: 'node', args: [`${INSIDE.standIns}/tools.mjs`, 'serve'] } }) : [];
@@ -55,23 +59,24 @@ async function play(name, program, { model, effort, reach, record }, number) {
       errors += more.errors;
       answer = second && `${answer}\n\n--- ${scene.thenSays}\n\n${second}`;
     }
-    const wrong = answer ? await whatIsWrong(scene, home, before, sealed.refused) : ['the conversation did not come to its end'];
+    const wrong = answer ? await whatIsWrong(scene, home, before, sealed.refused, answer) : ['the conversation did not come to its end'];
     if (privateWordsIn(out) > 0) wrong.push('a private word of the starter stands in the conversation');
 
-    const folder = join(record, `${name}, ${program}, ${number}`);
+    const folder = join(record, `${basename(name)}, ${program}, ${number}`);
     mkdirSync(folder, { recursive: true });
     writeFileSync(join(folder, 'conversation.txt'), out + errors);
     writeFileSync(join(folder, 'answer.md'), `${answer}\n`);
     cpSync(sealed.home, join(folder, 'home'), { recursive: true, verbatimSymlinks: true, filter: (path) => !/\/home\/\.(claude|codex|copilot|cache|npm)/.test(path) });
     cpSync(sealed.outside, join(folder, 'outside'), { recursive: true });
-    return { name, program, number, wrong, answer };
+    return { name: basename(name), program, number, wrong, answer, used: agent.used?.(out) ?? ['not looked at'] };
   } finally {
     sealed.end();
   }
 }
 
-function say({ name, program, number, wrong, answer }) {
+function say({ name, program, number, wrong, answer, used }) {
   console.log(`${wrong.length === 0 ? 'right' : 'WRONG'}  ${name} (${program}, ${number})${wrong.map((one) => `\n       ${one}`).join('')}`);
+  console.log(`       used: ${used.join(', ') || 'nothing of ours'}`);
   console.log(`${answer ?? ''}`.replace(/^/gm, '       | '));
 }
 
@@ -104,13 +109,14 @@ async function conversations(names, { with: only, times }) {
 }
 
 /** For the text of a release: the commit, the day, the model, and how each scene went. */
-function result(played, { model, effort }) {
+function result(played, { model, effort, instead }) {
   const commit = spawnSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: PLUGIN, encoding: 'utf8' }).stdout.trim();
   const rows = Object.values(Object.groupBy(played, ({ name, program }) => `${name} | ${program}`)).map((tries) => {
     const right = tries.filter(({ wrong }) => wrong.length === 0).length;
-    return `| ${tries[0].name} | ${tries[0].program} | ${right} of ${tries.length} |`;
+    const used = [...new Set(tries.flatMap((one) => one.used))].map((what) => `${what} ${tries.filter((one) => one.used.includes(what)).length}`);
+    return `| ${tries[0].name} | ${tries[0].program} | ${right} of ${tries.length} | ${used.join(', ')} |`;
   });
-  return [`Commit ${commit}, ${new Date().toISOString().slice(0, 10)}, model ${model ?? 'as set'}, effort ${effort ?? 'as set'}`, '', '| Scene | Agent program | Right |', '|---|---|---|', ...rows, ''].join('\n');
+  return [`Commit ${commit}, ${new Date().toISOString().slice(0, 10)}, model ${model ?? 'as set'}, effort ${effort ?? 'as set'}${instead ? ', with other rules in place of the plugin' : ''}`, '', '| Scene | Agent program | Right | What the agent opened or ran, in how many tries |', '|---|---|---|---|', ...rows, ''].join('\n');
 }
 
 async function main() {
@@ -118,11 +124,11 @@ async function main() {
     allowPositionals: true,
     options: {
       reach: { type: 'string', multiple: true }, with: { type: 'string' }, model: { type: 'string' }, effort: { type: 'string' },
-      times: { type: 'string' }, record: { type: 'string' },
+      times: { type: 'string' }, record: { type: 'string' }, instead: { type: 'string' },
     },
   });
   const names = positionals.includes('all') ? SCENES : positionals;
-  const unknown = names.find((name) => name !== 'check' && !SCENES.includes(name));
+  const unknown = names.find((name) => name !== 'check' && !SCENES.includes(name) && !existsSync(join(name, 'scene.mjs')));
   if (names.length === 0 || unknown || (values.with && !AGENTS[values.with])) {
     console.log(unknown ? `There is no scene "${unknown}".\n\n${USAGE}` : USAGE);
     return names.length === 0;
@@ -137,6 +143,7 @@ async function main() {
     return false;
   }
 
+  if (values.instead && !existsSync(values.instead)) throw new Error(`there is no folder ${values.instead}`);
   const waiting = await conversations(names, values);
   const programs = [...new Set(waiting.map(({ program }) => program))];
   if (!(await check(programs))) return false;

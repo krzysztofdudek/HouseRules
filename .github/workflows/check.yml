@@ -1,0 +1,24 @@
+# The law and every test, on a Linux with every shell and awk that the programs are tried on.
+name: The law and the tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - run: docker build -t house-rules .devcontainer
+      # From a clone inside, because the tests run as an ordinary user who may not write to the folder outside.
+      - run: >
+          docker run --rm --init -v "$PWD:/src:ro" house-rules sh -c
+          'git config --global --add safe.directory "*" && git clone -q /src ~/copy && cd ~/copy &&
+          lawcheck check --full --strict && node --test'

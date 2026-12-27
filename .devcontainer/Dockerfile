@@ -5,7 +5,7 @@ FROM node:24-trixie-slim
 RUN apt-get update \
   && apt-get install -y --no-install-recommends bash busybox ca-certificates dash gawk git mawk openssh-client original-awk \
   && rm -rf /var/lib/apt/lists/* \
-  && npm install -g lawcheck
+  && npm install -g lawcheck@0.2.0
 
 # bash 3.2 is what macOS calls bash and sh. No Debian has it any more, so it comes with the C library it was built for.
 COPY --from=old-bash /usr/local/bin/bash /usr/local/bin/bash-3.2

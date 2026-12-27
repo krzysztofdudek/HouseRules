@@ -235,7 +235,7 @@ The agent saves the whole Workspace every time it finishes answering, also what 
 >
 > **Agent:** It's back, as it was on 2 March.
 
-For the agent a save is one line, `save "Paper maps: the labels"`. The answer is `Saved. The person need not hear of it.`, or it says what to do and what to tell her.
+For the agent a save is one line, `save "Paper maps: the labels"`. The answer is `Saved.` and `The person need not hear of it.`, or it says what to do and what to tell her.
 
 The save is the plugin's own. A copy lies in the Workspace for an agent program without the plugin. An agent with the plugin never runs that one.
 

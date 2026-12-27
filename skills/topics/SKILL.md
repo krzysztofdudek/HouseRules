@@ -1,15 +1,24 @@
 ---
 name: topics
-description: Start, go on with and close a piece of work in the Workspace, save it, bring it to another laptop. Use when work will not be finished in this sitting or somebody else will carry it, and before the first save.
+description: Start, go on with and close a piece of work in the Workspace, save it, bring it to another laptop. Use when work will not be finished in this sitting or somebody else will carry it, when something is decided or came in, and before the first save.
 ---
 
 # Topics
 
 **The Workspace's own README comes first,** or the one in its `Topics`. When it calls the status file or the notes folder something else, or has a form of its own, take its names and its form. The names in the form below are those of the pattern.
 
+## What goes where
+
+Work goes to the topic that already holds it, or to a new one. An answer, or a small thing made and shown now, needs none.
+
+- The status file says the goal, where it stands, the one next step, what waits for whom, what is to do, what was decided. Write it so that somebody who knows nothing can go on from it.
+- What holds for more than this topic goes to `Agreed.md`, when the person says yes to that.
+- What came from outside goes to `Sources`, as it came, with a line on where it came from. What you make goes to the topic's notes, or to `Generated` when several topics use it.
+- Nothing stays only in the conversation, and you write no memory of your own beside the Workspace.
+
 ## The first Workspace
 
-After the person's yes (skill `areas`): copy the empty Workspace that the list names, hidden files included, to the folder they agreed to. Put their name where `<the person>` stands in `README.md`. When you put that page into the person's language, the beginnings of its last lines stay as they are, `**Open to:**` and the others: programs read them. A page with a form of its own can leave out `**Open to:**` when `.githooks/settings` says it: `open=<their name>`. Between the backticks of `**Says yes to` stand the names of the file and of the folder, which may be other ones. In that folder: `git init -b main`, then `git config user.name "<their name>"` as it stands in `README.md`, then save.
+After the person's yes (skill `areas`): copy the empty Workspace, hidden files included, to the folder they agreed to. It is the folder `Workspace` of the plugin, in which the `save` of the list lies. Put their name where `<the person>` stands in `README.md`. When you put that page into the person's language, the beginnings of its last lines stay as they are, `**Open to:**` and the others: programs read them. A page with a form of its own can leave out `**Open to:**` when `.githooks/settings` says it: `open=<their name>`. Between the backticks of `**Says yes to` stand the names of the file and of the folder, which may be other ones. In that folder: `git init -b main`, then `git config user.name "<their name>"` as it stands in `README.md`, then save.
 
 ## A topic
 
@@ -52,11 +61,11 @@ Close a topic when its goal is reached and nothing waits for anybody.
 
 ## Save
 
-The list names the save command: run it in the Workspace with one line on what changed. It comes with these rules, and you never run the one in the Workspace. Do what it prints, and ask the person what it asks of them. From a copy of the folder, which some agent programs make for a new conversation, it brings the work to the Workspace itself and names that folder: work there from then on. When a check refuses a file, mend the name or the place of the file, never the check, also when somebody else made it. Nothing checks for a password or a key: look yourself, give that file a line in `.gitignore`, and say so. When the list names no save command, the Workspace is saved as its README or its own rules say; without those, with git: every file, then to the other copy if it has one.
+Save also what the person or another agent changed. Do what `save` prints. The one in the list comes with these rules, and you never run the one in the Workspace. From a copy of the folder, which some agent programs make for a new conversation, it brings the work to the Workspace itself and names that folder: work there from then on. When a check refuses a file, mend the name or the place of the file, never the check, also when somebody else made it. Nothing checks for a password or a key: look yourself, give that file a line in `.gitignore`, and say so. When the list names no save command, the Workspace is saved as its README or its own rules say; without those, with git: every file, then to the other copy if it has one.
 
 In Codex, when a save is asked about: [Codex.md](Codex.md).
 
-To bring it up to date before you work: the save command with `--update`, or `git pull --no-rebase --no-edit` where the list names none.
+To bring it up to date where the list names no `save`: `git pull --no-rebase --no-edit`.
 
 ## A second copy, and another laptop
 
@@ -66,7 +75,7 @@ On another laptop: `git clone` into the folder of the usual name, `~/Workspace`.
 
 The save looks after one line of work on the server, the main one. What another tool keeps on a line of its own there, leave to that tool.
 
-A Workspace is for one person. Where a page names somebody else, the save changes and sends nothing. When nothing says who can open it, or somebody else signed work in it, it saves on this laptop only and asks once: a person who is alone there is written into `.githooks/settings`, `open=<their name>`. Working with several people comes in a later version.
+A Workspace is for one person. Where a page names somebody else, the save changes and sends nothing. When nothing says who can open it, or somebody else signed work in it, it saves on this laptop only and asks once: a person who is alone there is written into `.githooks/settings`, `open=<their name>`. Working with several people comes in a later version: say so when the person wants to share theirs.
 
 ## A newer pattern
 

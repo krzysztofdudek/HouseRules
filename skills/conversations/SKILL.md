@@ -1,16 +1,34 @@
 ---
 name: conversations
-description: For somebody who keeps several conversations - who carries which work, what a helper may be given, which conversations the person sees and how each ends, how a lead is replaced.
+description: Read it before you ask the person something, give work to another conversation or a helper, or change a topic that somebody else leads - who decides, where to look before a question, who carries which work, how a lead is replaced, what holds when two rules contradict each other.
 ---
 
 # Conversations
 
-Take the first line that fits.
+Speak the person's language. Leave out git, file formats and these rules unless they ask.
+
+## Before you ask
+
+The person decides what they alone know or have to answer for. You decide the rest. First look in this conversation, in the topic's status file and notes, in `Agreed.md` and `Knowledge`, and in the material itself.
+
+- Settled there: act on it, and say in one line where it was settled.
+- Technical, or undone in one step: choose, and say in one line what you chose.
+- Anything else: ask. Where, says whatever plugin on this computer takes questions. Without one, ask in the conversation.
+
+Go on with what does not hang on the answer. When the person is away, the question waits in the status file, under what waits for them. No answer is not a yes.
+
+## When two rules contradict each other
+
+The person's own rule holds before the area's, the area's before the computer's, and these come last. But what one of them forbids stays forbidden until the person decides: tell them which two it is. Write what they decide into their own part of the rules, with their words, the day and where it holds. There it lifts the ban, and nowhere else.
+
+## Who carries the work
+
+A topic has one lead: the conversation that leads it. One that is alone does the work itself. Reading a topic that somebody else leads, and thinking it through in your own, is free. Take the first line that fits.
 
 | The work | Who carries it |
 |---|---|
 | the person asked for a conversation of its own, or it runs on a schedule | a conversation the person sees |
-| changes a topic you do not lead | its lead, by a handover |
+| changes a topic you do not lead, and neither its lead nor the person gave it to you | its lead, by a handover (skill `handover`) |
 | a small thing that the person asks for here and sees at once, and that is not written down | you, also when you lead |
 | changes something, goes on while you do something else, or needs a copy of the files, another computer or another program | a conversation started for this one piece |
 | only brings back an answer that you wait for | a helper inside this conversation |

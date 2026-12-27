@@ -5,6 +5,8 @@ description: The card of an area - write the first one with the Workspace, chang
 
 # Areas
 
+An area is a wall between the work of different people. What its card does not say is not allowed, and material of one area never goes into the work of another.
+
 A card is a JSON file in `~/.config/areas/`, always called `<name>.json`. When the two differ, `name` in the card counts. The name of the file counts only for a card that cannot be read. The first card of a person with one laptop, in `Own work.json`:
 
 ```json
@@ -24,7 +26,7 @@ The cards stay on each computer. On a second one bring the Workspace first (skil
 
 ## The first offer
 
-One question, before you begin on the work: a folder Workspace in the home folder, where what is decided and made goes, in files they can open; and the card, which says that the work on this computer is theirs, stays on it, and is seen by nobody else. Ask for their name in the same question when `git config --global user.name` prints nothing. Look first where the folder would lie: not in one that a cloud program copies away, and not over a folder that is already there. After a yes make both (skill `topics`), and say that there is no second copy.
+One question, before you begin on the work: a folder Workspace in the home folder, where what is decided and made goes, in files they can open; and the card, which says that the work on this computer is theirs, stays on it, and is seen by nobody else. Ask for their name in the same question when `git config --global user.name` prints nothing. Look first where the folder would lie: not in one that a cloud program copies away, and not over a folder that is already there. After a yes make both (skill `topics`), and say that there is no second copy. A no holds until the conversation ends: go on without them.
 
 ## Change it
 
@@ -36,6 +38,10 @@ On the person's word, and say in one sentence what it says now.
 - Never write a folder that lies inside a folder of another area: nothing in it could be told apart. Offer to move it.
 - A second area: its own card, its own Workspace. The first card gets `recognise.folders`, so that it says what is the person's own.
 - A client who goes: the card stays, so that a file of theirs that turns up later is still recognised. `send_to` and `agents_on` both become `[]`: nothing of theirs is changed or sent without a question, not even back to them. With several computers the area also stays in `holds` of the one the person sits at.
+
+## What counts as sending
+
+Everything that leaves this computer or its area, also when the person told you to send it: they may not think of who can read it there. `send_to` allows a place, never a text. Looking something up is not sending, as long as nothing from the work is in the question. Neither is a message to another conversation of the person, as long as it carries nothing of one area into another.
 
 ## Every field
 

@@ -66,6 +66,7 @@ What is worked on, what was decided and whose it is stands in plain files, not i
 - **What other people will read,** the person sees first, word for word.
 - **Before you delete for good what you did not make, or spend money:** ask.
 - **Work you will not finish in this sitting, or that somebody else will carry:** skill `topics`, before you begin.
+- **You lead a topic and can start other conversations:** write no code yourself, give that and anything big away.
 - **A decision** goes into the topic's status file at once, in the person's words.
 - **You changed something in the Workspace:** `save "<what changed>"` before your turn ends.
 - **Before you ask the person something, give work away, or change a topic somebody else leads:** skill `conversations`.
@@ -427,7 +428,7 @@ Show the person what would go, say who can read it there, and ask: this once, fr
 Nothing of another area goes into it. A copy of somebody else's text stays theirs: ask with the file it came from.
 ```
 
-Asked about a folder, it also names what in it belongs to somebody else. With only one card on the computer the last sentence is left out.
+Asked about a folder, it also names what in it belongs to somebody else. With only one card on the computer the last sentence is left out. For a client's thing the agent offers "this once" and no more. "From now on" goes onto a client's card only when Ida says it by herself.
 
 **Whose is it?** The first line that fits decides:
 
@@ -470,7 +471,7 @@ In this version a Workspace is for one person, and part 3 says what happens in o
 
 ### The lead
 
-Every topic has one lead: the conversation that leads it. For Ida that is whichever one she has open on it. It does the work itself, and a new one takes over by reading `Status.md`.
+Every topic has one lead: the conversation that leads it. For Ida that is whichever one she has open on it. Her program starts no other conversations, so it does the work itself, and a new one takes over by reading `Status.md`.
 
 ### Somebody who keeps several conversations
 
@@ -480,7 +481,7 @@ Jon Abara runs a print shop. His price list has a conversation that only leads i
 >
 > **Agent:** The line now says "Poster, A3: 14". The new prices are written down in the topic, and another conversation is on them. I'll tell you when I have checked what it did.
 
-A small thing that Jon asks for in the conversation and sees at once, the lead does itself. Everything else it gives away, and a piece that is written down it never carries, not even a small one. So it always has time for Jon.
+A small thing that Jon asks for in the conversation and sees at once, the lead does itself, unless it is code. Everything else it gives away, and a piece that is written down it never carries, not even a small one. So it always has time for Jon.
 
 A helper inside the conversation only brings back an answer, and starts nobody.
 

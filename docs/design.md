@@ -43,7 +43,7 @@ house-rules/
     topics/                     a piece of work, and the save
     areas/                      the cards
     handover/                   passing work to another lead
-    conversations/              for somebody who keeps several open
+    conversations/              asking, deciding, and who carries the work
   Workspace/                    as it looks before the first topic, with the save
   Cards/
     Area card.json              every field of an area's card
@@ -62,7 +62,7 @@ After her yes on the first day her laptop also has the folder `Workspace` and on
 
 What is worked on, what was decided and whose it is stands in plain files, not in a conversation. Below: whose folder this is, what waits for the person (say it first), the topics in work.
 
-- **Before you change or send a thing outside the Workspace:** `whose "<thing>" ["<place>"]`. Do what it answers, and pass the answer on to a helper you raise.
+- **Before you change or send a thing outside the Workspace:** `whose "<thing>" ["<place>"]`. Do what it answers, and pass the answer on to a helper you raise. Looking something up needs none, as long as nothing from the work is in the question.
 - **What other people will read,** the person sees first, word for word.
 - **Before you delete for good what you did not make, or spend money:** ask.
 - **Work you will not finish in this sitting, or that somebody else will carry:** skill `topics`, before you begin.
@@ -71,7 +71,7 @@ What is worked on, what was decided and whose it is stands in plain files, not i
 - **Before you ask the person something, give work away, or change a topic somebody else leads:** skill `conversations`.
 ````
 
-Every other rule comes at the moment it is needed: in the answer of `whose` or `save`, or in the skill that the line names. No rule stands in two places.
+Every other rule comes at the moment it is needed: in the answer of `whose` or `save`, or in the skill that the line names.
 
 ---
 
@@ -399,6 +399,7 @@ An agent asks. A program that has nobody to ask refuses.
 | No card claims it. | "Whose is measurements.pdf? Nothing in its name tells me." |
 | The museum's card is broken, or newer than the plugin. | "I can't read the museum's card, so I can't tell what is theirs. I go on working. Until the card is mended I ask before anything leaves." |
 | A field on a card is nearly one of these. | "The museum's card says `recognize`, and I know only `recognise`. So nothing under it counts now. Shall I mend it?" |
+| The card names no Workspace. | "Your card doesn't say where I may write things down. May I keep notes on this, and where?" |
 | The work may not go there. | "This plan is the museum's, and their card lets it go only to their server. I haven't put it on your site. Shall I, this once?" |
 
 ---
@@ -417,14 +418,16 @@ Leave it as it is, change nothing in it, and ask the person.
 $ whose "~/Studio/Site/index.html" ida-morrow.example
 Own work: the card names the folder ~/Studio/**.
 It may go to ida-morrow.example without a question about the place. The person sees the text first, word for word.
+Nothing of another area goes into it. A copy of somebody else's text stays theirs: ask with the file it came from.
 
 $ whose "~/Studio/Saltmere case texts.md" ida-morrow.example
 Own work: the card names the folder ~/Studio/**.
 To ida-morrow.example: ask first, because the name "Saltmere case texts.md" holds a word of another area.
 Show the person what would go, say who can read it there, and ask: this once, from now on, or not. "From now on" goes onto the card (skill `areas`).
+Nothing of another area goes into it. A copy of somebody else's text stays theirs: ask with the file it came from.
 ```
 
-Asked about a folder, it also names what in it belongs to somebody else.
+Asked about a folder, it also names what in it belongs to somebody else. With only one card on the computer the last sentence is left out.
 
 **Whose is it?** The first line that fits decides:
 

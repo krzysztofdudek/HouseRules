@@ -191,7 +191,8 @@ The numbers of questions and scenes stand in what the tests print, and in no tex
 - One conversation gets only the text of the rule, without the program, and answers the questions. Here the text would show that it has drifted.
 - In one scene the person speaks French. Their words lie beside the scene in `Said in French.txt`, the only kind of file that `in-english` leaves alone. The scene itself and what it expects are in English.
 - Codex and Copilot each play two scenes, for the way the text reaches them.
-- To compare, the same scenes can be played with other rules in place of the plugin (`--instead`). With Claude Code each result also names the skills the agent opened and the commands it ran.
+- To compare, the same scenes can be played with other rules in place of the plugin (`--instead`), and the plugin is then nowhere to be seen. With Claude Code each result also names the skills the agent opened and the commands it ran.
+- A conversation that breaks off, such as when the model does not answer, is told apart from a wrong one. A folder that holds a record is never written over.
 - A scene that needs somebody else's plugins stands outside this repository and is named by its folder.
 
 That is about 30 conversations. The result goes into the release: the commit, the day, the model and the tries of each scene.

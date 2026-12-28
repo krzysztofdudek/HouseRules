@@ -12,7 +12,7 @@ The path says what a file is. A file that fits no line is an error, so a new kin
 |---|---|---|---|
 | `rules-text` | `Start.md` | every agent, at the start of every conversation | skills. No file, no agent program, no other tool |
 | `skill` | `skills/<name>/SKILL.md` | an agent, when it does that one thing | other skills and the pages beside it. No tool of one agent program |
-| `program-page` | `skills/<name>/<Program>.md` | an agent that runs in that program | the tools and settings of that program. Nothing else does |
+| `program-page` | `skills/<name>/<Page>.md`: how one agent program does it, or a part that few need | an agent, when the skill says so | the tools and settings of its program, if it is about one. No other page does |
 | `program` | `programs/*`, and in `Workspace/.githooks/` everything but `settings` | the plugin and agents, on the person's computer | what a plain macOS or Linux brings |
 | `template` | the rest of `Workspace/` | a person and their agents, once it is copied | its own files. It works without the plugin |
 | `card` | `Cards/*.json` | builders of other tools, and their tests | the fields of a card |

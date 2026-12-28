@@ -37,7 +37,7 @@ types:
     paths: ["skills/*/SKILL.md"]
     rules: [invented-only, in-english, skill-form, speaks-only-for-itself, pointers-hold, cards-agree]
   program-page:
-    about: How one agent program does what the skill beside it says. The only place that names its tools and settings.
+    about: "A page beside a skill, opened when the skill says so: how one agent program does it, or a part that few need."
     paths: ["skills/*/*.md", "!skills/*/SKILL.md"]
     rules: [invented-only, in-english, pointers-hold]
   program:

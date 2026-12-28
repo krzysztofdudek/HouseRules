@@ -225,3 +225,149 @@ scenes('another program uses git in the folder at the start of a join', () => {
     has(await desk.save('x'), 'sent to');
   });
 });
+
+scenes('another agent writes into a page between the commit of the save and its join', () => {
+  const FILM = Buffer.alloc(6_000_000);
+
+  /** Before git joins, as often as there are lines: each time the next one is done. */
+  const beforeTheJoin = (home, ...lines) => standIn('git', [
+    `PATH='${home.laptop.path}'`,
+    'case " $* " in',
+    '  *" merge -q "*)',
+    `    echo x >> '${home.path('~/joins')}'`,
+    `    case $(($(wc -l < '${home.path('~/joins')}'))) in`,
+    ...lines.map((line, index) => `      ${index + 1}) ${line} ;;`),
+    '    esac ;;',
+    'esac',
+    'exec git "$@"',
+  ].join('\n'));
+  const joins = (home) => home.read('~/joins').split('\n').length - 1;
+  const line = (page, text) => `echo '${text}' >> '${page}'`;
+
+  /** The other laptop sent a new first line of the page, and there is something to save here. */
+  async function newFirstLine(home) {
+    const all = await laptops(home);
+    all.travel.write(STATUS, 'a\nb\nc\nd\n');
+    await all.travel.save('four lines');
+    await all.desk.save('--update');
+    all.travel.replace(STATUS, 'a\n', 'A\n');
+    has(await all.travel.save('newer'), 'sent to');
+    all.desk.replace(DOORS, 'one', 'ONE');
+    return all;
+  }
+
+  scene('the page that comes in too: the save takes that line as well, and everything is sent', async (home) => {
+    const { desk, server } = await newFirstLine(home);
+
+    const { exit, said } = await desk.saving(['x'], { before: beforeTheJoin(home, line(STATUS, '- another agent')) });
+
+    has(said, 'Saved and sent to');
+    assert.equal(exit, 0);
+    has(await server.read(STATUS), 'A\n', '- another agent');
+    has(await server.read(DOORS), 'ONE');
+  });
+
+  scene('a new page under the name of one that comes in: the agent gets both versions', async (home) => {
+    const { desk, travel } = await newFirstLine(home);
+    travel.write(IDEAS, '- travel\n');
+    await travel.save('ideas');
+    const fetched = standIn('git', `PATH='${home.laptop.path}'\ncase $1 in fetch) echo '- another agent' > './${IDEAS}' ;; esac\nexec git "$@"`);
+
+    has((await desk.saving(['x'], { before: fetched })).said, `"${IDEAS}" has two versions side by side`);
+
+    has(desk.read(IDEAS), '- travel', '- another agent');
+  });
+
+  scene('somebody writes into it before every join: the save ends, names the page and loses nothing', async (home) => {
+    const { desk, server } = await newFirstLine(home);
+    const lines = Array.from({ length: 20 }, (_, index) => line(STATUS, `- line ${index + 1}.`));
+
+    const { exit, said } = await desk.saving(['x'], { before: beforeTheJoin(home, ...lines) });
+
+    has(said, 'Saved here only', `"${STATUS}" was written to again`);
+    assert.equal(exit, 1);
+    assert.equal(joins(home), 5);
+    for (let number = 1; number <= 5; number += 1) has(desk.read(STATUS), `- line ${number}.`);
+
+    has(await desk.save('x'), 'sent to');
+    has(await server.read(STATUS), 'A\n', '- line 5.');
+  });
+
+  scene('a drawing that has grown too large to be saved: the save names it and what to do, and does not try for ever', async (home) => {
+    const { desk, travel, server } = await laptops(home);
+    const drawing = `${NOTES}/Wall.tif`;
+    travel.write(drawing, Buffer.from([1, 0, 1]));
+    await travel.save('Wall');
+    await desk.save('--update');
+    travel.write(drawing, Buffer.from([2, 0, 2]));
+    await travel.save('Wall');
+    desk.write(drawing, FILM);
+    const others = [line(DOORS, 'five'), line(DOORS, 'six')]; // they go on with another page all the time
+
+    for (let times = 0; times < 2; times += 1) {
+      const { exit, said } = await desk.saving(['x'], { before: beforeTheJoin(home, ...others) });
+
+      has(said, 'Saved here only', `"${drawing}" is in the way`, 'Give the one here another name');
+      assert.equal(exit, 1);
+      assert.equal(joins(home), times + 1);
+      assert.equal(home.size(desk.at(drawing)), FILM.length);
+    }
+
+    home.move(desk.at(drawing), desk.at(`${NOTES}/Large wall.tif`));
+    await desk.save('x');
+    has(await desk.save('x'), 'sent to');
+    assert.equal(await server.read(drawing), '\u0002\0\u0002');
+    assert.equal(home.size(desk.at(`${NOTES}/Large wall.tif`)), FILM.length);
+  });
+
+  scene('the check refuses what was written: the save names the page, and says that the rest is saved here', async (home) => {
+    const { desk, server } = await newFirstLine(home);
+    const marks = `printf '<<<<<<< x\\nb\\n=======\\nc\\n>>>>>>> x\\n' >> '${STATUS}'`;
+
+    const { exit, said } = await desk.saving(['x'], { before: beforeTheJoin(home, marks) });
+
+    has(said, `"${STATUS}" has two versions side by side`, 'Saved here only');
+    hasNot(said, 'Not saved. ');
+    assert.equal(exit, 1);
+    has(desk.read(STATUS), '<<<<<<< x');
+    has(await desk.git('show', `HEAD:${DOORS}`), 'ONE');
+
+    desk.join(STATUS);
+    has(await desk.save('x'), 'sent to');
+    has(await server.read(STATUS), 'A\n', 'b\nc\n');
+  });
+
+  scene('README.md names somebody else by then: nothing more is saved, brought in or sent', async (home) => {
+    const { desk, server } = await newFirstLine(home);
+    const before = beforeTheJoin(home, `${line(STATUS, '- another agent')}; echo '**Open to:** Tomas Reed' >> README.md`);
+
+    const { exit, said } = await desk.saving(['x'], { before });
+
+    has(said, 'Saved here only', '"Tomas Reed"');
+    assert.equal(exit, 1);
+    hasNot(await desk.git('show', `HEAD:${STATUS}`), '- another agent');
+    hasNot(await server.read(DOORS), 'ONE');
+  });
+
+  for (const [how, staged] of [['in the folder', false], ['on the list of git', true]]) {
+    scene(`--update, and the line lies ${how}: it saves nothing, and names the page`, async (home) => {
+      const { desk } = await newFirstLine(home);
+      desk.write(DOORS, 'one\ntwo\nthree\nfour\n');
+      desk.write(IDEAS, '- on the train\n');
+      await desk.git('add', '-A');
+      await desk.git('commit', '-qm', 'on the train');
+      const commit = await desk.git('rev-parse', 'HEAD');
+      desk.append(STATUS, '- not saved yet\n');
+      if (staged) await desk.git('add', '-A');
+
+      const { exit, said } = await desk.saving(['--update']);
+
+      has(said, `"${STATUS}" is in the way`, 'Save first');
+      hasNot(said, IDEAS);
+      assert.equal(exit, 1);
+      assert.equal(await desk.git('rev-parse', 'HEAD'), commit);
+      has(desk.read(STATUS), 'a\n', '- not saved yet');
+      has(await desk.save('x'), 'sent to');
+    });
+  }
+});

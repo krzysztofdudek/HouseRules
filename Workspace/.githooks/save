@@ -351,8 +351,12 @@ take_the_join_back() {
   patient_git merge --abort >/dev/null
 }
 
+# In English, because list_what_git_refused reads the answer.
 let_git_join() {
-  patient_git -c merge.autoStash=false -c merge.directoryRenames=false -c rerere.enabled=false merge -q --no-edit --ff --commit --no-squash "$@" > "$temporary/said"
+  (
+    export LC_ALL=C
+    patient_git -c merge.autoStash=false -c merge.directoryRenames=false -c rerere.enabled=false merge -q --no-edit --ff --commit --no-squash "$@"
+  ) > "$temporary/said"
 }
 
 # Some versions of git, such as 2.39, drop all that should come in when another program uses git in the folder at that
@@ -434,9 +438,32 @@ put_back_what_a_dead_save_kept() {
   rm -rf "$kept"
 }
 
+# Puts the files for which git did not even begin a join into "$temporary/refused", because something in them is not
+# saved. Gives 1 when it was something else. For what stands on its list and is not saved git names no single file.
+list_what_git_refused() {
+  : > "$temporary/refused"
+  if there_is MERGE_HEAD; then return 1; fi
+  awk '/^error: .*:$/ { named = 1; next } !/^\t/ { named = 0 } named { print substr($0, 2) }' "$temporary/said" > "$temporary/refused"
+  if [ ! -s "$temporary/refused" ] && grep -q 'would be overwritten by merge:$' "$temporary/said"; then
+    compare --cached --name-only -z HEAD | as_lines > "$temporary/refused"
+  fi
+  [ -s "$temporary/refused" ]
+}
+
 # A file that git does not know lies only here, for example because .gitignore names it. Over such a file git writes
 # without a word. Capitals do not count, because on a Mac they make no other name.
 stop_when_something_lies_in_the_way() {
+  list_what_lies_in_the_way "$1"
+  [ -s "$temporary/in the way" ] || return 0
+  while IFS= read -r file; do
+    echo "Not finished: \"$file\" lies only here, and another file comes in under that name. Give the one here another name."
+  done < "$temporary/in the way"
+  echo 'Then save again.'
+  exit 1
+}
+
+list_what_lies_in_the_way() {
+  : > "$temporary/in the way"
   compare --name-only -z --diff-filter=d "HEAD...$1" 2>/dev/null | as_lines > "$temporary/coming"
   [ -s "$temporary/coming" ] || return 0
   git ls-files -z --others | as_lines | awk '
@@ -447,27 +474,57 @@ stop_when_something_lies_in_the_way() {
       while (sub("/[^/]*$", "", path)) if (tolower(path) in FILE) hit = path
       if (hit != "" && !SAID[hit]++) print hit
     }' coming=1 "$temporary/coming" coming= - > "$temporary/in the way"
-  [ -s "$temporary/in the way" ] || return 0
-  while IFS= read -r file; do
-    echo "Not finished: \"$file\" lies only here, and another file comes in under that name. Give the one here another name."
-  done < "$temporary/in the way"
-  echo 'Then save again.'
-  exit 1
 }
 
 # Joins another line with this one. $2 is what a person calls it. Two versions of a page stay side by side for the agent.
+# Others write here all the time. What they wrote since this save began is saved too when it holds up the join, and then
+# the join is tried again: five times at most, and no more when a file holds it up that no save takes.
 join_with() {
-  if is_in "$1" HEAD; then return 0; fi
-  stop_when_something_lies_in_the_way "$1"
-  bring_together "$1" && return 0
+  why='was written to again each time after it had been saved.'
+  for round in 1 2 3 4 5; do
+    if is_in "$1" HEAD; then return 0; fi
+    list_what_lies_in_the_way "$1"
+    if [ -s "$temporary/in the way" ] && [ $round -lt 5 ] && save_what_is_new; then continue; fi
+    stop_when_something_lies_in_the_way "$1"
+    bring_together "$1" && return 0
+    list_what_git_refused || break
+    [ $round -lt 5 ] || break
+    save_what_is_new
+    list_what_stays_out > "$temporary/staying"
+    [ -s "$temporary/staying" ] || continue
+    mv "$temporary/staying" "$temporary/refused"
+    why='is in the way: another version of it comes in, and what is in it here cannot be saved. Give the one here another name.'
+    break
+  done
   if [ -n "$(git ls-files -u)" ]; then
     compare --name-only --diff-filter=U -z | as_lines | sort -u > "$temporary/both"
     say_how_to_join
+    exit 1
+  fi
+  echo "Saved here only${aside:+, on $aside}. What came from $2 could not be put in:"
+  if [ -s "$temporary/refused" ]; then
+    say_of_each_refused "$why"
+    echo 'Then save again.'
   else
-    echo "Saved here only${aside:+, on $aside}. What came from $2 could not be put in:"
     cat "$temporary/said"
   fi
   exit 1
+}
+
+# Of the files that held up the join: those that the last commit did not take, and that are still not as they were saved.
+list_what_stays_out() {
+  compare --name-only -z "$saved_first" HEAD | as_lines > "$temporary/taken"
+  while IFS= read -r file; do
+    if stands_in "$file" "$temporary/taken"; then continue; fi
+    if git ls-files --error-unmatch -- "$file" >/dev/null 2>&1 && compare --quiet HEAD -- "$file"; then continue; fi
+    printf '%s\n' "$file"
+  done < "$temporary/refused"
+}
+
+say_of_each_refused() {
+  while IFS= read -r file; do
+    echo "\"$file\" $1"
+  done < "$temporary/refused"
 }
 
 # Names what stands in $temporary/both. Of a picture git leaves one version in the folder.
@@ -638,6 +695,7 @@ bring_in() {
   if ! there_is "$1" || is_in "$1" HEAD; then return 0; fi
   stop_when_something_lies_in_the_way "$1"
   bring_together "$1" && return 0
+  if list_what_git_refused; then say_of_each_refused 'is in the way: another version of it comes in, and what is in it here is not saved yet.'; fi
   echo 'Save first: that joins your changes with theirs.'
   exit 1
 }
@@ -736,12 +794,29 @@ commit_it() {
   not_saved
 }
 
+# What was written after the first commit of this save, whoever wrote it. Gives 1 when there was nothing that can be saved.
+save_what_is_new() {
+  if there_is MERGE_HEAD; then return 1; fi   # another program has begun a join, and a commit would end it
+  stop_when_somebody_else_is_named folder 'Saved here only, and nothing more was brought in or sent'
+  saved_first=$(git rev-parse -q --verify HEAD)
+  is_joining=
+  choose_everything
+  leave_out_large_files
+  commit_it
+  [ "$(git rev-parse -q --verify HEAD)" != "$saved_first" ]
+}
+
 not_saved() {
+  if [ -n "$saved_first" ]; then
+    echo "Saved here only${aside:+, on $aside}, and without what was written since. Mend what is named above and save again."
+    exit 1
+  fi
   echo 'Not saved. Mend what is named above and save again.'
   exit 1
 }
 
 save() {
+  saved_first=
   is_joining=
   if there_is MERGE_HEAD; then is_joining=1; fi
   if [ -n "$is_joining" ]; then stop_before_a_choice "$@"; fi

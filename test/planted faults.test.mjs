@@ -1168,6 +1168,20 @@ const FAULTS = {
       from: '    patient_git reset -q --soft "$before_it"\n',
       to: '',
     },
+    {
+      what: 'a join that was held up is not tried again',
+      scene: 'the page that comes in too: the save takes that line as well, and everything is sent',
+      in: SAVE,
+      from: '    [ $round -lt 5 ] || break\n',
+      to: '    break\n',
+    },
+    {
+      what: 'a file that no save takes is taken for one that is written to again',
+      scene: 'a drawing that has grown too large to be saved: the save names it and what to do, and does not try for ever',
+      in: SAVE,
+      from: '    [ -s "$temporary/staying" ] || continue\n',
+      to: '    continue\n',
+    },
   ],
   'save/only here.test.mjs': [
     {
@@ -1181,15 +1195,15 @@ const FAULTS = {
       what: 'git writes over a film that was left out',
       scene: '--update: the one here stays, and the agent hears what to do',
       in: SAVE,
-      from: '"$1" HEAD; then return 0; fi\n  stop_when_something_lies_in_the_way "$1"\n  bring_together "$1" && return 0\n  echo \'Save first',
-      to: '"$1" HEAD; then return 0; fi\n  bring_together "$1" && return 0\n  echo \'Save first',
+      from: '"$1" HEAD; then return 0; fi\n  stop_when_something_lies_in_the_way "$1"\n',
+      to: '"$1" HEAD; then return 0; fi\n',
     },
     {
       what: 'a save writes over a film that was left out',
       scene: 'an ordinary save: the one here stays, and the agent hears what to do',
       in: SAVE,
-      from: 'join_with() {\n  if is_in "$1" HEAD; then return 0; fi\n  stop_when_something_lies_in_the_way "$1"\n',
-      to: 'join_with() {\n  if is_in "$1" HEAD; then return 0; fi\n',
+      from: '    stop_when_something_lies_in_the_way "$1"\n    bring_together "$1" && return 0\n',
+      to: '    bring_together "$1" && return 0\n',
     },
     {
       what: 'a page comes over a folder',

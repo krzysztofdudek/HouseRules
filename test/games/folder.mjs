@@ -72,7 +72,7 @@ export class Folder extends Workspace {
     return this.saveWithOtherGit(words, (inside) => [
       `echo x >> '${inside}/calls'`,
       `if [ "$(wc -l < '${inside}/calls')" -eq ${call} ]; then`,
-      `  (unset GIT_INDEX_FILE GIT_LITERAL_PATHSPECS; cd '${this.folder}'; echo x > '${inside}/happened'; ${what}) > '${inside}/said' 2>&1`,
+      `  (unset GIT_INDEX_FILE GIT_WORK_TREE GIT_LITERAL_PATHSPECS; cd '${this.folder}'; echo x > '${inside}/happened'; ${what}) > '${inside}/said' 2>&1`,
       'fi',
     ]);
   }

@@ -76,6 +76,6 @@ To run the tests you need Node.js 24 and git: `node --test`.
 git config core.hooksPath .githooks
 ```
 
-The names stand in `~/.config/private-names`, one on a line. Without that file nothing is sent. If you have no names to keep back, say so for your copy: `git config house-rules.private-names none`. The check does not see everything, so read what is new before you send it.
+The names stand in `~/.oma/house-rules/config/private-names`, one on a line. Without that file nothing is sent. If you have no names to keep back, say so for your copy: `git config house-rules.private-names none`. The check does not see everything, so read what is new before you send it.
 
 MIT License

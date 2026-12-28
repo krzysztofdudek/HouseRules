@@ -101,6 +101,12 @@ const FAULTS = {
       to: 'if (ADDRESSES[INSIDE] && !some_card_names(INSIDE)) return "no card names the repository"',
     },
     {
+      what: 'the client\'s word is not looked at before an outer repository of her own counts',
+      in: CARDS,
+      from: ' || some_client_word_names_it() ? "" : inner',
+      to: ' ? "" : inner',
+    },
+    {
       what: 'the name of a repository around its own opens the way out',
       in: CARDS,
       from: 'if (BY == "repository" && !known) return',

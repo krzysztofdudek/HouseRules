@@ -658,6 +658,55 @@ scenes('whose: where a repository came from', () => {
     has(await home.whose(FILE, 'https://git.example.org/ida-morrow/pages.git'), 'It may go to git.example.org/ida-morrow/pages', 'such as commits, goes');
   });
 
+  const CODE = '~/Code/pages';
+  const INNER = [
+    ['with an address that no card names', { origin: 'https://git.example.org/somebody/lamps.git' }],
+    ['without an address', {}],
+  ];
+  const inside = async (home, folder, addresses, outer = CODE) => {
+    home.cards({ own: OWN_REPOSITORIES, museum: MUSEUM });
+    home.write(`${outer}/index.html`);
+    home.write(`${outer}/${folder}/a.js`);
+    await home.repository(outer, { origin: HERS });
+    await home.repository(`${outer}/${folder}`, addresses);
+    return `${outer}/${folder}/a.js`;
+  };
+
+  for (const [how, addresses] of INNER) {
+    scene(`a repository inside hers, ${how}, with the museum's word: the museum's`, async (home) => {
+      const file = await inside(home, 'Saltmere lamps', addresses);
+
+      has(await home.whose(file, SITE), 'Saltmere Museum', 'the name holds "Saltmere"', ASK);
+      has(await home.whose(CODE, HERS), 'It may go to git.example.org/ida-morrow/', 'without a question');
+    });
+  }
+
+  scene('a repository inside hers with another address and no word: nobody knows', async (home) => {
+    const file = await inside(home, 'lamps', INNER[0][1]);
+
+    has(await home.whose(file, SITE), 'Nobody knows whose this is', ASK);
+  });
+
+  scene('a repository inside hers without an address or a word: hers, and it asks', async (home) => {
+    const file = await inside(home, 'lamps', {});
+
+    has(await home.whose(file, SITE), 'Own work', ASK);
+  });
+
+  scene('a plain folder with the museum\'s word in her repository: still hers', async (home) => {
+    home.cards({ own: OWN_REPOSITORIES, museum: MUSEUM });
+    home.write(`${CODE}/Saltmere/Plan.md`);
+    await home.repository(CODE, { origin: HERS });
+
+    has(await home.whose(`${CODE}/Saltmere/Plan.md`, SITE), 'Own work', MAY_GO);
+  });
+
+  scene('the museum\'s folder around such repositories: the museum\'s, and it still asks', async (home) => {
+    const file = await inside(home, 'Saltmere tool', {}, '~/Saltmere/labels');
+
+    has(await home.whose(file, 'git.example.org/saltmere/plans'), 'Saltmere Museum', 'ask first', 'names a repository around it');
+  });
+
   scene('a repository that git cannot read asks first', async (home) => {
     home.cards({ own: OWN_REPOSITORIES, museum: MUSEUM });
     home.write(FILE);

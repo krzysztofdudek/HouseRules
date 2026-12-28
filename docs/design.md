@@ -448,6 +448,8 @@ When two cards or more fit on line 2, the narrower place wins if it stands on a 
 
 Every repository around a thing counts, not only the innermost. A repository inside the museum's is the museum's, whether it has no address or one that no card names, and also when all of it lies in a folder of Ida's own. One that Ida's own card names, inside the museum's, is a narrower place of her own: nobody knows.
 
+Ida's own card counts by a repository further out, not the thing's own innermost one, only while no repository further in has an address and no word of a client's card names the thing or a folder it lies in. Otherwise the next lines decide, and a client's folder or repository that wins only because of this still asks before anything leaves.
+
 Two cards on one line in every other case, or no line that fits: nobody knows, and the agent asks. So it is when the narrower place is on the person's own card, when two clients claim the thing, when both cards name the same place, and when a card on the computer cannot be read. Such a card still counts as a card. When agents may not work on it here, that is the whole answer.
 
 On a computer without any card the agent does what the person asks for there, and asks before anything leaves. What came from somebody else's repository, or bears somebody else's name, it mentions in a word.

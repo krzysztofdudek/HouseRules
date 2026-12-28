@@ -358,13 +358,36 @@ function find_repositories_around(path,   i, repository) {
   }
 }
 
-# The innermost repository around the thing that a card names, or nothing. SEEN_ADDRESS is then the address it names.
-function named_repository_around(c,   i, inner) {
+# The repository around the thing by which a card claims it, or nothing. The person's own card claims by one further out
+# only while nothing between says that the thing may be a client's.
+function named_repository_around(c,   inner) {
+  inner = innermost_named_repository(c)
+  if (inner == "" || inner == INSIDE || is_a_client(c)) return inner
+  return length(CAME_IN) > length(inner) || some_client_word_names_it() ? "" : inner
+}
+
+# SEEN_ADDRESS is then the address the card names.
+function innermost_named_repository(c,   i, inner) {
   inner = ""
   for (i = 1; i <= AROUND_IT; i++) {
     if (length(AROUND[i]) > length(inner) && named_repository(c, AROUND[i]) != "") inner = AROUND[i]
   }
   return inner
+}
+
+function some_client_word_names_it(   c) {
+  for (c = 1; c <= CARDS; c++) if (READABLE[c] && is_a_client(c) && named_word(c, FOLDED_SHORT) != "") return 1
+  return 0
+}
+
+# Whether the person's own card names a repository further out that lies at least this deep.
+function own_repository_reaches(deep,   c, outer) {
+  for (c = 1; c <= CARDS; c++) {
+    if (!READABLE[c] || is_a_client(c)) continue
+    outer = innermost_named_repository(c)
+    if (outer != "" && outer != INSIDE && length(fold(outer)) >= deep) return 1
+  }
+  return 0
 }
 
 function works_here(c) {
@@ -415,6 +438,8 @@ function why_it_asks(path, written, address, given,   goes_home, known, name, re
   if (CAME_IN != "" && !some_card_names(CAME_IN)) return "no card names the repository " ADDRESS_SHOWN[CAME_IN, 1]
   # That a card names a repository around its own says whose it is. It opens nothing.
   if (BY == "repository" && !known) return "the card names a repository around it, and not its own"
+  # A client's place that wins only because such a claim does not count opens nothing either.
+  if (is_a_client(AREA) && !known && own_repository_reaches(depth(AREA))) return "another card names a repository around it"
   # Back to where it came from it may go only when the card names that very address: a repository may have a second one.
   if (named_place(AREA, "recognise.repositories", address) == "") goes_home = 0
   if (!goes_home && named_place(AREA, "send_to", address) == "") return "the card does not name " address

@@ -33,7 +33,7 @@ Lawcheck can hold imports of code apart (`may_use`). It sees none in Markdown, s
 |---|---|---|
 | `invented-only` | Every push is seen by the whole world at once. It refuses addresses and numbers of computers that could be real, folders of somebody's disk, and keys. | the name of a real person or client. The check before a push does that. |
 | `in-english` | Anybody in the world may read this repository, and a text in another language is closed to most of them. It finds two words of one other language in one paragraph, with or without accents. | a single foreign word, a very short line, a language that is not in its list |
-| `start-form` | `Start.md` stands before an agent in every conversation, beside texts it knows nothing of. It has at most 370 words, links to no file, and names no file of a topic, because a Workspace may call them something else. | whether a sentence is worth its place |
+| `start-form` | `Start.md` stands before an agent in every conversation, beside texts it knows nothing of. It has at most 390 words, links to no file, and names no file of a topic, because a Workspace may call them something else. | whether a sentence is worth its place |
 | `skill-form` | A skill with a broken head is not there, and nobody is told. | whether the description brings an agent to it |
 | `speaks-only-for-itself` | The text has to hold for somebody who has no other tool, in every agent program. Another tool says through its own plugin how to use it, so neither a text for agents nor the form of a card names one. | a tool that is described without its name, or a rule that says the opposite of what was meant |
 | `pointers-hold` | An agent that is sent to a skill, a part or a page that is not there goes on without the rule. | whether the part says what the pointer promises |
@@ -51,7 +51,7 @@ Lawcheck can hold imports of code apart (`may_use`). It sees none in Markdown, s
 
 `programs/start <agent program>` is all that the plugin runs, once when a conversation starts. It prints `Start.md`, and under it the list. An agent program cuts a long text at its end, so the rules stand first, then the two commands, and every part of the list has a limit.
 
-**A rule stands where an agent needs it.** Text at the start is paid for in every conversation, and an agent opens a skill less often than it runs a command. So `Start.md` holds only what has to be known before an agent reaches for anything, and what does harm that nobody can undo. `start-form` holds it to 370 words. What to do in one case stands in the answer of the command, in that case only. The rest is in a skill. A rule moves back into `Start.md` when the trial with live agents shows that it is missed.
+**A rule stands where an agent needs it.** Text at the start is paid for in every conversation, and an agent opens a skill less often than it runs a command. So `Start.md` holds only what has to be known before an agent reaches for anything, and what does harm that nobody can undo. `start-form` holds it to 390 words. What to do in one case stands in the answer of the command, in that case only. The rest is in a skill. A rule moves back into `Start.md` when the trial with live agents shows that it is missed.
 
 **What the three agent programs share** is everything except the descriptors:
 

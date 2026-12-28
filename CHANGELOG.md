@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.1 (2026-12-28)
+
+### Before you upgrade
+
+- Codex asks you to trust the plugin again after this update. Until you say yes in `/hooks`, its agents have neither these rules nor the list.
+
+### Added
+
+- When another plugin puts what you type on a page, or say aloud, into the chat under its mark, your agent takes it as your words and talks with you there.
+- Your yes on a page to an exact text shown in that same talk counts like a yes in the chat. A spoken yes counts for work, never for a text that goes out in your name. Neither counts where a client's system asks for a typed yes.
+
 ## 0.1.0 (2026-12-28)
 
 ### Before you upgrade

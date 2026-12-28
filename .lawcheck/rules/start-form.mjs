@@ -1,4 +1,4 @@
-const MOST_WORDS = 370;
+const MOST_WORDS = 390;
 const FILES_OF_A_TOPIC = /\bStatus\.md\b|\bNotes\//;
 
 export function check({ files: [file] }) {

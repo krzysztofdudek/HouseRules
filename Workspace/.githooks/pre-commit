@@ -75,4 +75,4 @@ done
 # The law of the Workspace, where there is Lawcheck. Only what is saved now is judged.
 command -v lawcheck >/dev/null || exit 0
 [ -s "$temporary/names" ] || exit 0
-tr '\n' '\0' < "$temporary/names" | xargs -0 lawcheck check
+sed 's|^|./|' "$temporary/names" | tr '\n' '\0' | xargs -0 lawcheck check   # a name may begin with a dash

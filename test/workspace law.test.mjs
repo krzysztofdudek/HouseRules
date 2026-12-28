@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { delimiter } from 'node:path';
 import { describe, test } from 'node:test';
-import { has, Home } from './home.mjs';
+import { has, hasNot, Home } from './home.mjs';
 import { find, own } from './laptop.mjs';
 import { laptops, NOTES, STATUS, sendAs } from './save/workspaces.mjs';
 
@@ -110,6 +110,15 @@ describe('the law while something is saved', { concurrency: true, skip }, () => 
     desk.join(STATUS);
 
     has((await desk.saving(['x'], WITH_LAWCHECK)).said, 'sent to');
+  });
+
+  withLaptops('the name of a new file begins with a dash: the law judges it, and does not take it for an option', async ({ desk }) => {
+    desk.write('--full.md', 'x\n');
+
+    const { said } = await desk.saving(['x'], WITH_LAWCHECK);
+
+    has(said, 'known-place');
+    hasNot(said, 'unknown flag');
   });
 
   withLaptops('a new file has a wrong name: stopped, and the save names it', async ({ desk }) => {

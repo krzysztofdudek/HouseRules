@@ -45,8 +45,8 @@ export class Folder extends Workspace {
     return new Set(this.files().flatMap((file) => [...wordsIn(this.text(file))]));
   }
 
-  /** The pages of the topics, or the pictures. */
-  open(ending) { return this.files().filter((file) => file.startsWith('Topics/') && file.endsWith(ending) && !this.mine.has(file)); }
+  /** The pages of the topics and those at the top whose name begins with a dash, or the pictures. */
+  open(ending) { return this.files().filter((file) => /^(Topics\/|- )/.test(file) && file.endsWith(ending) && !this.mine.has(file)); }
 
   rename(from, to) {
     this.home.move(this.at(from), this.at(to));

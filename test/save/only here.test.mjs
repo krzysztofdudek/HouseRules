@@ -6,6 +6,7 @@ import { idaWithServer, laptops, NOTES, STATUS } from './workspaces.mjs';
 
 const FILM = Buffer.alloc(6_000_000);
 const PLAN = `${NOTES}/Plan.pdf`;
+const IDEAS = '- Ideas.md'; // a command reads such a name as one of its options
 
 scenes('a file comes in under the name of one that lies only here', () => {
   /** On the desk a large plan was left out, and the other laptop saved a small file under its name. */
@@ -98,6 +99,24 @@ scenes('a page that moved', () => {
     hasNot(said, 'was written to here');
     has(desk.read(STATUS), '- on the train', '- not saved yet');
     assert.equal(desk.has('.git/MERGE_HEAD'), false);
+  });
+
+  scene('--update: the name of a new page begins with a dash, and it has a line that is not saved: every line stays', async (home) => {
+    const { desk, travel, server } = await laptops(home);
+    travel.append(STATUS, '- travel\n');
+    await travel.save('x');
+    desk.write(IDEAS, '- on the train\n');
+    await desk.git('add', '-A');
+    await desk.git('commit', '-qm', 'on the train');
+    desk.append(IDEAS, '- not saved yet\n');
+
+    const said = await desk.save('--update');
+
+    has(said, 'Up to date');
+    hasNot(said, 'cmp', 'was written to here');
+    has(desk.read(IDEAS), '- on the train', '- not saved yet');
+    has(await desk.save('x'), 'sent to');
+    has(await server.read(IDEAS), '- on the train', '- not saved yet');
   });
 
   scene('it was taken away here, and got a line on the other laptop: nobody is asked for a version that is not there', async (home) => {

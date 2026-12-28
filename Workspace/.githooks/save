@@ -328,8 +328,8 @@ turn_on_the_check() {
 # Gives 1 when it did not work, and then $temporary/said holds what git says.
 bring_together() {
   before_it=$(git rev-parse -q --verify HEAD)
+  compare --name-only -z HEAD 2>/dev/null | as_lines > "$temporary/unsaved"
   keep_what_git_replaces "$1"
-  compare --name-only -z HEAD | as_lines > "$temporary/unsaved"
   let_git_join "$@"
   joined=$?
   if [ $joined -eq 0 ] && it_brought_nothing; then
@@ -344,10 +344,10 @@ bring_together() {
 
 # When a page was taken away there, git begins the join although the page has a line here that is not saved. Taking the
 # join back, it would put the last saved version over that line. So for git nothing unsaved is in dispute any more: then it
-# leaves it alone.
+# leaves it alone. When that does not work, the join stays as it is, and the next save finishes it.
 take_the_join_back() {
   there_is MERGE_HEAD || return 0
-  if [ -s "$temporary/unsaved" ]; then patient_git reset -q -- $(cat "$temporary/unsaved") >/dev/null; fi
+  if [ -s "$temporary/unsaved" ]; then patient_git reset -q -- $(cat "$temporary/unsaved") >/dev/null || return 0; fi
   patient_git merge --abort >/dev/null
 }
 
@@ -362,14 +362,13 @@ it_brought_nothing() {
 }
 
 # git looks at a file, and a moment later it puts another one in its place. What somebody writes there in between would
-# be gone. So each of those files keeps a second name (a hard link) until git is done. A page that was moved here takes
-# in its new place what came for the old one, so what is new here counts too.
+# be gone. So each of those files keeps a second name (a hard link) until git is done: all that is here and not the same
+# there, because a page that was moved here takes in its new place what came for the old one. A page with something
+# unsaved needs none: git leaves it alone.
 keep_what_git_replaces() {
   rm -rf "$kept"
-  {
-    compare --name-only -z --diff-filter=MD "HEAD...$1"
-    compare --name-only -z --diff-filter=A "$1...HEAD"
-  } 2>/dev/null | as_lines > "$temporary/replaced"
+  compare --name-only -z --diff-filter=MDT HEAD "$1" 2>/dev/null | as_lines |
+    awk 'unsaved { UNSAVED[$0]; next } !($0 in UNSAVED)' unsaved=1 "$temporary/unsaved" unsaved= - > "$temporary/replaced"
   while IFS= read -r file; do
     if [ ! -f "$file" ] || [ -h "$file" ]; then continue; fi
     folder_of_it=$kept/${file%"${file##*/}"}
@@ -387,20 +386,51 @@ put_back_what_was_written_meanwhile() {
     compare --name-only -z --diff-filter=M "$before_it" | as_lines
   ) > "$temporary/meanwhile"
   while IFS= read -r file; do
-    if [ -f "$file" ] && cmp -s "$kept/$file" "$file"; then continue; fi   # git left it alone
+    if [ -f "$file" ] && [ ! -h "$file" ]; then
+      cmp -s "$kept/$file" "./$file"
+      case $? in
+        0) continue ;;   # git left it alone, and both names lead to one file
+        1) ;;
+        *) put_beside "$file"; continue ;;   # nobody can say whether it is that one file, and written into itself it would be empty
+      esac
+    fi
     git cat-file --filters "$before_it:$file" > "$temporary/before"
-    if [ ! -f "$file" ] || ! git merge-file -q -L 'written here' -L before -L 'came in' "$kept/$file" "$temporary/before" "$file" 2>/dev/null; then
-      echo "\"$file\" was written to here while another version of it came in. Look whether both are in it."
-    else
+    if [ -f "$file" ] && [ ! -h "$file" ] && git merge-file -q -L 'written here' -L before -L 'came in' "$kept/$file" "$temporary/before" "./$file" 2>/dev/null; then
       echo "\"$file\" was written to here while another version of it came in. Both are in it now, and the next save takes it."
+    else
+      echo "\"$file\" was written to here while another version of it came in. Look whether both are in it."
     fi
-    place=$file
-    if [ -d "$file" ] || ! mkdir -p "$(dirname "./$file")" 2>/dev/null; then   # a folder came where the page was, or a page where its folder was
-      place="Written meanwhile $(date +%H.%M.%S) - ${file##*/}"
-      echo "What was written lies in \"$place\" now."
+    if [ -d "$file" ] || [ -h "$file" ] || ! mkdir -p "$(dirname "./$file")" 2>/dev/null; then   # a folder or a link came where the page was, or a page where its folder was
+      put_beside "$file"
+    else
+      cat "$kept/$file" > "$file"
     fi
-    cat "$kept/$file" > "$place"
   done < "$temporary/meanwhile"
+  rm -rf "$kept"
+}
+
+put_beside() {
+  when=$(date +%H.%M.%S)
+  place="Written meanwhile $when - ${1##*/}"
+  number=1
+  while [ -e "$place" ]; do   # another page of that name, out of another folder
+    number=$((number + 1))
+    place="Written meanwhile $when $number - ${1##*/}"
+  done
+  cat "$kept/$1" > "$place"
+  echo "What was written into \"$1\" lies in \"$place\" now."
+}
+
+# A save that was cut off after its join left the second names behind. What git does not know lies nowhere else.
+put_back_what_a_dead_save_kept() {
+  [ -d "$kept" ] || return 0
+  find "$kept" -type f > "$temporary/left"
+  while IFS= read -r file; do
+    file=${file#"$kept"/}
+    if cmp -s "$kept/$file" "./$file" || git cat-file -e "$(git hash-object --path="$file" "$kept/$file")" 2>/dev/null; then continue; fi
+    echo "\"$file\" was written to here while a save was cut off."
+    put_beside "$file"
+  done < "$temporary/left"
   rm -rf "$kept"
 }
 
@@ -738,6 +768,7 @@ save() {
 # --- what was asked for -----------------------------------------------------------------------------------------------
 
 take_lock
+put_back_what_a_dead_save_kept
 find_main_line   # only now: another save may have moved it while this one waited
 find_me
 stop_when_somebody_else_is_named folder 'Nothing was saved, brought in or sent'

@@ -5,10 +5,11 @@ import { has, hasNot, scene, scenes } from '../home.mjs';
 import { standIn } from '../laptop.mjs';
 import { idaAlone, laptops, NOTES, STATUS } from './workspaces.mjs';
 
+const IDEAS = '- Ideas.md'; // a command reads such a name as one of its options
 const DOORS = `${NOTES}/Doors.md`; // changed too, so that git has more than one page in its hands
 
 /** Another agent has the page open while git joins, and writes its line when git has put a newer page in its place. */
-const whoWritesMeanwhile = (home, page = STATUS) => standIn('git', [
+const whoWritesMeanwhile = (home, page = STATUS, then = 'exit $result') => standIn('git', [
   `PATH='${home.laptop.path}'`,
   'case " $* " in',
   '  *" merge -q "*)',
@@ -16,6 +17,19 @@ const whoWritesMeanwhile = (home, page = STATUS) => standIn('git', [
   '    git "$@"',
   '    result=$?',
   "    echo '- another agent' >&8",
+  `    ${then} ;;`,
+  'esac',
+  'exec git "$@"',
+].join('\n'));
+
+/** Something happens as soon as git has joined. */
+const afterTheJoin = (home, lines) => standIn('git', [
+  `PATH='${home.laptop.path}'`,
+  'case " $* " in',
+  '  *" merge -q "*)',
+  '    git "$@"',
+  '    result=$?',
+  ...lines,
   '    exit $result ;;',
   'esac',
   'exec git "$@"',
@@ -48,6 +62,58 @@ scenes('another agent writes into a page while git puts a newer one in its place
       has(travel.read(STATUS), 'A\n', '- another agent');
     });
   }
+
+  scene('the name of the page begins with a dash: both lines are in it', async (home) => {
+    const { desk, travel } = await laptops(home);
+    travel.write(IDEAS, 'a\nb\nc\nd\n');
+    await travel.save('ideas');
+    await desk.save('--update');
+    travel.replace(IDEAS, 'a\n', 'A\n');
+    await travel.save('newer');
+
+    has((await desk.saving(['x'], { before: whoWritesMeanwhile(home, IDEAS) })).said, 'Both are in it now');
+
+    has(desk.read(IDEAS), 'A\n', '- another agent');
+  });
+
+  scene('nothing comes in for a page with an unsaved line, and another agent writes it anew: it gets no marks', async (home) => {
+    const { desk } = await newerPages(home, () => {});
+    desk.write(IDEAS, '- on the train\n');
+    await desk.git('add', '-A');
+    await desk.git('commit', '-qm', 'on the train');
+    desk.append(IDEAS, '- not saved yet\n');
+    const all = '- on the train\n- not saved yet\n- another agent\n';
+
+    const { said } = await desk.saving(['--update'], { before: afterTheJoin(home, [`printf '%s' '${all}' > new`, `mv new './${IDEAS}'`]) });
+
+    hasNot(said, 'was written to here');
+    assert.equal(desk.read(IDEAS), all);
+  });
+
+  scene('the page is a link on the other laptop: what the other agent wrote gets a place of its own, and nothing goes through the link', async (home) => {
+    const { desk } = await newerPages(home, (travel) => {
+      travel.remove(STATUS);
+      home.link(travel.at(STATUS), 'Notes/Doors.md');
+    });
+    const before = desk.read(DOORS).replace('one', 'ONE');
+
+    const { said } = await desk.saving(['x'], { before: whoWritesMeanwhile(home) });
+
+    has(desk.read(said.match(/lies in "(Written meanwhile .* - Status\.md)" now/)?.[1] ?? 'nothing'), '- another agent');
+    assert.equal(desk.read(DOORS), before);
+  });
+
+  scene('a save was cut off after the join: the next one puts what the other agent wrote beside, once', async (home) => {
+    const { desk } = await newerPages(home, (travel) => travel.replace(STATUS, 'a\n', 'A\n'));
+    await desk.saving(['--update'], { before: whoWritesMeanwhile(home, STATUS, 'kill -9 "$(cat .git/saving/by)"') });
+    hasNot(desk.read(STATUS), '- another agent');
+
+    const said = await desk.save('--update');
+
+    has(desk.read(said.match(/lies in "(Written meanwhile .* - Status\.md)" now/)?.[1] ?? 'nothing'), '- another agent');
+    hasNot(said, 'Doors.md');
+    hasNot(await desk.save('--update'), 'Written meanwhile');
+  });
 
   scene('the page was moved here and changed on the other laptop: both lines are in it, in its new place', async (home) => {
     const { desk, travel } = await newerPages(home, (travel) => travel.replace(STATUS, 'a\n', 'A\n'));

@@ -21,7 +21,7 @@ const SETTINGS = {
 const MOVES = {
   writes: 14, takesOut: 5, newPage: 5, picture: 5, renames: 5, renamesByCase: 2, becomesFolder: 3, large: 4, largeWithGit: 2,
   sameNameAsLarge: 5, sourceWithMarks: 1, ignored: 3, byHand: 4, update: 5, atOnce: 9, cutOff: 7, meanwhile: 14, silent: 4,
-  newMainLine: 1, joinInTheMiddle: 7, copiesTheFolder: 3, toolSends: 2,
+  newMainLine: 1, joinInTheMiddle: 7, copiesTheFolder: 3, toolSends: 2, notSent: 4,
 };
 
 /** The same numbers for the same seed. */
@@ -233,10 +233,28 @@ export class Game {
   }
 
   async newPage(folder) {
-    const file = `${this.one([NOTES, 'Knowledge', 'Topics/2027.05.03 - Labels/Notes'])}/Page ${this.number()}.md`;
+    this.makePage(folder);
+    await this.saveUntilDone(folder);
+  }
+
+  /** At the top a name may begin with a dash, and a command would read it as one of its options. */
+  makePage(folder) {
+    const file = `${this.one([`${NOTES}/`, 'Knowledge/', 'Topics/2027.05.03 - Labels/Notes/', '- ', '- '])}Page ${this.number()}.md`;
     folder.put(file, `# Page\n\n- ${this.word()} ${folder.key}\n`);
     this.tell(`${folder.key} makes ${file}`);
-    await this.saveUntilDone(folder);
+    return file;
+  }
+
+  /** A page is new here and was not sent, and one more line in it is not saved, when the other laptop's work comes in. */
+  async notSent(folder) {
+    const file = this.makePage(folder);
+    await start(this.home, 'git', ['add', '--', file], { at: folder.place });
+    await start(this.home, 'git', ['commit', '-q', '--no-verify', '-m', 'on the train', '--', file], { at: folder.place });
+    this.tell(`${folder.key} commits it with git itself`);
+    if (this.often(3, 4)) this.write(folder, file);
+    await this.bringsSomething(this.other(folder));
+    await this.save(folder, '--update');
+    if (this.often(1, 2)) await this.saveUntilDone(folder);
   }
 
   async picture(folder) {

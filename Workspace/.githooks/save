@@ -443,11 +443,21 @@ put_back_what_a_dead_save_kept() {
 list_what_git_refused() {
   : > "$temporary/refused"
   if there_is MERGE_HEAD; then return 1; fi
-  awk '/^error: .*:$/ { named = 1; next } !/^\t/ { named = 0 } named { print substr($0, 2) }' "$temporary/said" > "$temporary/refused"
-  if [ ! -s "$temporary/refused" ] && grep -q 'would be overwritten by merge:$' "$temporary/said"; then
+  awk '/^error: .*:$/ { named = 1; next } !/^\t/ { named = 0 } named { print substr($0, 2) }' "$temporary/said" > "$temporary/named by git"
+  while IFS= read -r file; do
+    if is_named_whole "$file"; then printf '%s\n' "$file"; fi
+  done < "$temporary/named by git" > "$temporary/refused"
+  if [ ! -s "$temporary/named by git" ] && grep -q 'would be overwritten by merge:$' "$temporary/said"; then
     compare --cached --name-only -z HEAD | as_lines > "$temporary/refused"
   fi
   [ -s "$temporary/refused" ]
+}
+
+# git cuts a long answer off, at about 4,000 letters, and then the last name in it is broken. What is left of it is no
+# file here, or only the folder of one. Of folders git speaks in one message alone.
+is_named_whole() {
+  if [ -d "$1" ] && [ ! -h "$1" ]; then grep -q '^error: Updating the following directories ' "$temporary/said"; return; fi
+  [ -e "$1" ] || [ -h "$1" ]
 }
 
 # A file that git does not know lies only here, for example because .gitignore names it. Over such a file git writes
@@ -695,7 +705,7 @@ bring_in() {
   if ! there_is "$1" || is_in "$1" HEAD; then return 0; fi
   stop_when_something_lies_in_the_way "$1"
   bring_together "$1" && return 0
-  if list_what_git_refused; then say_of_each_refused 'is in the way: another version of it comes in, and what is in it here is not saved yet.'; fi
+  if list_what_git_refused; then say_of_each_refused 'is in the way: it holds up what comes in, because what is in it here is not saved yet.'; fi
   echo 'Save first: that joins your changes with theirs.'
   exit 1
 }

@@ -349,6 +349,62 @@ scenes('another agent writes into a page between the commit of the save and its 
     hasNot(await server.read(DOORS), 'ONE');
   });
 
+  /** So many pages that git cuts its list of them off, in the middle of a name. */
+  const PAGES = Array.from({ length: 100 }, (_, index) => `${NOTES}/Case ${index + 1}, musée.md`);
+
+  /** The other laptop sent a new first line of each of them. */
+  async function manyNewer(home) {
+    const all = await laptops(home);
+    for (const page of PAGES) all.travel.write(page, 'a\nb\nc\nd\n');
+    await all.travel.save('a hundred pages');
+    await all.desk.save('--update');
+    for (const page of PAGES) all.travel.replace(page, 'a\n', 'A\n');
+    has(await all.travel.save('newer'), 'sent to');
+    return all;
+  }
+
+  scene('a hundred pages that come in too: the save takes all those lines, and everything is sent', async (home) => {
+    const { desk, server } = await manyNewer(home);
+    desk.replace(DOORS, 'one', 'ONE');
+    const writes = `for page in '${NOTES}'/Case*; do echo '- another agent' >> "$page"; done`;
+
+    const { exit, said } = await desk.saving(['x'], { before: beforeTheJoin(home, writes) });
+
+    has(said, 'Saved and sent to');
+    hasNot(said, 'in the way');
+    assert.equal(exit, 0);
+    for (const page of [PAGES[0], PAGES.at(-1)]) has(await server.read(page), 'A\n', '- another agent');
+  });
+
+  scene('--update, and a hundred pages have unsaved lines: it names only pages that are there', async (home) => {
+    const { desk } = await manyNewer(home);
+    for (const page of PAGES) desk.append(page, '- not saved yet\n');
+
+    const { exit, said } = await desk.saving(['--update']);
+
+    const named = [...said.matchAll(/^"(.*)" is in the way/gm)].map(([, name]) => name);
+    assert.ok(named.length > 50, said);
+    assert.deepEqual(named.filter((name) => !PAGES.includes(name)), []);
+    has(said, 'Save first');
+    assert.equal(exit, 1);
+    has(await desk.save('x'), 'sent to');
+  });
+
+  scene('--update, and a page lies on the list of git that nobody changed elsewhere: it does not speak of another version', async (home) => {
+    const { desk } = await newFirstLine(home);
+    desk.write(IDEAS, '- on the train\n');
+    await desk.git('add', '--', IDEAS);
+    await desk.git('commit', '-qm', 'on the train');
+    await desk.git('add', '-A');
+
+    const { exit, said } = await desk.saving(['--update']);
+
+    has(said, `"${DOORS}" is in the way: it holds up what comes in, because what is in it here is not saved yet.`, 'Save first');
+    hasNot(said, 'another version');
+    assert.equal(exit, 1);
+    has(await desk.save('x'), 'sent to');
+  });
+
   for (const [how, staged] of [['in the folder', false], ['on the list of git', true]]) {
     scene(`--update, and the line lies ${how}: it saves nothing, and names the page`, async (home) => {
       const { desk } = await newFirstLine(home);

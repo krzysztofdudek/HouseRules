@@ -1182,6 +1182,13 @@ const FAULTS = {
       to: '    break\n',
     },
     {
+      what: 'a name that git cut off counts as a file in the way',
+      scene: 'a hundred pages that come in too: the save takes all those lines, and everything is sent',
+      in: SAVE,
+      from: 'if is_named_whole "$file"; then',
+      to: 'if true; then',
+    },
+    {
       what: 'a file that no save takes is taken for one that is written to again',
       scene: 'a drawing that has grown too large to be saved: the save names it and what to do, and does not try for ever',
       in: SAVE,

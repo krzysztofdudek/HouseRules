@@ -57,17 +57,12 @@ Everything that leaves this computer or its area, also when the person told you 
 | `agents_on` | The computers where agents may work on it. `this computer` stands only on a card written on the computer itself. | An agent asks first. |
 | `send_to` | The places a result may go to. | Nowhere without a question. |
 | `workspace_folder` | The folder with its topics on this computer. | The agent asks before it writes anything down. |
+| `git` | `name` and `email` to sign with in git. Set them with `git config` in a repository of the area that you clone or begin, or that has others or none. Never for the whole computer. | Leave what git has. |
 
 More fields come with several computers. `Cards/Area card.json` in the plugin explains each, and other tools read them. A field that is not there either belongs to another tool: leave it.
 
 ## How `whose` decides
 
-The first line that fits: it lies in an area's own Workspace; a card names its folder or a repository it lies in, also one around its own; a card has a word that stands in its name or a folder's; there is only one card, or one names this computer. A person's own card counts by an outer repository only while none further in has an address and no client's word names the place. Two cards on the line of folders and repositories: the narrower place wins when it stands on a client's card: the client's folder, or the root of their repository, lies inside that of every other card, and those are all the person's own. Two cards on one line in every other case, or no line: nobody knows. So it is for a folder of the person's own inside a client's, two clients, one place on both, and any unreadable card. A card that cannot be read still counts, as does one whose name does not end in `.json` or with a word under `recognise` that is not in the table.
-
-No card on the computer at all: do what the person asks for here, and ask before anything leaves. What came from another's repository, or bears another's name, mention in a word.
-
-It follows links and reads every address of a repository; capitals, accents and ports do not matter. Asked about a folder, it also names what in it belongs to somebody else. It cannot see a copy of another's file, or a second name for it: if you know of one, treat it as theirs.
-
-A thing leaves without a question when all of this is true: every card on the computer can be read; agents may work on it on this computer; the card names its folder or its own repository, and a repository that no card names is always asked about, with any in it that has no address, except a Workspace's own copy; the place is one plain address; `send_to` names it, or the repository goes back to where it came from; neither the name it was asked about nor the name a link leads to holds a word of another area (the names of its folders do not count, nor does its own in a repository that a card names). From a Workspace only its own copy is open. A folder leaves only when everything in it may, and nothing in it belongs to another area. A repository goes back to where it came from as a whole, also with a client's folder in it, and one file in it gets the same answer when it is known whose it is and agents may work on it here.
+When `whose` cannot run, or its answer has to be explained, open `How whose decides.md`, beside this page.
 
 A card that cannot be read: go on working, ask before anything leaves, offer to mend it and show the change. Two cards that claim one thing: leave it as it is, say what is wrong, ask.

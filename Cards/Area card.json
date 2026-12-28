@@ -113,6 +113,26 @@
       },
       "description": "The repositories whose heavy commands run in the person's own folder, with their keys, because they cannot run as a job. Only the card says it, never a file in a repository."
     },
+    "git": {
+      "type": "object",
+      "required": [
+        "name",
+        "email"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "\\S",
+          "description": "The name one signs with."
+        },
+        "email": {
+          "type": "string",
+          "pattern": "\\S",
+          "description": "The address one signs with."
+        }
+      },
+      "description": "With which name and address one signs in git in the repositories of this area. No program reads it: the agent sets it with git config in a repository of the area that it clones or begins, or that has another one or none set, never in the settings of the whole computer. Without it the agent leaves what git has."
+    },
     "send_to": {
       "type": "array",
       "items": {

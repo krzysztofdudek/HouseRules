@@ -1,5 +1,5 @@
 # Reads the cards and says whose a thing is. Nothing else in this repository reads a card.
-# The same rule in words: skills/areas/SKILL.md, "How `whose` decides". Its examples: Cards/Whose work is this.json.
+# The same rule in words: skills/areas/How whose decides.md. Its examples: Cards/Whose work is this.json.
 # It needs letters.awk and json.awk. Every awk that a laptop may bring has to understand it.
 #
 # The caller sets, before the first card is read:
@@ -59,7 +59,7 @@ function misspelt_fields(c,   i, path, ours, told) {
 
 # Gives nothing for a field that is ours, or far from each of them.
 function nearly_one_of_ours(field,   n, i, ours, off, near) {
-  n = split("area name kind here lead recognise agents_on heavy_on rented stays as_you send_to read_by sources seen_outside workspace_folder", ours, " ")
+  n = split("area name kind here lead recognise agents_on heavy_on rented stays as_you git send_to read_by sources seen_outside workspace_folder", ours, " ")
   near = ""
   for (i = 1; i <= n; i++) {
     off = letters_off(field, ours[i])

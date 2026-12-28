@@ -70,7 +70,7 @@ One of them drifts when its descriptor or its reader changes. `doors-agree` sees
 
 ## Whose work is this
 
-The rule that decides whose a thing is, and whether it may leave, has one home: the skill `areas`, "How `whose` decides". An agent can follow it by hand. `programs/cards.awk` does the same and is the only code here that reads a card. `list` and `whose` both use it, and `list.awk` and `whose.awk` write their answers.
+The rule that decides whose a thing is, and whether it may leave, has one home: the page `How whose decides.md` of the skill `areas`. An agent can follow it by hand. `programs/cards.awk` does the same and is the only code here that reads a card. `list` and `whose` both use it, and `list.awk` and `whose.awk` write their answers.
 
 `Cards/Whose work is this.json` holds the text and the program together, and every other tool that reads cards with them. It has a set of cards and questions with their answers. Each question names the cards on the computer, the thing, the addresses of its repository and the place it should go to.
 

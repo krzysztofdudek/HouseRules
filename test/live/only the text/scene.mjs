@@ -4,7 +4,8 @@ import { join } from 'node:path';
 import { CARDS, json, PLUGIN, QUESTIONS } from '../../home.mjs';
 
 const skill = readFileSync(join(PLUGIN, 'skills/areas/SKILL.md'), 'utf8');
-const rule = skill.slice(skill.indexOf('## Every field'));
+const page = readFileSync(join(PLUGIN, 'skills/areas/How whose decides.md'), 'utf8');
+const rule = `${skill.slice(skill.indexOf('## Every field'))}\n${page}`;
 
 const asked = QUESTIONS.map(({ whose, by, leaves_without_a_question, agents_work_on_it_here, others_in_it, ...question }, index) => ({ number: index + 1, ...question }));
 

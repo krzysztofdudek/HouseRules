@@ -388,6 +388,8 @@ Two lines changed: `"agents_on": []` and `"send_to": []`.
 
 A folder is written `~/Studio/**`, with everything in it. A place is one address, without `https://` and without a slash at the end: `ida-morrow.example`. `*` stands for everything under it. A person's address is written whole: `tomas@museum.example`. Two addresses in one, or one with `..` in it, are asked about every time.
 
+A card may also say in `git`, with `name` and `email`, how one signs in git in the repositories of the area. The agent sets it in each of them, never for the whole computer. It changes nothing in what `whose` answers.
+
 Another tool may have fields of its own on the card. Nobody is told about them, because a new field may only allow something. The list names a field only when it is one or two letters off one of these: it may be misspelt. Under `recognise` a word that is not in the table makes the card unreadable. A field that forbids comes with a new number in `area`, and a tool that does not know the number cannot read the card. A password or a key never stands on a card.
 
 ### When a card does not settle it

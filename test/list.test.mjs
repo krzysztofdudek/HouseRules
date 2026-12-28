@@ -81,10 +81,19 @@ scenes('list: the cards', () => {
   });
 
   scene('the fields of other tools: not a word about them, also when they look like ours', async (home) => {
-    const theirs = { $schema: 'x', front_desk: 'Cellar', archive: 'Cellar', git: { name: 'Ida Morrow' }, workspaces: [], owner_reads_on: ['phone'], core: 'x', names: ['Ida'] };
+    const theirs = { $schema: 'x', front_desk: 'Cellar', archive: 'Cellar', workspaces: [], owner_reads_on: ['phone'], core: 'x', names: ['Ida'] };
     home.cards({ own: { ...OWN, ...theirs, heavy_on: ['Cellar'], sources: [{ kind: 'workspace', on: 'this computer' }] } });
 
     hasNot(await home.list(), 'misspelt');
+  });
+
+  scene('a card that says how to sign in git: it is read as before, and nothing is misspelt', async (home) => {
+    home.cards({ own: OWN, museum: { ...MUSEUM, git: { name: 'Ida Morrow', email: 'ida@museum.example' } } });
+    home.folderAt('~/Saltmere/Plans');
+
+    const list = await home.list('~/Saltmere/Plans');
+    has(list, 'Saltmere Museum, because its card names the folder.');
+    hasNot(list, 'misspelt', 'cannot be read');
   });
 
   scene('no card, and a Workspace is there: there was a card once', async (home) => {

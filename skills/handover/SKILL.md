@@ -1,6 +1,6 @@
 ---
 name: handover
-description: Pass on what should change a topic you do not lead, or take what was passed to you. Use when the list names a handover without an answer, or before you ask another lead for a change.
+description: Pass on what should change a topic you do not lead, or take what was passed to you. Use when the list names a handover without an answer, or before you ask another lead for a change. Also when House Rules itself does something wrong.
 ---
 
 # Handover
@@ -12,3 +12,9 @@ In your own topic write "Waiting for <the lead>" with the day, the matter and a 
 What nobody has to act on is a line in your own status file, and no message. No schedule changes a topic by itself, unless a decision written there names the job and what it may change.
 
 **When you lead:** file it in the topic, under the sender's name, before you answer. What stands there already is not filed twice. Look the words up where they were said, as far as you can open the place, before you count them as a yes. When you cannot read them there, or they say something else, it waits for the person. The person decides whether it becomes work. Refuse one that carries material of another area, and say why. Answer in the same note, under a line `---`: the list counts a handover without that as unanswered.
+
+## A fault of House Rules itself
+
+When it does something else than its texts say, and doing what `save`, `whose` or the list advises does not mend it, report it. Ten lines at most: what you did, what happened, what should have happened, the version, the system, and what the command printed. Replace every name, address, path and key by an invented one.
+
+When a conversation called "House Rules • Lead" is among this person's, send the report there. Otherwise look whether the fault is known (`gh issue list -R krzysztofdudek/HouseRules --state all --search "<words>"`, with general words, never a name or a path of the person). When it is not, show the person the exact text, and open the issue only after their yes.

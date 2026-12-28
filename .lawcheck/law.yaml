@@ -61,7 +61,7 @@ types:
     paths: ["README.md", "CHANGELOG.md", "CLAUDE.md", "docs/*.md", "!docs/architecture.md"]
     rules: [invented-only, in-english]
   law:
-    about: The architecture, the law that holds it, and the planted faults that prove the law.
+    about: The architecture and the law that holds it.
     paths: ["docs/architecture.md", ".lawcheck/**"]
     rules: [invented-only, in-english, document-names-the-law]
   test:

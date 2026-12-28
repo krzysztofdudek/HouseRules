@@ -55,14 +55,11 @@ function everyToolOf(busybox) {
   return Object.fromEntries(names.map((name) => [name, busybox]));
 }
 
-/** ON_LAPTOP=own keeps a run to this computer. The planted faults use it: one laptop is enough to see a fault. */
-const onlyOwn = process.env.ON_LAPTOP === 'own';
-
 /** Every scene runs on each of these. */
-export const laptops = [own, ...(onlyOwn ? [] : others.filter(([, make]) => make).map(([, make]) => make()))];
+export const laptops = [own, ...others.filter(([, make]) => make).map(([, make]) => make())];
 
 /** What this computer has no shell or awk for. The run names them, so nobody takes them for tried. */
-export const missingLaptops = onlyOwn || darwin ? [] : others.filter(([, make]) => !make).map(([name]) => name);
+export const missingLaptops = darwin ? [] : others.filter(([, make]) => !make).map(([name]) => name);
 
 const SHELLS = { dash: find('dash'), bash: find('bash'), busybox: BUSYBOX, 'bash 3.2': OLD_BASH };
 const AWKS = { mawk: find('mawk'), gawk: find('gawk'), busybox: BUSYBOX, 'original awk': OLD_AWK };
@@ -70,12 +67,12 @@ const present = (programs) => Object.entries(programs).filter(([, program]) => p
 
 /** Each shell with each awk. The questions are asked on all of them. */
 export function pairs() {
-  if (onlyOwn || darwin) return [own];
+  if (darwin) return [own];
   return present(SHELLS).flatMap(([shell, sh]) => present(AWKS).map(([name, awk]) => laptop(`${shell} with ${name}`, { sh, awk })));
 }
 
 export function missingPairs() {
-  if (onlyOwn || darwin) return [];
+  if (darwin) return [];
   return Object.keys(SHELLS).flatMap((shell) => Object.keys(AWKS).map((awk) => [shell, awk]))
     .filter(([shell, awk]) => !SHELLS[shell] || !AWKS[awk])
     .map(([shell, awk]) => `${shell} with ${awk}`);

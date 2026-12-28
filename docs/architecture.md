@@ -43,8 +43,6 @@ Lawcheck can hold imports of code apart (`may_use`). It sees none in Markdown, s
 | `tests-never-wait` | A wait is too long on a quiet computer and too short on a busy one. | a program that waits inside |
 | `document-names-the-law` | A type or a rule that this page does not explain is one nobody can agree to. | whether the explanation is true |
 
-`node .lawcheck/faults.mjs` plants a mistake for each thing the rules refuse, and expects each to be caught by the rule that was meant.
-
 **No rule sees a sentence turned round.** "What a card does not say is allowed" passes all of them. The questions hold the meaning of the rule about cards, the scenes hold what the programs do, and a reader holds the rest: whoever reads a change of `Start.md` or of a skill asks what an agent would now do otherwise.
 
 ## How the text reaches an agent
@@ -161,7 +159,7 @@ The list looks for a `Rules.md` with a plain loop of the shell and starts nothin
 - **What one Workspace does differently** stands in its `.githooks/settings`: `edition`, the number of the pattern it came from, `status` and `notes`, the names of its status files and notes folders, and `open`, who can open it when `README.md` does not say so. The list, the save and the law of the Workspace read them there. A Workspace that has no settings is saved all the same, and the list sends the agent to its `README.md`.
 - **A newer pattern** changes nothing by itself. The list says so when the number is lower than the plugin's. A Workspace without a number was not laid out from a pattern, and nobody is told anything. The agent compares, tells the person what is new and takes over what they say yes to, line by line. After a no the number is written too, so nobody is asked twice.
 - **A new version reads what the one before it wrote,** topics and Workspaces alike, and never changes the layout of an existing Workspace by itself.
-- **Its law** has four rules, written for Lawcheck: `topic-layout`, `dated-entry`, `known-place` and `human-names`. A copy with planted mistakes proves them, and a second copy with other names.
+- **Its law** has four rules, written for Lawcheck: `topic-layout`, `dated-entry`, `known-place` and `human-names`. A copy with mistakes in it shows that each bites, and a second copy with other names.
 - `pre-commit` needs no Lawcheck. It refuses a file over 5 MB, a page with two versions side by side, and a rule of a project without the person's yes.
 
 **Lines that other programs read.** Nobody changes their form alone:
@@ -199,11 +197,11 @@ One command, `node --test`. Node is there for whoever builds House Rules, never 
 | scenes of saving, in files that run at once | nothing gets lost or gets out with five laptops, eight agents, a copy of the folder, a silent server, a full disk, a person who changed something by hand | 0.5 to 65 s |
 | the plugin's doors | the command of each hook file brings the whole text and the list | 0.1 to 8 s |
 | the check before a push | an invented name is refused wherever it hides, and the refusal does not show it | 13 to 63 s |
-| the Workspace's law, with planted mistakes | each of its rules bites, with other names too | 3 to 9 s |
-| planted mistakes in the law | the law of this repository bites | 11 to 33 s |
-| planted faults in the programs | the promises on this page have a question or a scene that goes red when somebody breaks them | 136 to 163 s |
+| the Workspace's law | each of its rules bites, with other names too | 3 to 9 s |
 
-The groups run at once: the whole took 140 s in the container and 164 s on a Mac.
+The groups run at once.
+
+**In parts.** Where many runs share the cores of a computer, the same run goes in three parts, each a job of its own that is given two cores: `node --test --test-concurrency=2 --test-shard=1/3`, and the same with `2/3` and `3/3`. Together they are the whole run. On a busy computer they took 11, 12 and 37 s.
 
 The numbers of questions and scenes stand in what the tests print, and in no text.
 

@@ -186,14 +186,21 @@ scenes('list: what waits, and the topics', () => {
     );
   });
 
-  for (const [how, waiting] of [['in a list', '- Nothing.'], ['with a note under it', 'Nothing\n\nThe labels come on Friday.']]) {
-    scene(`the section says first that nothing waits, ${how}: nothing waits`, async (home) => {
-      await ida(home);
-      home.write(`${MAPS}/Status.md`, status({ updated: '2027.04.20', next: 'the wall texts.', waiting }));
+  scene('the section holds one word, in whatever language: nothing waits, and two words wait, also below such a word', async (home) => {
+    await ida(home);
+    const waiting = (text) => home.write(`${MAPS}/Status.md`, status({ updated: '2027.04.20', next: 'the wall texts.', waiting: text }));
 
+    for (const word of ['None', '- None', 'Rien.', '- Rien', '\u2014 Rien.']) {
+      waiting(word);
       hasNot(await home.list(), 'Waits for the person');
-    });
-  }
+    }
+    waiting('- Which colour?');
+    has(await home.list(), 'Paper maps · Which colour?');
+    for (const text of ['- Nothing.\n- Which colour?', 'Rien.\n\nWhich colour?']) {
+      waiting(text);
+      has(await home.list(), 'Paper maps · Which colour?');
+    }
+  });
 
   scene('git knows her as ida: what waits for Ida Morrow is still hers', async (home) => {
     await question(home);

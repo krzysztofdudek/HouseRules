@@ -40,16 +40,12 @@ IS_HANDOVER {
 
 /^## / {
   WAITS_BELOW = /^## Waiting for / && is_the_person(substr($0, length("## Waiting for ") + 1))
-  IS_FIRST = 1
   next
 }
 
-WAITS_BELOW && IS_FIRST && /[^ \t\r]/ {
-  IS_FIRST = 0
-  if (fold($0) ~ /^[ \t]*([-*] +)?nothing\.?[ \t\r]*$/) {
-    WAITS_BELOW = 0
-    next
-  }
+# One word is how a person says that nothing waits, in any language. People add a new item under such a word.
+WAITS_BELOW && /^[ \t]*(([-*]|–|—)[ \t]+)?[^ \t\r]+[ \t\r]*$/ {
+  next
 }
 
 WAITS_BELOW && /^[ \t]*[-*] / {
@@ -60,7 +56,7 @@ WAITS_BELOW && /^[ \t]*[-*] / {
 }
 
 # Somebody wrote it without a list, or went on in the next line.
-WAITS_BELOW && /[^ \t]/ && fold($0) !~ /^nothing\.?$/ {
+WAITS_BELOW && /[^ \t\r]/ {
   if (WAITING == 0) {
     WAITING = 1
     FIRST_WAITING = $0

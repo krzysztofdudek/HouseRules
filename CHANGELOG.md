@@ -1,5 +1,36 @@
 # Changelog
 
+## 0.1.0 (2026-12-28)
+
+### Before you upgrade
+
+- A Workspace you already have does not take rules of a project until it gets the new pattern. Your agent tells you that there is a newer one, and changes it only after your yes.
+- Codex asks you to trust the plugin again after this update. Until you say yes in `/hooks`, its agents have neither these rules nor the list.
+
+### Added
+
+- You can give one project rules of its own, for everybody, for the lead or for the workers, each with an end if you like. They stand in `Rules.md` of its topic, and a conversation that starts in the project's repository reads them above what waits for you.
+- The agent writes, changes or removes a rule only after your yes. It keeps the day, the hour and your words under the rule.
+- The save refuses a rule without your yes, a rule changed under an old yes, an end it cannot read and an eleventh rule in force.
+
+### For the agent that updates
+
+**Why:** an existing Workspace refuses `Rules.md` where Lawcheck is installed, and its own check does not look at rules.
+
+**Do:** compare these files of the Workspace with the folder `Workspace` of the plugin and change the lines, keeping what is the person's own:
+
+- `.githooks/rules.awk`, a new file.
+- `.githooks/pre-commit`, which runs it.
+- `.lawcheck/rules/topic-layout.mjs`, which lets `Rules.md` stand in a topic.
+- `AGENTS.md`, point 2, which names `Rules.md`.
+- `.githooks/settings`, `edition=2`.
+
+**Only when:** the Workspace was laid out from pattern 1 and the person says yes (skill `topics`, "A newer pattern"). After a no, write `edition=2` alone.
+
+**Restarts:** a new conversation, to read the new text.
+
+**Check:** in an empty folder in the temporary folder, run `git init`, copy in the new `.githooks`, write `Topics/Trial/Rules.md` with a rule without `Yes`, then `git add -A` and `sh .githooks/pre-commit`. It answers `Not saved:` and names the line. This sends nothing.
+
 ## 0.0.7 (2026-12-28)
 
 First version. Expect rough edges.

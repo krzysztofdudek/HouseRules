@@ -234,10 +234,14 @@ function named_computer(c, field,   i) {
 }
 
 # A * never reaches from the name of a server into the path behind it, so the server has to fit by itself too.
+function fits_place(address, pattern) {
+  return fits(address, pattern) && fits(server_of(address), server_of(pattern))
+}
+
 function named_place(c, field, address,   i, pattern) {
   for (i = 1; i <= COUNT[c, field]; i++) {
     pattern = COMPARED[c, field, i]
-    if (fits(address, pattern) && fits(server_of(address), server_of(pattern))) return VALUE[c, field "." i]
+    if (fits_place(address, pattern)) return VALUE[c, field "." i]
   }
   return ""
 }

@@ -13,6 +13,8 @@ House Rules gives an agent two habits:
 - **It writes down work that will take longer.** Each piece of work gets a folder. A status file in it says the goal, where things stand, the next step, and what you decided, in your own words. You can open and change it.
 - **It asks whose a thing is before it changes or sends it.** Each area of your work has a small file, a card. It names the folders that belong to it and the places where a result may go. For anything else the agent asks you first.
 
+You can also give one project rules of its own, such as "until six, settle small things without asking me". The agent writes a rule only after your yes to its exact sentence, and every conversation that starts in that project's repository reads it.
+
 It is for one person, on one laptop or on several. A folder shared by a team is designed, but not in this version.
 
 You need no git and no programming. Without git the agent can't bring back earlier versions of your files, and there is no second copy.

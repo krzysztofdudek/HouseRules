@@ -1,6 +1,6 @@
 ---
 name: topics
-description: Start, go on with and close a piece of work in the Workspace, save it, bring it to another laptop. Use when work will not be finished in this sitting or somebody else will carry it, when something is decided or came in, and before the first save.
+description: Start, go on with and close a piece of work in the Workspace, save it, bring it to another laptop. Use when work will not be finished in this sitting or somebody else will carry it, when something is decided or came in, when the person sets, changes or ends a rule for one project, and before the first save.
 ---
 
 # Topics
@@ -58,6 +58,10 @@ What waits for a person stands under `## Waiting for <their name>`, one `-` line
 A decision that a later one overturns moves to a note `Overturned decisions.md`, with the day and the name of the new one. What goes to `Agreed.md` has the form of a decision, the newest first. Programs read the first line of each, `- **yyyy.mm.dd · What.**`, so it keeps that form.
 
 Close a topic when its goal is reached and nothing waits for anybody.
+
+## Rules of one project
+
+When the person says how agents work on one project, such as "settle small things without asking me until the evening", that is a rule in the `Rules.md` of its topic. Before you write, change or remove one, read [Rules of a project.md](<Rules of a project.md>). A conversation about the topic itself reads `Rules.md` together with the status file, because the start shows the rules only inside the project's repository.
 
 ## Save
 

@@ -16,6 +16,7 @@ const TOPIC = 'Topics/2027.03.02 - Paper maps';
 
 const rightFiles = ({ status, notes, agreed, knowledge }) => [
   `${TOPIC}/${status}`,
+  `${TOPIC}/Rules.md`,
   `${TOPIC}/${notes}/2027.03.02 10.40 - Which maps fit/Which maps fit.md`,
   `Topics/Visitors' page/${status}`,
   'Sources/2027.03.09 - Offers/Offer.pdf',
@@ -26,6 +27,7 @@ const rightFiles = ({ status, notes, agreed, knowledge }) => [
 /** The mistake, the rule that has to name it, and the file. */
 const mistakes = ({ status, notes, knowledge, notHere }) => [
   ['a page straight in the topic', 'topic-layout', `${TOPIC}/Label ideas.md`],
+  ['rules of a project in the notes', 'topic-layout', `${TOPIC}/${notes}/Rules.md`],
   ['a page straight in the notes', 'topic-layout', `${TOPIC}/${notes}/Loose.md`],
   ['a note of a day that does not exist', 'topic-layout', `${TOPIC}/${notes}/2027.02.30 10.40 - No such day/A.md`],
   ['a status file with the name of another Workspace', 'topic-layout', `${TOPIC}/${status === 'Status.md' ? 'Where it stands.md' : 'Status.md'}`],

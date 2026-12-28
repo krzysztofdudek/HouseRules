@@ -70,7 +70,7 @@ One of them drifts when its descriptor or its reader changes. `doors-agree` sees
 
 ## Whose work is this
 
-The rule that decides whose a thing is, and whether it may leave, has one home: the page `How whose decides.md` of the skill `areas`. An agent can follow it by hand. `programs/cards.awk` does the same and is the only code here that reads a card. `list` and `whose` both use it, and `list.awk` and `whose.awk` write their answers.
+The rule that decides whose a thing is, and whether it may leave, has one home: the page `How whose decides.md` of the skill `areas`. An agent can follow it by hand. `programs/cards.awk` does the same and is the only code here that reads a card. `list` and `whose` both use it, and `list.awk` and `whose.awk` write their answers. The rules of a project compare addresses with the same code, in `programs/rules.awk`.
 
 `Cards/Whose work is this.json` holds the text and the program together, and every other tool that reads cards with them. It has a set of cards and questions with their answers. Each question names the cards on the computer, the thing, the addresses of its repository and the place it should go to.
 
@@ -127,6 +127,7 @@ A program that meets a number it does not know cannot read the card, and nothing
 | `programs/start` | Hands the text and the list to the agent program, as one piece. |
 | `programs/list` | Says whose folder this is, what waits, which topics are in work, and how to call the next two. |
 | `programs/whose` | Says whose a thing is and whether it may go to a place. |
+| `Workspace/.githooks/pre-commit` | Looks at what is about to be saved, the rules of a project included. |
 | `Workspace/.githooks/save` | Saves a Workspace, sends it, brings it up to date. |
 
 **They are written in `sh` and `awk`, and call `git`.** macOS and Linux bring the first two. Capitals and accents are folded by a table of letters, and links are followed one by one, because neither works the same everywhere. All questions were asked on Linux with each pair of four awks (mawk, gawk, busybox, and the original one that macOS ships) and four shells (dash, bash, busybox, and bash 3.2, the version of macOS). All scenes ran with two of the pairs: bash 3.2 with the original awk, and busybox alone. On a busy computer one question took 0.1 s, and one about a folder with 20,000 files 0.3 s. On a real Mac, with its own shell and awk, all tests ran as well.
@@ -147,6 +148,12 @@ A program that meets a number it does not know cannot read the card, and nothing
 
 **When a program cannot run,** it says so in one sentence and ends with an error. The agent then follows the skill `areas` by hand, and asks before anything leaves. Without git there are no earlier versions and no copy, and a repository counts as one that cannot be read. Without Python and Node everything works except the law of the Workspace, which needs Lawcheck and so Node; the agent keeps to its rules unwatched.
 
+## The rules of a project
+
+The form of `Topics/<topic>/Rules.md` has one home, `Workspace/.githooks/rules.awk`. It lies in the Workspace's folder because the check before a commit needs it without the plugin, and the list reads the same file from the plugin. Run with `CHECK=1`, it judges what is about to be saved against what was there: in the last commit, and while two versions are joined in the other one too. A rule that stands unchanged in either is not judged, so an old fault stops nobody, and rules that arrive from another laptop are not counted against anybody.
+
+The list looks for a `Rules.md` with a plain loop of the shell and starts nothing more when there is none. `whose --card` tells it the innermost repository around the folder and that repository's addresses, and `programs/rules.awk` prints the rules.
+
 ## The Workspace as a template
 
 `Workspace/` is copied by the agent after the person's yes. From then on it is the person's.
@@ -155,7 +162,7 @@ A program that meets a number it does not know cannot read the card, and nothing
 - **A newer pattern** changes nothing by itself. The list says so when the number is lower than the plugin's. A Workspace without a number was not laid out from a pattern, and nobody is told anything. The agent compares, tells the person what is new and takes over what they say yes to, line by line. After a no the number is written too, so nobody is asked twice.
 - **A new version reads what the one before it wrote,** topics and Workspaces alike, and never changes the layout of an existing Workspace by itself.
 - **Its law** has four rules, written for Lawcheck: `topic-layout`, `dated-entry`, `known-place` and `human-names`. A copy with planted mistakes proves them, and a second copy with other names.
-- `pre-commit` needs no Lawcheck. It refuses a file over 5 MB, and a page with two versions side by side.
+- `pre-commit` needs no Lawcheck. It refuses a file over 5 MB, a page with two versions side by side, and a rule of a project without the person's yes.
 
 **Lines that other programs read.** Nobody changes their form alone:
 

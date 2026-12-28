@@ -1,6 +1,6 @@
 #!/bin/sh
-# Looks at what is about to be saved: no file over 5 MB, and no page with two versions side by side. It also looks when
-# somebody uses git itself and not the save.
+# Looks at what is about to be saved: no file over 5 MB, no page with two versions side by side, and no rule of a
+# project that the person did not say yes to. It also looks when somebody uses git itself and not the save.
 
 # A list in here has one name a line, and a name may hold spaces and stars.
 IFS='
@@ -8,6 +8,7 @@ IFS='
 set -f
 
 LARGEST=5242880   # 5 MB
+own_folder=$(cd "$(dirname "$0")" && pwd -P)
 temporary=$(mktemp -d) || exit 1
 trap 'rm -rf "$temporary"' EXIT
 refused=0
@@ -54,6 +55,33 @@ has_marks_of_two_versions() {
 count_marks() {
   git show "$1:$2" | grep -cE '^(<<<<<<<|>>>>>>>) '
 }
+
+# Topics/<topic>/Rules.md as it was and as it will be, each in a folder of its own for rules.awk.
+lay_out() {
+  git cat-file -e "$1:$3" 2>/dev/null || return 0
+  mkdir -p "$temporary/rules/$2/${3%/*}" && git cat-file blob "$1:$3" > "$temporary/rules/$2/$3"
+}
+
+check_rules_of_projects() {
+  git diff --no-renames --cached --name-only -z | tr '\0' '\n' | grep '^Topics/[^/]*/Rules\.md$' > "$temporary/rules of projects"
+  [ -s "$temporary/rules of projects" ] || return 0
+  set --
+  for file in $(cat "$temporary/rules of projects"); do
+    lay_out HEAD old "$file"
+    lay_out MERGE_HEAD merge "$file"
+    lay_out '' new "$file"
+  done
+  for side in old merge new; do
+    for file in $(cat "$temporary/rules of projects"); do
+      if [ -s "$temporary/rules/$side/$file" ]; then set -- "$@" "$side/$file"; fi
+    done
+  done
+  [ $# -gt 0 ] || return 0
+  (cd "$temporary/rules" && CHECK=1 NOW=$(date '+%Y.%m.%d %H:%M') LC_ALL=C awk -f "$own_folder/rules.awk" "$@") && return 0
+  refused=1
+}
+
+check_rules_of_projects
 
 list_what_is_new > "$temporary/new"
 sed 's/^[^ ]* //' "$temporary/new" | sort > "$temporary/names"

@@ -230,7 +230,7 @@ You can open, change and add anything here yourself. The agent notices.
 **Says yes to `Agreed.md` and `Knowledge/`:** Ida Morrow
 ```
 
-`AGENTS.md` is for an agent program without the plugin (part 8). The rest has names that hide it from Ida: the law, the save with its check, a list of files that are not kept, and git's own folder.
+`AGENTS.md` is for an agent program without the plugin (part 9). The rest has names that hide it from Ida: the law, the save with its check, a list of files that are not kept, and git's own folder.
 
 Something that never ends is a topic named by its name alone: `Topics/Visitors' page`.
 
@@ -586,7 +586,68 @@ When she writes on Thursday, the agent asks her this. No answer is not a yes: un
 
 ---
 
-## 8. Nothing there, something broken, something old
+## 8. Rules of one project
+
+Jon tells `Price list • Lead`: "I'm away until the evening, settle small things yourself." The lead answers with one finished sentence and its end:
+
+> **Agent:** Until today, 18:00: the lead settles small things without asking Jon. Shall I write it down?
+>
+> **Jon:** Yes, until six.
+
+After his yes the lead writes it into `Topics/Price list/Rules.md`, with the day, the hour and his words. A change or a removal goes the same way, and only a rule whose end has passed may be cleared away without asking. Told to a worker, such a wish goes to the lead as a handover. No agent proposes a rule.
+
+```markdown
+# Rules of Price list
+
+**Repositories:** git.example.org/jon-abara/price-list, git.example.org/jon-abara/price-page
+
+## Everybody
+
+- The price page may go out on a Friday.
+  Lifts: "Nothing goes out on a Friday."
+  Yes: 2027.05.12 09:15, "Prices may go up on a Friday."
+
+## The lead
+
+- The lead settles small things without asking Jon.
+  Until: 2027.05.14 18:00
+  Yes: 2027.05.14 17:40, "Yes, until six."
+
+## The workers
+
+- Every change of a screen comes with a short film of it.
+  Yes: 2027.05.10 11:05, "Yes, a film each time."
+```
+
+A conversation that starts in one of these repositories reads, above what waits for Jon:
+
+```
+Rules of Price list, agreed by the person. They win over general rules, but over a ban only where they say "lifts". The lead's are for whoever leads this topic, the workers' for whoever carries out a piece; doing both, keep both. Not sure: keep both, but use no permission from either.
+
+- Everybody: The price page may go out on a Friday. (lifts "Nothing goes out on a Friday.")
+- The lead: The lead settles small things without asking Jon. (until 2027.05.14 18:00, then it is void)
+- The workers: Every change of a screen comes with a short film of it.
+```
+
+**Which file.** The innermost repository around the folder, by any of its addresses, against the line `Repositories` of each `Rules.md` in the Workspace that the area's card names. A repository may also be named there by its folder, as one without an address has to be, and a copy of that folder stands for it. A repository named in two files gets the rules of both, each under its topic's name, and where they contradict each other the agent asks. A conversation about the topic itself starts in the Workspace, so it reads `Rules.md` together with the status file.
+
+**Lead or worker** is not decided by the program. It prints every part under its name, and the conversation knows from its order which it is.
+
+**The end.** `Until` is a day, to its last minute, or a day and an hour, by the computer's clock. Later starts leave the rule out. A conversation that is already open sees the end beside the rule. A new rule reaches it at its next start or when its program shortens it.
+
+**A ban** of any general rule holds until a rule of the project names it under `Lifts`. When that rule ends, the ban is back.
+
+**What the save refuses,** naming the line: a rule without `Yes`, day and words; a sentence, `Until`, `Lifts` or part changed under an old `Yes`, where the hour in `Yes` tells two answers of one day apart; an end it cannot read; an eleventh rule in force. It judges only what this save changes. It sees that words stand there, not that Jon said them.
+
+**Never silently.** A `Rules.md` that cannot be opened or read, or names no repository, gets one line at every start with its path. A rule that cannot be read in this project's file is not told as a rule, and its line is named. More than ten rules that arrive from two laptops are all told.
+
+**Somebody else's Workspace.** Its rules are not this person's words, so the start prints one line, "Rules.md of Price list is Ida Morrow's; ask before you go by it", and no rule.
+
+A repository without rules costs nothing at its start.
+
+---
+
+## 9. Nothing there, something broken, something old
 
 ### Notes from before
 
@@ -654,7 +715,7 @@ The Workspace and the cards stay. To be rid of them too she deletes the folders 
 
 ---
 
-## 9. Several computers
+## 10. Several computers
 
 Jon Abara sits at one computer, and an old one in the cellar is always on. Whatever sets his computers up puts the cards there and writes two things of its own:
 

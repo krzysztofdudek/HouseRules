@@ -167,7 +167,19 @@ function print_facts(   c) {
     else if (index(CARD_PATH[c], "/dev/null/") == 1) print "differs\t" CARD_FILE[c]   # programs/whose found two of them
     else print "broken\t" short(CARD_PATH[c])
   }
-  if (TO == "" && !ENVIRON["QUICK"]) name_others()
+  if (ENVIRON["QUICK"]) print_repository()
+  else if (TO == "") name_others()
+}
+
+# For the rules of a project: the innermost repository around the folder, with its addresses in the form of place().
+function print_repository(   i) {
+  if (INSIDE == "") return
+  if (CLOSED[INSIDE]) {
+    print "closed\t" INSIDE
+    return
+  }
+  print "repository\t" INSIDE
+  for (i = 1; i <= ADDRESSES[INSIDE]; i++) print "address\t" ADDRESS[INSIDE, i]
 }
 
 # --- the answer for an agent ------------------------------------------------------------------------------------------

@@ -179,6 +179,45 @@ say_newer_pattern() {
   fi
 }
 
+# --- the rules of a project -------------------------------------------------------------------------------------------
+
+# Topics/<topic>/Rules.md of this Workspace: what holds for the repository that this folder lies in. A Rules.md that
+# cannot be read is named in every folder, because nobody can say which repository it is about.
+say_project_rules() {
+  unread=
+  set --
+  for folder in "$workspace"/Topics/*/; do
+    file=${folder}Rules.md
+    [ -e "$file" ] || [ -L "$file" ] || continue
+    if [ ! -f "$file" ] || [ ! -r "$file" ]; then
+      unread="$unread\`$(short "$file")\` cannot be read, so its rules are not here. Ask the person before you go by any of them.$newline"
+    elif [ ! -s "$file" ]; then
+      unread="$unread\`$(short "$file")\` names no repository, so no conversation gets its rules. Read it, and ask the person.$newline"
+    else
+      set -- "$@" "$file"
+    fi
+  done
+  [ $# -gt 0 ] || [ -n "$unread" ] || return 0
+
+  repository=$(facts_about repository)
+  [ -z "$(facts_about closed)" ] || unread="${unread}This repository cannot be read, so nobody can say which rules of a project hold here.$newline"
+  if [ $# -gt 0 ]; then
+    folders=$repository
+    addresses=$(facts_about address)
+    # A repository may be named by its folder, and a copy of the folder stands for the same one.
+    if [ -n "$repository" ]; then
+      main=$(git -C "$repository" worktree list --porcelain 2>/dev/null | sed -n 's/^worktree //p' | sed 1q)
+      folders=$repository$newline$main
+    fi
+    HERE=$home FOLDERS=$folders ADDRESSES=$addresses NOW=$(date '+%Y.%m.%d %H:%M') \
+      PEOPLE="$(git -C "$workspace" config user.name 2>/dev/null)$newline$lead" \
+      OWNER=$(open_to "$workspace") OPEN=$(setting "$workspace" open) \
+      awk -f "$programs/letters.awk" -f "$programs/json.awk" -f "$programs/cards.awk" -f "$plugin/Workspace/.githooks/rules.awk" \
+      -f "$programs/rules.awk" "$@"
+  fi
+  [ -z "$unread" ] || printf '%s\n' "$unread"
+}
+
 # --- the topics -------------------------------------------------------------------------------------------------------
 
 # What the Workspace has to say, as lines to put in order. The first word is their kind, the second the day:
@@ -333,5 +372,6 @@ fi
 
 people=$lead$newline$(open_to "$workspace")
 say_newer_pattern
+say_project_rules
 say_topics
 exit 0

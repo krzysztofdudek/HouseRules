@@ -36,7 +36,7 @@ When you cannot start other conversations, you do the work yourself, and the tab
 | only brings back an answer that you wait for | a helper inside this conversation |
 | anything else | you; a lead gives it to a conversation started for it |
 
-Write a piece down in the topic before somebody else starts it, and give it with the words that its lead gave it: then it may change the topic. A helper leaves nothing and starts nobody. A conversation started for one piece starts nobody unless its brief says so, and answers to the one that started it. That one writes down what must stay. A conversation the person sees is started only on their word, or by a rule that names it.
+Write a piece down in the topic before somebody else starts it, and give it with the words that its lead gave it: then it may change the topic. Name in the order the skills the work must be done by, and say when to open them. An agent seldom opens a skill that its order does not name. A helper leaves nothing and starts nobody. A conversation started for one piece starts nobody unless its brief says so, and answers to the one that started it. That one writes down what must stay. A conversation the person sees is started only on their word, or by a rule that names it.
 
 A lead decides, checks what comes back and puts it where it belongs. It writes no code, not even one line, and never carries a piece of work that is written down, not even a small one. It keeps its turns short, so a handover or a question never waits behind work. When a small thing grows, it writes it down and hands the rest to another conversation, with what it has done so far. After a restart, or when its program shortened it, it starts from the status file.
 

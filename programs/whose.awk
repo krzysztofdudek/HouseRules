@@ -160,11 +160,12 @@ function print_facts(   c) {
   if (TO != "") print "leaves\t" (WHY_NOT == "" ? "yes" : "no") "\t" WHY_NOT
   if (AREA) print "works here\t" (works_here(AREA) ? "yes" : "no")
   for (c = 1; c <= CARDS; c++) {
-    if (READABLE[c] && MISSPELT[c] != "") print "misspelt\t" CARD_FILE[c] "\t" MISSPELT[c]
+    if (READABLE[c] && MISSPELT[c] != "") print "misspelt\t" short(CARD_PATH[c]) "\t" MISSPELT[c]
   }
   for (c = 1; c <= CARDS; c++) {
     if (READABLE[c]) print "card\t" VALUE[c, "name"] "\t" CARD_FILE[c] "\t" VALUE[c, "workspace_folder"]
-    else print "broken\t" CARD_FILE[c]
+    else if (index(CARD_PATH[c], "/dev/null/") == 1) print "differs\t" CARD_FILE[c]   # programs/whose found two of them
+    else print "broken\t" short(CARD_PATH[c])
   }
   if (TO == "" && !ENVIRON["QUICK"]) name_others()
 }
@@ -184,7 +185,7 @@ function print_answer(   broken) {
   }
   print VALUE[AREA, "name"] ": " reason_in_words() "." broken
   if (VALUE[AREA, "here"] == "holds") print "This computer only keeps its things. No agent works on it here."
-  else if (!works_here(AREA)) print "The card does not say that agents may work on it on " COMPUTER ". Change nothing, send nothing, and ask first."
+  else if (!works_here(AREA)) print "The card does not say that agents may work on it on " this_computer() ". Change nothing, send nothing, and ask first."
   else {
     if (TO == "") print_only_whose()
     else print_whether_it_may_go()

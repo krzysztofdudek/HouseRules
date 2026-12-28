@@ -70,6 +70,17 @@ export class Home {
     symlinkSync(this.path(to), this.path(place));
   }
 
+  /** Something that nobody may open while `look` runs. It is opened again also after a red test, or nobody could take it away. */
+  async closed(place, mode, look) {
+    const before = statSync(this.path(place)).mode;
+    chmodSync(this.path(place), mode);
+    try {
+      await look();
+    } finally {
+      chmodSync(this.path(place), before);
+    }
+  }
+
   move(from, to) {
     mkdirSync(dirname(this.path(to)), { recursive: true });
     renameSync(this.path(from), this.path(to));
@@ -87,14 +98,14 @@ export class Home {
 
   /** The cards on this computer, and no others: { 'Own work': card }. A text goes into the file as it is. */
   cards(cards) {
-    rmSync(this.path('~/.config/areas'), { recursive: true, force: true });
+    rmSync(this.path('~/.oma/areas'), { recursive: true, force: true });
     for (const [name, card] of Object.entries(cards)) {
-      this.write(`~/.config/areas/${name}.json`, typeof card === 'string' ? card : json(card));
+      this.write(`~/.oma/areas/${name}.json`, typeof card === 'string' ? card : json(card));
     }
   }
 
   computer(name) {
-    this.write('~/.config/areas/This computer.txt', `${name}\n`);
+    this.write('~/.oma/areas/This computer.txt', `${name}\n`);
   }
 
   /** Runs a program of this laptop. `before` is a folder of programs that stand in for the laptop's own. */

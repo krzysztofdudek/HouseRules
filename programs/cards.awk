@@ -4,7 +4,7 @@
 #
 # The caller sets, before the first card is read:
 #   HOME                    the home folder
-#   COMPUTER                what the cards call this computer
+#   COMPUTER                what the cards call this computer, or nothing when that is not known
 #   REAL[folder]            where a folder of a card really lies, when a link leads there
 # and before whose() is asked:
 #   REPOSITORIES            how many repositories were found, REPOSITORY[n] is the folder of each
@@ -18,7 +18,7 @@
 # nearly one of ours, and BROKEN is the last card that cannot be read.
 function read_card(path,   c, is_json) {
   c = ++CARDS
-  CARD_FILE[c] = path
+  CARD_PATH[c] = CARD_FILE[c] = path
   sub(/.*\//, "", CARD_FILE[c])
   is_json = read_json(text_of(path), c)
   MISSPELT[c] = misspelt_fields(c)
@@ -358,6 +358,10 @@ function works_here(c) {
   return named_computer(c, "agents_on") != ""
 }
 
+function this_computer() {
+  return COMPUTER == "" ? "this computer, whose name is not known" : COMPUTER
+}
+
 function some_card_names(repository,   c) {
   for (c = 1; c <= CARDS; c++) if (READABLE[c] && named_repository(c, repository) != "") return 1
   return 0
@@ -377,7 +381,7 @@ function why_it_asks(path, written, address, given,   goes_home, known, name, re
   if (BROKEN) return "a card on this computer cannot be read"
   if (!is_one_plain_address(written)) return "that is not one plain address"
   if (!AREA) return "nobody knows whose it is (" BY ")"
-  if (!works_here(AREA)) return "agents do not work for " VALUE[AREA, "name"] " on " COMPUTER
+  if (!works_here(AREA)) return "agents do not work for " VALUE[AREA, "name"] " on " this_computer()
 
   goes_home = came_from(INSIDE, address)
   if (BY == "its Workspace") {

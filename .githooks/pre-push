@@ -1,6 +1,7 @@
 #!/bin/sh
 # Before anything leaves this repository: no word of a private list in what is sent. The whole world sees every push.
-# The list lies outside the repository, one word or name a line: ~/.config/private-names
+# The list lies outside the repository, one word or name a line: ~/.oma/house-rules/config/private-names. The one in the old
+# place is read too: ~/.config/private-names
 #
 # git starts this with the name of the server and its address, and writes one line for each thing that is sent:
 #   <branch or tag here> <its commit> <branch or tag there> <the commit there>
@@ -8,13 +9,34 @@
 LC_ALL=C
 export LC_ALL
 server=${2:-origin}
-list=${HOUSE_RULES_PRIVATE_NAMES:-$HOME/.config/private-names}
 A_COMMENT='^#'
 AN_EMPTY_LINE='^[[:space:]]*$'
 
-if ! grep -qsv -e "$A_COMMENT" -e "$AN_EMPTY_LINE" "$list"; then
+new_list=${HOUSE_RULES_PRIVATE_NAMES:-$HOME/.oma/house-rules/config/private-names}
+old_list=${HOUSE_RULES_PRIVATE_NAMES:-$HOME/.config/private-names}
+
+# Whether a list, or a folder on the way to it, is there and cannot be opened.
+cannot_be_opened() {
+  up=$1
+  while [ ! -e "$up" ] && [ ! -L "$up" ]; do
+    case $up in
+      */*) up=${up%/*} ;;
+      *) return 1 ;;
+    esac
+  done
+  if [ "$up" = "$1" ]; then [ ! -r "$up" ]; else [ ! -d "$up" ] || [ ! -x "$up" ]; fi
+}
+
+for list in "$new_list" "$old_list"; do
+  if cannot_be_opened "$list"; then
+    echo "Not sent: the list of private names in $list cannot be opened, so nobody can say that none is in here."
+    exit 1
+  fi
+done
+
+if ! grep -qsv -e "$A_COMMENT" -e "$AN_EMPTY_LINE" "$new_list" "$old_list"; then
   [ "$(git config house-rules.private-names)" != none ] || exit 0
-  echo "Not sent: there is no list of private names in $list, so nobody can say that none is in here."
+  echo "Not sent: there is no list of private names in $new_list, so nobody can say that none is in here."
   echo 'Somebody who has none to keep back says so once for this copy: git config house-rules.private-names none'
   exit 1
 fi
@@ -24,7 +46,7 @@ temporary=$(mktemp -d) && echo x > "$temporary/found" || {
   exit 1
 }
 trap 'rm -rf "$temporary"' EXIT
-grep -v -e "$A_COMMENT" -e "$AN_EMPTY_LINE" "$list" > "$temporary/names"
+grep -hsv -e "$A_COMMENT" -e "$AN_EMPTY_LINE" "$new_list" "$old_list" > "$temporary/names"
 refused=0
 
 # --- finding a name in a text -----------------------------------------------------------------------------------------

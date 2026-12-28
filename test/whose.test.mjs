@@ -1,6 +1,5 @@
 // What `whose` tells an agent about real files, folders, links and repositories.
 import assert from 'node:assert/strict';
-import { chmodSync } from 'node:fs';
 import { join } from 'node:path';
 import { CARDS, has, hasNot, json, PLUGIN, scene, scenes } from './home.mjs';
 
@@ -51,7 +50,7 @@ scenes('whose: no card on the computer', () => {
   });
 
   scene('one card, and it cannot be read: hands off, as with any card', async (home) => {
-    home.write('~/.config/areas/Museum.json', '{');
+    home.write('~/.oma/areas/Museum.json', '{');
     home.write(PAGE);
 
     const said = await home.whose(PAGE);
@@ -68,7 +67,7 @@ scenes('whose: no card on the computer', () => {
   });
 
   scene('the folder of the cards leads nowhere: there may be a card, so hands off', async (home) => {
-    home.link('~/.config/areas', '~/gone');
+    home.link('~/.oma/areas', '~/gone');
     home.write(PAGE);
 
     has(await home.whose(PAGE), 'cannot be read', HANDS_OFF);
@@ -81,10 +80,134 @@ scenes('whose: no card on the computer', () => {
     home.write(PAGE);
 
     for (const mode of [0o000, 0o600, 0o300]) {
-      chmodSync(home.path('~/.config/areas'), mode);
-      has(await home.whose(PAGE), 'cannot be read', HANDS_OFF);
+      await home.closed('~/.oma/areas', mode, async () => has(await home.whose(PAGE), 'cannot be read', HANDS_OFF));
     }
-    chmodSync(home.path('~/.config/areas'), 0o700);
+  });
+});
+
+scenes('the folders of the cards: the new one and the old one', () => {
+  const NEW = '~/.oma/areas';
+  const OLD = '~/.config/areas';
+  const DIFFERS = 'The card `museum.json` in `~/.oma/areas` differs from the one in `~/.config/areas`, so it cannot be read.';
+  const PLAN = '~/Saltmere/Plan.md';
+
+  /** The cards of both areas in the old folder, as version 0.0.3 left them. */
+  const asBefore = (home) => {
+    both(home);
+    home.move(NEW, OLD);
+    home.write(PLAN);
+    home.write(PAGE);
+  };
+
+  scene('all cards lie in the old folder, and there is no new one or an empty one: they count', async (home) => {
+    asBefore(home);
+    has(await home.whose(PLAN, SITE), 'Saltmere Museum: the card names the folder', ASK);
+
+    home.folderAt(NEW);
+    has(await home.whose(PLAN, SITE), 'Saltmere Museum: the card names the folder', ASK);
+    has(await home.list('~/Saltmere'), 'Saltmere Museum, because its card names the folder', 'Other areas on this computer: Own work.');
+  });
+
+  scene('the museum\'s card stands only in the old folder, and the new one holds hers: its work is still the museum\'s', async (home) => {
+    asBefore(home);
+    home.move(`${OLD}/own.json`, `${NEW}/own.json`);
+    home.write(CASE_TEXTS);
+
+    has(await home.whose(PLAN, SITE), 'Saltmere Museum: the card names the folder', ASK);
+    has(await home.whose(CASE_TEXTS, SITE), 'Own work', ASK, 'word of another area');
+    has(await home.whose(PAGE, SITE), MAY_GO);
+    has(await home.list('~/Saltmere'), 'Saltmere Museum, because its card names the folder', 'Other areas on this computer: Own work.');
+  });
+
+  scene('the same card in both folders is one card, and nobody hears of it', async (home) => {
+    asBefore(home);
+    both(home);
+
+    has(await home.whose(PLAN, SITE), 'Saltmere Museum: the card names the folder');
+    has(await home.whose(PAGE, SITE), MAY_GO);
+    const said = await home.list('~/Saltmere');
+    has(said, 'Other areas on this computer: Own work.');
+    hasNot(said, 'differs', 'cannot be read');
+
+    home.cards({ own: OWN });
+    home.remove(OLD);
+    home.link(OLD, NEW);
+    home.write('~/Downloads/measurements.pdf');
+    has(await home.whose('~/Downloads/measurements.pdf'), 'Own work: there is no other card.');
+  });
+
+  scene('the museum\'s card differs in the two folders: it cannot be read, nothing leaves, and the list names both files', async (home) => {
+    asBefore(home);
+    home.cards({ museum: { ...MUSEUM, send_to: [SITE] } });
+
+    has(await home.whose(PLAN, SITE), 'Nobody knows whose this is', 'The card museum.json cannot be read', ASK);
+    has(await home.whose(PAGE, SITE), 'Own work', `${ASK}, because a card on this computer cannot be read`);
+    const said = await home.list();
+    has(said, DIFFERS);
+    assert.equal(said.split('cannot be read').length, 2, said);
+  });
+
+  scene('two files with different names carry the name of one area: two cards, as in one folder', async (home) => {
+    asBefore(home);
+    home.write(`${NEW}/Museum of Saltmere.json`, json(MUSEUM));
+
+    has(await home.whose(PLAN), 'Nobody knows whose this is: two cards');
+  });
+
+  scene('the name of the computer: from either folder, and from both when it is the same', async (home) => {
+    asBefore(home);
+    home.write(`${OLD}/own.json`, json({ ...OWN, agents_on: ['Cellar'] }));
+    home.write(`${OLD}/This computer.txt`, 'Cellar\n');
+    has(await home.whose(PAGE, SITE), MAY_GO);
+    has(await home.list(), 'It is called Cellar.');
+
+    home.computer('Cellar\r');
+    has(await home.whose(PAGE, SITE), MAY_GO);
+
+    home.remove(`${OLD}/This computer.txt`);
+    has(await home.whose(PAGE, SITE), MAY_GO);
+  });
+
+  scene('the two folders give the computer two names: no card fits it', async (home) => {
+    asBefore(home);
+    home.write(`${OLD}/This computer.txt`, 'Cellar\n');
+    home.computer('Counter');
+
+    for (const name of ['Cellar', 'Counter', 'this computer']) {
+      home.write(`${OLD}/own.json`, json({ ...OWN, agents_on: [name] }));
+      const said = await home.whose(PAGE, SITE);
+      has(said, 'agents may work on it on this computer, whose name is not known');
+      hasNot(said, 'may go');
+    }
+    has(await home.list(), 'It has two names, one in `~/.oma/areas/This computer.txt` and one in `~/.config/areas/This computer.txt`');
+  });
+
+  scene('one of the folders leads nowhere: a card that cannot be read, beside the cards of the other', async (home) => {
+    asBefore(home);
+    home.link(NEW, '~/gone');
+
+    has(await home.whose(PAGE, SITE), 'Own work', `${ASK}, because a card on this computer cannot be read`);
+    has(await home.list(), `The card \`${NEW}/*\` cannot be read`);
+  });
+
+  scene('one of the folders, or the one around it, cannot be opened: a card that cannot be read, and not a missing one', async (home) => {
+    if (process.getuid() === 0) return; // root may open every folder
+    both(home);
+    home.write(PAGE);
+    home.folderAt(OLD);
+
+    for (const [closed, folder] of [[OLD, OLD], ['~/.config', OLD], [NEW, NEW], ['~/.oma', NEW]]) {
+      await home.closed(closed, 0o000, async () => {
+        has(await home.whose(PAGE, SITE), 'cannot be read', ASK);
+        has(await home.list(), `The card \`${folder}/*\` cannot be read`);
+      });
+    }
+  });
+
+  scene('a card in the old folder that is broken is named where it lies', async (home) => {
+    home.write(`${OLD}/Museum.json`, '{');
+
+    has(await home.list(), `The card \`${OLD}/Museum.json\` cannot be read`);
   });
 });
 
@@ -153,7 +276,7 @@ scenes('whose: a card that cannot be read', () => {
   for (const name of ['Museum.json.txt', 'Museum.JSON']) {
     scene(`a card saved as ${name} counts as one that cannot be read`, async (home) => {
       home.cards({ own: OWN });
-      home.write(`~/.config/areas/${name}`, json(MUSEUM));
+      home.write(`~/.oma/areas/${name}`, json(MUSEUM));
       home.write(CASE_TEXTS);
 
       has(await home.whose(CASE_TEXTS, SITE), 'cannot be read', `${ASK}, because a card on this computer cannot be read`);
@@ -162,7 +285,7 @@ scenes('whose: a card that cannot be read', () => {
 
   scene('a card that is a link to nowhere counts as one that cannot be read', async (home) => {
     home.cards({ own: OWN });
-    home.link('~/.config/areas/Museum.json', '~/gone');
+    home.link('~/.oma/areas/Museum.json', '~/gone');
     home.write(CASE_TEXTS);
 
     has(await home.whose(CASE_TEXTS, SITE), 'cannot be read', ASK);
@@ -170,7 +293,7 @@ scenes('whose: a card that cannot be read', () => {
 
   scene('the name of the computer was written on Windows: its line end does not count', async (home) => {
     home.cards({ own: { ...OWN, agents_on: ['Cellar'] } });
-    home.write('~/.config/areas/This computer.txt', 'Cellar\r\n');
+    home.write('~/.oma/areas/This computer.txt', 'Cellar\r\n');
     home.write(PAGE);
 
     has(await home.whose(PAGE, SITE), MAY_GO);
@@ -368,7 +491,7 @@ scenes('whose: a folder of the museum in a repository of her own', () => {
 
   scene('a third card cannot be read: nobody knows, because it may name a narrower place', async (home) => {
     await labels(home);
-    home.write('~/.config/areas/Theatre.json', '{');
+    home.write('~/.oma/areas/Theatre.json', '{');
 
     has(await home.whose(PLAN, BACK), 'Nobody knows whose this is: two cards. The card Theatre.json cannot be read', 'ask first');
   });

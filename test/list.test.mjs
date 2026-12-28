@@ -67,7 +67,7 @@ scenes('list: the cards', () => {
   for (const name of ['Museum.json.txt', 'Museum.JSON']) {
     scene(`a card saved as ${name}: the list names it`, async (home) => {
       home.cards({ own: OWN });
-      home.write(`~/.config/areas/${name}`, json(MUSEUM));
+      home.write(`~/.oma/areas/${name}`, json(MUSEUM));
 
       has(await home.list(), `${name}\` cannot be read`);
     });

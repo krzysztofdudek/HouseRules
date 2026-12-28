@@ -11,14 +11,21 @@ const ENV = ['HOME', 'HTTPS_PROXY', 'HTTP_PROXY', 'LANG', 'PATH', 'PWD', 'USER']
 const SKILLS = readdirSync(join(PLUGIN, 'skills')).sort();
 const VERSION = JSON.parse(readFileSync(join(PLUGIN, 'plugin.json'), 'utf8')).version;
 
-/** Words that would show whose computer this is: its home folder, and the private names of the check before a push. */
+/** The private names of the check before a push, from the new place and from the old one. */
+export function privateNames(home = homedir()) {
+  return ['.oma/house-rules/config/private-names', '.config/private-names']
+    .map((list) => join(home, list))
+    .flatMap((list) => (existsSync(list) ? readFileSync(list, 'utf8').split('\n') : []))
+    .filter((line) => line.trim() && !line.startsWith('#'));
+}
+
+/** Words that would show whose computer this is: its home folder, and the private names. */
 function wordsOfTheStarter() {
-  const list = join(homedir(), '.config/private-names');
-  const names = existsSync(list) ? readFileSync(list, 'utf8').split('\n') : [];
+  const names = privateNames();
   const own = [homedir(), userInfo().username];
   const plugin = ['plugin.json', '.claude-plugin/marketplace.json'].map((file) => readFileSync(join(PLUGIN, file), 'utf8').toLowerCase());
   return [...own, ...names].map((word) => word.trim().toLowerCase())
-    .filter((word) => word.length > 3 && !word.startsWith('#') && !plugin.some((text) => text.includes(word)));
+    .filter((word) => word.length > 3 && !plugin.some((text) => text.includes(word)));
 }
 
 const WORDS = wordsOfTheStarter();

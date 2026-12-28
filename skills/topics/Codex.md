@@ -11,7 +11,7 @@ extends = ":workspace"
 [permissions.house-rules.filesystem]
 "~/Workspace" = "write"
 "~/Workspace/.git" = "write"
-"~/.config/areas" = "write"
+"~/.oma/areas" = "write"
 ```
 
 Each further Workspace needs its own two lines. One with a copy on a server also needs the network: `[permissions.house-rules.network]` with `enabled = true`. That opens it for every command in Codex: say so before you write the line. After a no, save when they allow it.

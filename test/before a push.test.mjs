@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { has, hasNot, PLUGIN, scene, scenes } from './home.mjs';
 
-const LIST = '~/.config/private-names';
+const LIST = '~/.oma/house-rules/config/private-names';
+const OLD_LIST = '~/.config/private-names';
 const NAMES = '# invented\nSaltmere\nMarl Street\nTideBook\n';
 /** No refusal may show a name: whoever reads it may be anybody. */
 const SHOWN = /altmere|arl.*treet|ide.*ook/;
@@ -153,5 +154,39 @@ scenes('the check before a push', () => {
 
     assert.equal(exit, 0, said);
     hasNot(said, 'there is no list');
+  });
+
+  scene('the list lies in the old place: it counts, also beside a new one without a name', async (home) => {
+    await repository(home);
+    home.append('~/Plans/Plan.md', 'For Saltmere.\n');
+    await commit(home, 'A change');
+    home.move(LIST, OLD_LIST);
+
+    await isRefused(push(home, 'origin', 'main'), 'A private name in Plan.md, line 2');
+    home.write(LIST, '# no name yet\n\n');
+    await isRefused(push(home, 'origin', 'main'), 'A private name in Plan.md, line 2');
+  });
+
+  scene('both places hold a list: the words of both count, also when the first ends without a line end', async (home) => {
+    await repository(home);
+    home.write(LIST, 'TideBook');
+    home.write(OLD_LIST, 'Saltmere\n');
+    home.append('~/Plans/Plan.md', 'For Saltmere.\nA tidebook.\n');
+    await commit(home, 'A change');
+
+    await isRefused(push(home, 'origin', 'main'), 'Plan.md, line 2', 'Plan.md, line 3');
+  });
+
+  scene('one of the two lists is there and cannot be opened: nothing goes, whatever the other one says', async (home) => {
+    if (process.getuid() === 0) return; // root may open everything
+    await repository(home);
+    home.write(OLD_LIST, 'lantern\n');
+    home.append('~/Plans/Plan.md', 'For Saltmere.\n');
+    await commit(home, 'A change');
+    await home.git('~/Plans', 'config', 'house-rules.private-names', 'none');
+
+    for (const closed of [LIST, '~/.oma', OLD_LIST]) {
+      await home.closed(closed, 0o000, () => isRefused(push(home, 'origin', 'main'), 'cannot be opened'));
+    }
   });
 });

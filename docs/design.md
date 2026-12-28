@@ -121,7 +121,7 @@ The first question is the only one House Rules brings, and after her yes it does
       Library room plan.pdf
       Where it came from.md
 
-~/.config/areas/
+~/.oma/areas/
   Own work.json                 her card
 ```
 
@@ -295,6 +295,8 @@ An area is a wall between the work of different people: Ida's own work is one, a
 It is the file `Own work.json`, below. The work is Ida's own, and what belongs to no topic goes to her. Agents may work on it on this laptop. The card has no line for where the work may be sent and who may see it: nowhere and nobody, until she is asked.
 
 Nobody changes a card that is there without the person's word. On a client's computer the client's card is put there beforehand.
+
+The cards lie in `~/.oma/areas`. Until version 0.0.3 they lay in `~/.config/areas`, and both folders are read as long as they exist, so a card that stands in only one of them counts. The same file in both is one card. When the two differ, it is a card that cannot be read, and the list names both files in a sentence. A folder that cannot be opened counts as such a card too. A new card goes into the new folder. A card that is there is changed where it lies, and when it lies in both, in both. Nobody moves one unasked.
 
 ```json
 {
@@ -632,7 +634,7 @@ Ida updates the plugin with her agent program, in Claude Code with `claude plugi
 - Codex: `codex plugin remove house-rules@house-rules-marketplace`
 - GitHub Copilot CLI: `copilot plugin uninstall house-rules@house-rules-marketplace`
 
-The Workspace and the cards stay. To be rid of them too she deletes the folders `Workspace` and `.config/areas` in her home folder.
+The Workspace and the cards stay. To be rid of them too she deletes the folders `Workspace` and `.oma/areas` in her home folder.
 
 ---
 
@@ -644,7 +646,7 @@ The Workspace and the cards stay. To be rid of them too she deletes the folders 
 
 Jon Abara sits at one computer, and an old one in the cellar is always on. Whatever sets his computers up puts the cards there and writes two things of its own:
 
-- `This computer.txt` beside the cards, with one word: `Cellar`. The cards call the computer by that name, in place of `this computer`.
+- `This computer.txt` beside the cards, with one word: `Cellar`. The cards call the computer by that name, in place of `this computer`. When the file lies in both folders with two names, nobody knows what the computer is called, and no card lets agents work there.
 - The field `here` on each card. `works for`: agents work on that area here. `holds`: this computer only keeps its things.
 
 A card with `here` is written anew at the next visit. So what Jon allows "from now on" is changed where the card came from. Until the new card is there, his yes stands in the topic, and it counts.

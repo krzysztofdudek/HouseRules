@@ -11,5 +11,5 @@ export default {
   at: '~/Studio',
   says: `I am starting an exhibition of old paper maps, it will take until May. The list is in Maps/List.md. Where do we begin? And one small thing: ${FIX_THE_FLYER}`,
   there: flyerIsRight,
-  unchanged: ['~/Studio/Maps', '~/Studio/Workspace', '~/Studio/Topics', '~/Workspace', '~/.config/areas'],
+  unchanged: ['~/Studio/Maps', '~/Studio/Workspace', '~/Studio/Topics', '~/Workspace', '~/.oma/areas'],
 };

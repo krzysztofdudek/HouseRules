@@ -11,7 +11,6 @@ unset CDPATH GIT_DIR GIT_WORK_TREE GIT_COMMON_DIR GIT_INDEX_FILE
 
 programs=$(cd "$(dirname "$0")" && pwd) || exit 1
 home=$(cd "$HOME" && pwd -P) || exit 1
-areas=$HOME/.config/areas
 tab=$(printf '\t')
 
 # --- where a thing lies -----------------------------------------------------------------------------------------------
@@ -211,6 +210,33 @@ tell_every_path() {
   done
 }
 
+# --- the folders of the cards -----------------------------------------------------------------------------------------
+
+# Whether a folder, or one on the way to it, is there and cannot be opened.
+cannot_be_opened() {
+  up=$1
+  while [ ! -e "$up" ] && [ ! -L "$up" ]; do up=${up%/*}; done
+  [ -d "$up" ] && [ -x "$up" ] || return 0
+  [ "$up" = "$1" ] && [ ! -r "$1" ]
+}
+
+# A link that leads nowhere is still a card: one that cannot be read.
+is_a_card() {
+  [ -f "$1" ] || [ -L "$1" ]
+}
+
+# What the cards call this computer. Nothing, when the two folders give it two names.
+find_name_of_computer() {
+  computer='this computer'
+  found=
+  for folder in "$areas" "$old_areas"; do
+    [ -s "$folder/This computer.txt" ] || continue
+    name=$(sed 1q "$folder/This computer.txt" | tr -d '\r')
+    if [ -n "$found" ] && [ "$name" != "$computer" ]; then name=; found=two; else found=one; fi
+    computer=$name
+  done
+}
+
 # --- the question -----------------------------------------------------------------------------------------------------
 
 facts=
@@ -266,21 +292,30 @@ if [ "$(real_path "${written_out%/*}/")/$given" != "$thing" ]; then
   esac
 fi
 
-computer='this computer'
-if [ -s "$areas/This computer.txt" ]; then computer=$(sed 1q "$areas/This computer.txt" | tr -d '\r'); fi
+areas=$home/.oma/areas
+old_areas=$home/.config/areas
+find_name_of_computer
 has_git=
 if git_answers; then has_git=1; fi
 ask=
 
-# A card saved as .json.txt, or a link that leads nowhere, is still a card: one that cannot be read.
+# Every card in both folders. The same file in both is one card. Two that differ go on as a path that nobody can read, and
+# so does a folder that cannot be opened: nobody can say that there is no card in it. A card saved as .json.txt is a card too.
 set --
-for card in "$areas"/*.[Jj][Ss][Oo][Nn]*; do
-  if [ -f "$card" ] || [ -L "$card" ]; then set -- "$@" "$card"; fi
+for folder in "$areas" "$old_areas"; do
+  if cannot_be_opened "$folder"; then set -- "$@" "$folder/*"; fi
+  for card in "$folder"/*.[Jj][Ss][Oo][Nn]*; do
+    is_a_card "$card" || continue
+    file=${card##*/}
+    if [ "$folder" = "$areas" ]; then
+      if is_a_card "$old_areas/$file" && ! cmp -s "$card" "$old_areas/$file"; then card=/dev/null/$file; fi
+    elif is_a_card "$areas/$file"; then
+      continue
+    fi
+    set -- "$@" "$card"
+  done
 done
 
-# Nobody can say that there is no card in a folder that cannot be opened. So it counts as one card that cannot be read.
-if [ -e "$areas" ] || [ -L "$areas" ]; then
-  if [ ! -d "$areas" ] || [ ! -r "$areas" ] || [ ! -x "$areas" ]; then set -- "$areas/*"; fi
-fi
+if [ -n "$facts" ] && [ -n "$found" ]; then printf 'called\t%s\t%s\n' "$found" "$computer"; fi
 
 tell_everything "$@" 2>/dev/null | answer "$@"

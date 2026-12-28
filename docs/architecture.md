@@ -214,6 +214,9 @@ That is about 30 conversations. The result goes into the release: the commit, th
 About the save:
 
 - **Another agent writes while git brings something in.** git looks at a file and puts the newer one in its place a moment later, in a large Workspace about a tenth of a second. A line written into the file itself in that moment is kept: the save holds a second name for each such file. A program that writes a whole new file and moves it over the old one in that same moment loses what it wrote, and the save does not see it. Trials with a plain join of git lost a line in none of 42 tries at ordinary speed, and in 4 of 30 on a slowed disk. To close it, the save would have to replace the files itself, one by one, and no longer git.
+- **`--update` takes a join back.** A line that another agent appends to a page while its two versions stand there goes with it.
+- **Thousands of new pages that were not sent yet** make a join slow, because each gets a second name: with 3,000 of them about 3 seconds.
+- **A picture that another agent writes during a join** covers the one that came in. The one that came in is still in the earlier versions.
 - **Another program brings the folder up to date by itself.** The lock of the save does not hold it, and git by itself writes over a file that `.gitignore` names, a film that was left out for one, when another file comes in under that name. Whether git dropped something is looked at after the joins of the save, not after those of another program.
 - **Names that differ only in capitals.** On a Mac a page that got other capitals keeps its old name on the other laptops.
 - A name with a line break in it. Every list in the save has one name a line.

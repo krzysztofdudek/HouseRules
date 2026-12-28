@@ -66,7 +66,7 @@ What is worked on, what was decided and whose it is stands in plain files, not i
 - **What other people will read,** the person sees first, word for word.
 - **Before you delete for good what you did not make, or spend money:** ask.
 - **Work you will not finish in this sitting, or that somebody else will carry:** skill `topics`, before you begin.
-- **You lead a topic and can start other conversations:** write no code yourself, give that and anything big away.
+- **You lead a topic and can start other conversations:** give away all code and every task written down there.
 - **A decision** goes into the topic's status file at once, in the person's words.
 - **You changed something in the Workspace:** `save "<what changed>"` before your turn ends.
 - **Before you ask the person something, give work away, or change a topic somebody else leads:** skill `conversations`.

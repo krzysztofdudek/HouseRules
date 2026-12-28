@@ -144,9 +144,12 @@ function add_address(repository, address,   n) {
 function look(path, given,   reason) {
   if (WHY_NOT != "") return
   reason = why_it_asks(path, WRITTEN, TO, given)
+  # A folder may hold what a client's card names, and both cards may name the place. It is still no work of one area.
+  if (reason == "" && AREA_OF_IT != THINGS_AREA) reason = "it belongs to " VALUE[AREA_OF_IT, "name"]
   if (reason == "") return
   WHY_NOT = reason
   WHERE = path
+  IS_A_CLIENTS = AREA_OF_IT && is_a_client(AREA_OF_IT)
 }
 
 # --- the answer for a program -----------------------------------------------------------------------------------------
@@ -239,7 +242,7 @@ function print_whether_it_may_go() {
 function print_how_to_ask() {
   if (BROKEN) print "Offer to mend the card (skill `areas`)."
   else if (AREA && BY == "its Workspace") print "Show the person what would go, say who can read it there, and ask."
-  else if (VALUE[AREA, "kind"] != "own") print "Show the person what would go, say who can read it there, and ask: this once, or not."
+  else if (IS_A_CLIENTS || is_a_client(AREA)) print "Show the person what would go, say who can read it there, and ask: this once, or not."
   else print "Show the person what would go, say who can read it there, and ask: this once, from now on, or not. \"From now on\" goes onto the card (skill `areas`)."
 }
 

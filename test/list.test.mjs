@@ -56,6 +56,14 @@ scenes('list: the cards', () => {
     });
   }
 
+  scene('the conversation starts in a folder of the museum inside her own: the list names the museum', async (home) => {
+    home.cards({ own: OWN, museum: { ...MUSEUM, recognise: { folders: ['~/Studio/Hall/**'] } } });
+    home.folderAt('~/Studio/Hall/Plans');
+
+    has(await home.list('~/Studio/Hall/Plans'), 'This conversation started in `~/Studio/Hall/Plans`: Saltmere Museum, because its card names the folder.', 'Other areas on this computer: Own work.');
+    has(await home.list('~/Studio'), 'This conversation started in `~/Studio`: Own work');
+  });
+
   for (const name of ['Museum.json.txt', 'Museum.JSON']) {
     scene(`a card saved as ${name}: the list names it`, async (home) => {
       home.cards({ own: OWN });

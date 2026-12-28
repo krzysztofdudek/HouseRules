@@ -357,7 +357,7 @@ Monday, 15 March.
 
 On `Own work.json` the folders are now `["~/Studio/**", "~/Downloads/Map scans/**"]`.
 
-A folder that lies inside a folder of another area goes on no card. The agent offers to move it.
+A client's folder that lies inside a folder or a repository of Ida's own goes on the client's card, and what is in it is the client's. A folder of her own inside a client's, or one client's inside another's, goes on no card. The agent offers to move it.
 
 From now on the list tells a conversation only about the area whose folder it started in, and of the other just the name. In her home folder, which no card names, it names both, and the agent looks into both until it knows which one she means.
 
@@ -396,7 +396,7 @@ An agent asks. A program that has nobody to ask refuses.
 |---|---|
 | She deleted her card. | "The card that says whose work is on this laptop is missing. Shall I write it again? Until then I ask before anything leaves." |
 | She renamed the folder Workspace. | "Your card points to the folder Workspace, and it isn't there. Is it the one called Studio notes?" |
-| Two cards claim one thing. | "I can't tell whose the visitor page in Studio is. It's in your folder, and it came from the museum's server. I haven't changed it." |
+| Two cards claim one thing, and the narrower place is not on a client's card. | "I can't tell whose the sketches in Saltmere are. Your card names that folder, and it lies in the museum's. I haven't changed them." |
 | No card claims it. | "Whose is measurements.pdf? Nothing in its name tells me." |
 | The museum's card is broken, or newer than the plugin. | "I can't read the museum's card, so I can't tell what is theirs. I go on working. Until the card is mended I ask before anything leaves." |
 | A field on a card is nearly one of these. | "The museum's card says `recognize`, and I know only `recognise`. So nothing under it counts now. Shall I mend it?" |
@@ -411,9 +411,14 @@ The agent asks a small program in the plugin before it changes or sends a thing 
 
 ```
 $ whose "~/Studio/Visitor page"
+Saltmere Museum: the card names the repository git.example.org/saltmere/visitor-page.
+This says only whose it is. Before it goes anywhere, also on the person's word, ask again with the place.
+Nothing of another area goes into it. A copy of somebody else's text stays theirs: ask with the file it came from.
+
+$ whose "~/Saltmere/Sketches"
 Nobody knows whose this is: two cards.
-- Own work: the card names the folder ~/Studio/**
-- Saltmere Museum: the card names the repository git.example.org/saltmere/visitor-page
+- Own work: the card names the folder ~/Saltmere/Sketches/**
+- Saltmere Museum: the card names the folder ~/Saltmere/**
 Leave it as it is, change nothing in it, and ask the person.
 
 $ whose "~/Studio/Site/index.html" ida-morrow.example
@@ -428,7 +433,7 @@ Show the person what would go, say who can read it there, and ask: this once, fr
 Nothing of another area goes into it. A copy of somebody else's text stays theirs: ask with the file it came from.
 ```
 
-Asked about a folder, it also names what in it belongs to somebody else. With only one card on the computer the last sentence is left out. For a client's thing the agent offers "this once" and no more. "From now on" goes onto a client's card only when Ida says it by herself.
+The second answer comes when Ida's card also names the folder `~/Saltmere/Sketches/**`. Asked about a folder, it also names what in it belongs to somebody else. With only one card on the computer the last sentence is left out. For a client's thing the agent offers "this once" and no more. "From now on" goes onto a client's card only when Ida says it by herself.
 
 **Whose is it?** The first line that fits decides:
 
@@ -437,7 +442,9 @@ Asked about a folder, it also names what in it belongs to somebody else. With on
 3. A card has a word that stands in its name or in the name of a folder it lies in.
 4. There is only one card, or one card names this computer.
 
-Two cards on one line, or no line that fits: nobody knows, and the agent asks. A card that cannot be read still counts as a card. When agents may not work on it here, that is the whole answer.
+When two cards or more fit on line 2, the narrower place wins if it stands on a client's card: the folder it names, or the root of the repository, lies inside that of every other card, and all the others are the person's own. So a client's folder in Ida's own repository is the client's.
+
+Two cards on one line in every other case, or no line that fits: nobody knows, and the agent asks. So it is when the narrower place is on the person's own card, when two clients claim the thing, when both cards name the same place, and when a card on the computer cannot be read. Such a card still counts as a card. When agents may not work on it here, that is the whole answer.
 
 On a computer without any card the agent does what the person asks for there, and asks before anything leaves. What came from somebody else's repository, or bears somebody else's name, it mentions in a word.
 
@@ -451,7 +458,9 @@ The program follows a link, and reads every address a repository has, also one t
 - `send_to` names the place, or a repository goes back to where it came from.
 - Neither the name it was asked about nor the name a link leads to holds a word of another area. The names of its folders do not count, nor does its own in a repository that a card names.
 
-What lies in an area's Workspace leaves without a question only for that Workspace's own copy. A folder leaves only when everything in it may.
+What lies in an area's Workspace leaves without a question only for that Workspace's own copy. A folder leaves only when everything in it may, and nothing in it belongs to another area.
+
+A repository goes back to where it came from as a whole, because git sends it so. A client's folder in it does not hold it back, and one file in it gets the answer of the repository, as long as it is known whose the file is and agents may work on it here. Any other place asks first, for the repository and for a folder that holds the client's folder.
 
 `Whose work is this.json` holds the cards of this page and questions with their answers. Each tool that reads the cards runs all of them among its own tests and says how many it got right.
 

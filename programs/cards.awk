@@ -265,7 +265,7 @@ function name_of(path) {
 # --- the rule ---------------------------------------------------------------------------------------------------------
 
 # Sets AREA, the number of the card or 0, and BY, what decided it. Also INSIDE, the repository the thing lies in.
-function whose(path,   step, c, reason, claims) {
+function whose(path,   step, c, reason, claims, CLAIMANT) {
   AREA = 0
   BY = CARDS ? "nothing matches" : "no card"
   INSIDE = innermost_repository(path)
@@ -275,23 +275,62 @@ function whose(path,   step, c, reason, claims) {
   }
   FOLDED_PATH = fold(path)
   FOLDED_SHORT = fold(short(path))
-  # The first step on which a card claims the thing decides. Two cards on one step: nobody knows.
+  # The first step on which a card claims the thing decides. Two cards on one step: nobody knows, or the narrower place
+  # of a client.
   for (step = 1; step <= 4; step++) {
     claims = 0
     for (c = 1; c <= CARDS; c++) {
       reason = READABLE[c] ? claim(c, step) : ""
       if (reason == "") continue
-      claims++
+      CLAIMANT[++claims] = c
       AREA = c
       BY = reason
     }
     if (claims == 1) return
     if (claims > 1) {
-      AREA = 0
-      BY = "two cards"
+      AREA = step == 2 ? narrower_client(CLAIMANT, claims) : 0
+      BY = AREA ? claim(AREA, step) : "two cards"
       return
     }
   }
+}
+
+# Of the cards that claim the thing by a folder or a repository: the one client's, when its place lies inside the place of
+# each other one. Two clients, the same place, or a card that cannot be read: none.
+function narrower_client(CLAIMANT, claims,   i, client, inner) {
+  if (BROKEN) return 0
+  client = 0
+  for (i = 1; i <= claims; i++) {
+    if (!is_a_client(CLAIMANT[i])) continue
+    if (client) return 0
+    client = CLAIMANT[i]
+  }
+  if (!client) return 0
+  inner = depth(client)
+  for (i = 1; i <= claims; i++) if (CLAIMANT[i] != client && depth(CLAIMANT[i]) >= inner) return 0
+  return client
+}
+
+# How deep the innermost place of a card around the thing lies. All of them are folders on the way to it, so the longer
+# one lies inside the shorter one. A folder with a * in it has no certain place: a client's never wins by it, and the
+# person's own never loses.
+function depth(c,   i, place_of_card, deepest) {
+  deepest = named_repository(c, INSIDE) != "" ? length(fold(INSIDE)) : 0
+  for (i = 1; i <= COUNT[c, "recognise.folders"]; i++) {
+    place_of_card = COMPARED[c, "recognise.folders", i]
+    if (!lies_under(FOLDED_PATH, place_of_card)) continue
+    if (index(place_of_card, "*")) {
+      if (!is_a_client(c)) return length(FOLDED_PATH)
+      continue
+    }
+    if (length(place_of_card) > deepest) deepest = length(place_of_card)
+  }
+  return deepest
+}
+
+# A card without a kind is a client's.
+function is_a_client(c) {
+  return VALUE[c, "kind"] != "own"
 }
 
 function claim(c, step) {
@@ -319,6 +358,11 @@ function works_here(c) {
   return named_computer(c, "agents_on") != ""
 }
 
+function some_card_names(repository,   c) {
+  for (c = 1; c <= CARDS; c++) if (READABLE[c] && named_repository(c, repository) != "") return 1
+  return 0
+}
+
 function came_from(repository, address,   i) {
   for (i = 1; i <= ADDRESSES[repository]; i++) if (ADDRESS[repository, i] == address) return 1
   return 0
@@ -326,8 +370,10 @@ function came_from(repository, address,   i) {
 
 # Why this one thing asks before it goes to a place, or nothing. `written` is the place as somebody wrote it,
 # `address` the same in the form of place(), `given` the name the thing was called by, which may be the name of a link.
-function why_it_asks(path, written, address, given,   goes_home, known, name, reason) {
+# Afterwards AREA_OF_IT is the area of the thing, also when the answer is that of its repository.
+function why_it_asks(path, written, address, given,   goes_home, known, name, reason, area) {
   whose(path)
+  AREA_OF_IT = area = AREA
   if (BROKEN) return "a card on this computer cannot be read"
   if (!is_one_plain_address(written)) return "that is not one plain address"
   if (!AREA) return "nobody knows whose it is (" BY ")"
@@ -340,8 +386,15 @@ function why_it_asks(path, written, address, given,   goes_home, known, name, re
   }
   if (BY != "folder" && BY != "repository") return "no card names its folder or its repository"
 
+  # git sends a repository home as a whole, so the answer for one file in it is the answer for the repository.
+  if (goes_home && path != INSIDE) {
+    reason = why_it_asks(INSIDE, written, address, "")
+    AREA_OF_IT = area
+    return reason == "" ? "" : "the repository goes there as a whole, and " reason
+  }
+
   known = named_repository(AREA, INSIDE) != ""
-  if (ADDRESSES[INSIDE] && !known) return "no card names the repository " ADDRESS_SHOWN[INSIDE, 1]
+  if (ADDRESSES[INSIDE] && !some_card_names(INSIDE)) return "no card names the repository " ADDRESS_SHOWN[INSIDE, 1]
   # Back to where it came from it may go only when the card names that very address: a repository may have a second one.
   if (named_place(AREA, "recognise.repositories", address) == "") goes_home = 0
   if (!goes_home && named_place(AREA, "send_to", address) == "") return "the card does not name " address

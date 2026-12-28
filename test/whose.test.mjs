@@ -209,7 +209,7 @@ scenes('whose: what is in a folder', () => {
     has(
       await home.whose('~/Studio'),
       'Own work: the card names the folder',
-      'But not everything in it: ~/Studio/Visitor page, nobody knows whose, two cards',
+      'But not everything in it: ~/Studio/Visitor page, Saltmere Museum',
       '~/Saltmere/Plans, Saltmere Museum',
     );
   });
@@ -246,7 +246,7 @@ scenes('whose: what is in a folder', () => {
     home.cards({ own: OWN, museum: { ...MUSEUM, recognise: { folders: ['~/Studio/Hall/**'] } } });
     home.write('~/Studio/Hall/a.md');
 
-    has(await home.whose('~/Studio'), '~/Studio/Hall, nobody knows whose, two cards');
+    has(await home.whose('~/Studio'), 'But not everything in it: ~/Studio/Hall, Saltmere Museum');
   });
 
   scene('a folder with nothing of the museum in it may go', async (home) => {
@@ -279,7 +279,7 @@ scenes('whose: what is in a folder', () => {
     home.write(PAGE);
     await home.repository('~/Studio/Site/visitor-page', { origin: 'https://git.example.org/saltmere/visitor-page.git' });
 
-    has(await home.whose('~/Studio/Site', SITE), ASK, 'visitor-page is in it', 'two cards');
+    has(await home.whose('~/Studio/Site', SITE), ASK, 'visitor-page is in it', 'the card does not name');
   });
 
   scene('a card names the whole home folder: a repository of the museum in it still asks first', async (home) => {
@@ -289,11 +289,94 @@ scenes('whose: what is in a folder', () => {
     has(await home.whose('~', SITE), ASK, 'visitor-page is in it');
   });
 
-  scene('a folder of one area inside a folder of another: nobody knows', async (home) => {
-    home.cards({ own: OWN, museum: { ...MUSEUM, recognise: { folders: ['~/Studio/Saltmere/**'] } } });
-    home.write('~/Studio/Saltmere/a.md');
+  scene('a folder of her own inside a folder of the museum: nobody knows', async (home) => {
+    home.cards({ own: { ...OWN, recognise: { folders: ['~/Saltmere/Sketches/**'] } }, museum: MUSEUM });
+    home.write('~/Saltmere/Sketches/a.md');
 
-    has(await home.whose('~/Studio/Saltmere/a.md'), 'two cards');
+    has(
+      await home.whose('~/Saltmere/Sketches/a.md'),
+      'Nobody knows whose this is: two cards',
+      '- Own work: the card names the folder ~/Saltmere/Sketches/**',
+      '- Saltmere Museum: the card names the folder ~/Saltmere/**',
+    );
+  });
+});
+
+scenes('whose: a folder of the museum in a repository of her own', () => {
+  const LABELS = '~/Code/labels';
+  const HALL = `${LABELS}/Hall`;
+  const PLAN = `${HALL}/Plan.md`;
+  const BACK = 'git.example.org/ida-morrow/labels';
+  const GOES_BACK = `It may go to ${BACK} without a question. What the rules of the repository let out by themselves, such as commits, goes.`;
+  const OWN_REPOSITORIES = { ...OWN, recognise: { ...OWN.recognise, repositories: ['git.example.org/ida-morrow/*'] } };
+  const inHall = { ...MUSEUM, recognise: { ...MUSEUM.recognise, folders: ['~/Saltmere/**', `${HALL}/**`] } };
+
+  async function labels(home, museum = inHall, own = OWN_REPOSITORIES) {
+    home.cards({ own, museum });
+    home.write(PLAN);
+    home.write(`${LABELS}/index.html`);
+    await home.repository(LABELS, { origin: `git@${BACK.replace('/', ':')}.git` });
+  }
+
+  scene('a file in it is the museum\'s, goes back with the repository, and asks before any other place', async (home) => {
+    await labels(home);
+
+    has(await home.whose(PLAN), `Saltmere Museum: the card names the folder ${HALL}/**.`, 'This says only whose it is');
+    has(await home.whose(PLAN, BACK), 'Saltmere Museum', GOES_BACK);
+    has(await home.whose(PLAN, SITE), 'Saltmere Museum', `${ASK}, because the card does not name ${SITE}.`, 'this once, or not.');
+  });
+
+  scene('the repository goes back as a whole, and to any other place it asks', async (home) => {
+    await labels(home);
+
+    has(await home.whose(LABELS, BACK), 'Own work: the card names the repository', GOES_BACK);
+    has(await home.whose(LABELS, SITE), ASK, `${HALL} is in it`, 'this once, or not.');
+    has(await home.whose(LABELS), `But not everything in it: ${HALL}, Saltmere Museum. Ask about it before you change it.`);
+  });
+
+  scene('the link in her studio leads into that folder: the museum\'s', async (home) => {
+    await labels(home);
+    home.link('~/Studio/Plan.md', PLAN);
+
+    has(await home.whose('~/Studio/Plan.md', SITE), `It leads to ${PLAN}`, 'Saltmere Museum', ASK);
+  });
+
+  scene('both cards name the place: her folder with the museum\'s in it still asks', async (home) => {
+    const open = [SITE, BACK];
+    await labels(home, { ...inHall, send_to: open }, { ...OWN_REPOSITORIES, recognise: { folders: ['~/Code/**'], repositories: ['git.example.org/ida-morrow/*'] }, send_to: open });
+
+    has(await home.whose(`${LABELS}/index.html`, SITE), MAY_GO);
+    for (const thing of ['~/Code', LABELS]) has(await home.whose(thing, SITE), ASK, 'it belongs to Saltmere Museum');
+    has(await home.whose('~/Code', BACK), 'ask first', 'it belongs to Saltmere Museum');
+  });
+
+  scene('the repository came from two places, and nobody knows whose it is: one file does not take it along', async (home) => {
+    await labels(home);
+    await home.git(LABELS, 'remote', 'add', 'museum', 'https://git.example.org/saltmere/labels.git');
+
+    has(await home.whose(PLAN, 'git.example.org/saltmere/labels'), 'ask first, because the repository goes there as a whole, and nobody knows whose it is (two cards)');
+  });
+
+  scene('agents do not work for the museum here: a file of theirs asks, and the repository goes back', async (home) => {
+    await labels(home, { ...inHall, agents_on: [], send_to: [] });
+
+    const said = await home.whose(PLAN, BACK);
+    has(said, 'Saltmere Museum', 'Change nothing, send nothing, and ask first.');
+    hasNot(said, 'may go');
+    has(await home.whose(LABELS, BACK), GOES_BACK);
+  });
+
+  scene('a third card cannot be read: nobody knows, because it may name a narrower place', async (home) => {
+    await labels(home);
+    home.write('~/.config/areas/Theatre.json', '{');
+
+    has(await home.whose(PLAN, BACK), 'Nobody knows whose this is: two cards. The card Theatre.json cannot be read', 'ask first');
+  });
+
+  scene('her card has a star in the middle of a folder: it has no certain place, so nobody knows', async (home) => {
+    await labels(home, inHall, { ...OWN, recognise: { folders: ['~/Code/*/Hall/**'] } });
+
+    has(await home.whose(PLAN), 'two cards');
   });
 });
 
@@ -365,21 +448,21 @@ scenes('whose: where a repository came from', () => {
     'in the short form': 'git@git.example.org:saltmere/visitor-page.git',
   };
   for (const [how, address] of Object.entries(addresses)) {
-    scene(`the museum's address ${how}, in Ida's folder: two cards`, async (home) => {
+    scene(`the museum's address ${how}, in Ida's folder: the page is the museum's`, async (home) => {
       both(home);
       home.write(FILE);
       await home.repository(PAGES, { origin: address });
 
-      has(await home.whose(FILE, SITE), 'Nobody knows whose this is: two cards');
+      has(await home.whose(FILE, SITE), 'Saltmere Museum: the card names the repository', ASK);
     });
   }
 
-  scene('two addresses, and the museum\'s is not the first: two cards', async (home) => {
+  scene('two addresses, and the museum\'s is not the first: the page is the museum\'s', async (home) => {
     both(home);
     home.write(FILE);
     await home.repository(PAGES, { origin: HERS, museum: 'git@git.example.org:saltmere/visitor-page.git' });
 
-    has(await home.whose(FILE, SITE), 'two cards');
+    has(await home.whose(FILE, SITE), 'Saltmere Museum: the card names the repository', ASK);
   });
 
   scene('the museum\'s card was deleted: a repository that no card names asks first', async (home) => {

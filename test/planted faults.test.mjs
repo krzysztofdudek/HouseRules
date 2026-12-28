@@ -49,7 +49,7 @@ const FAULTS = {
     {
       what: 'a repository that no card names may go to an open place',
       in: CARDS,
-      from: 'if (ADDRESSES[INSIDE] && !known)',
+      from: 'if (ADDRESSES[INSIDE] && !some_card_names(INSIDE))',
       to: 'if (0)',
     },
     {
@@ -149,6 +149,12 @@ const FAULTS = {
       to: 'if (claims > 1 && BY != "repository")',
     },
     {
+      what: 'the narrower place wins on the person\'s own card too',
+      in: CARDS,
+      from: '    if (!is_a_client(CLAIMANT[i])) continue\n    if (client) return 0\n    client = CLAIMANT[i]\n',
+      to: '    if (!client || depth(CLAIMANT[i]) > depth(client)) client = CLAIMANT[i]\n',
+    },
+    {
       what: 'two cards claim a word',
       in: CARDS,
       from: 'if (claims > 1)',
@@ -169,8 +175,8 @@ const FAULTS = {
     {
       what: 'a broken card does not count inside a repository',
       in: CARDS,
-      from: 'if (BROKEN) return',
-      to: 'if (BROKEN && INSIDE == "") return',
+      from: 'if (BROKEN) return "a card',
+      to: 'if (BROKEN && INSIDE == "") return "a card',
     },
     {
       what: 'a misspelt word under recognise',
@@ -219,9 +225,9 @@ const FAULTS = {
     {
       what: 'a client\'s thing is offered to go to a place for good',
       scene: 'a client\'s thing to a new place: only this once is offered',
-      in: ANSWER,
-      from: 'VALUE[AREA, "kind"] != "own"',
-      to: 'VALUE[AREA, "kind"] == "client"',
+      in: CARDS,
+      from: 'return VALUE[c, "kind"] != "own"',
+      to: 'return VALUE[c, "kind"] == "client"',
     },
     {
       what: 'nobody hears that the work of two areas does not mix',

@@ -488,7 +488,8 @@ list_what_lies_in_the_way() {
 
 # Joins another line with this one. $2 is what a person calls it. Two versions of a page stay side by side for the agent.
 # Others write here all the time. What they wrote since this save began is saved too when it holds up the join, and then
-# the join is tried again: five times at most, and no more when a file holds it up that no save takes.
+# the join is tried again: five times at most, and no more when a file holds it up that no save takes. A git may refuse in
+# words of its own, which name no file here: then everything new is saved, and when nothing was new, that is the end.
 join_with() {
   why='was written to again each time after it had been saved.'
   for round in 1 2 3 4 5; do
@@ -497,7 +498,10 @@ join_with() {
     if [ -s "$temporary/in the way" ] && [ $round -lt 5 ] && save_what_is_new; then continue; fi
     stop_when_something_lies_in_the_way "$1"
     bring_together "$1" && return 0
-    list_what_git_refused || break
+    if ! list_what_git_refused; then
+      [ $round -lt 5 ] && save_what_is_new && continue
+      break
+    fi
     [ $round -lt 5 ] || break
     save_what_is_new
     list_what_stays_out > "$temporary/staying"

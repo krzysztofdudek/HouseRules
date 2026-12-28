@@ -337,6 +337,44 @@ scenes('another agent writes into a page between the commit of the save and its 
     has(await server.read(STATUS), 'A\n', 'b\nc\n');
   });
 
+  /** A git that looks first: while something is unsaved it refuses in words of its own, or always. */
+  const gitThatLooksFirst = (home, writes, always) => standIn('git', [
+    `PATH='${home.laptop.path}'`,
+    'case " $* " in',
+    '  *" merge -q "*)',
+    `    echo x >> '${home.path('~/joins')}'`,
+    `    [ $(($(wc -l < '${home.path('~/joins')}'))) -gt ${writes} ] || echo '- another agent' >> '${STATUS}'`,
+    `    if ${always ? 'true' : '[ -n "$(git status --porcelain)" ]'}; then`,
+    `      echo 'wrapper: merge not started, nothing was changed. Edited and not committed: "${STATUS}"' >&2`,
+    '      exit 3',
+    '    fi ;;',
+    'esac',
+    'exec git "$@"',
+  ].join('\n'));
+
+  scene('git refuses in words of its own while a page is unsaved: the save takes the line and joins on the second try', async (home) => {
+    const { desk, server } = await newFirstLine(home);
+
+    const { exit, said } = await desk.saving(['x'], { before: gitThatLooksFirst(home, 1, false) });
+
+    has(said, 'Saved and sent to');
+    hasNot(said, 'wrapper:');
+    assert.equal(exit, 0);
+    assert.equal(joins(home), 2);
+    has(await server.read(STATUS), 'A\n', '- another agent');
+  });
+
+  scene('git refuses in words of its own every time: once nothing is new, the save stops and shows the words', async (home) => {
+    const { desk } = await newFirstLine(home);
+
+    const { exit, said } = await desk.saving(['x'], { before: gitThatLooksFirst(home, 2, true) });
+
+    has(said, 'Saved here only', 'wrapper: merge not started, nothing was changed');
+    assert.equal(exit, 1);
+    assert.equal(joins(home), 3);
+    has(await desk.git('show', `HEAD:${STATUS}`), '- another agent');
+  });
+
   scene('README.md names somebody else by then: nothing more is saved, brought in or sent', async (home) => {
     const { desk, server } = await newFirstLine(home);
     const before = beforeTheJoin(home, `${line(STATUS, '- another agent')}; echo '**Open to:** Tomas Reed' >> README.md`);

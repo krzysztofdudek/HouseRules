@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "house-rules",
-  "version": "0.0.6",
+  "version": "0.0.7",
   "description": "How agents and the people who work with them work: whose work something is, what is written down, who decides, who leads.",
   "author": {
     "name": "Krzysztof Dudek",

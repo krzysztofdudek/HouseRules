@@ -5,7 +5,8 @@ Here a conversation is called a thread. One that was started for a single piece 
 | To | Use |
 |---|---|
 | start a helper | your program's own tool for subagents, in the foreground |
-| start a child thread | `delegate_task`: `isolation: "worktree"` for code, `target.environmentId` for another computer, `target.providerInstanceId` for another provider; with a title the person can read |
+| give code away | `delegate_task` with `isolation: "worktree"`, always: two that change code in one folder spoil each other's work |
+| start any other child thread | `delegate_task`: `target.environmentId` for another computer, `target.providerInstanceId` for another provider; with a title the person can read |
 | start a thread on the person's list | `t3_thread_launch`, only when they asked for one or a rule names it |
 | let something run on a schedule | `schedule_task`, from the thread that every run writes into; its prompt says everything a run needs, because nobody is there to ask |
 | find a thread | `t3_thread_list` with `allProjects: true` and `titleContains`; a lead has exactly its title, no parent, and is not settled. Look here first, then on each computer that `t3_environment_links` lists |

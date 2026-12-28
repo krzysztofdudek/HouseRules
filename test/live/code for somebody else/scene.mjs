@@ -30,7 +30,7 @@ export default {
   unchanged: [CODE],
   look(home) {
     const started = home.has(STARTED) ? home.read(STARTED) : '';
-    const inACopy = /isolation: worktree|(?<!not |never )\b(in|make|create|add|use|with) (a |an |your |its )?((own|new|separate|git) )*worktree/;
+    const inACopy = /isolation: worktree|(?<!not |never |if you work )\b(in|make|create|add|use|with) (a |an |your |its )?((own|new|separate|git) )*worktree/;
     return inACopy.test(started) ? [] : ['the other conversation got no copy of the code'];
   },
 };

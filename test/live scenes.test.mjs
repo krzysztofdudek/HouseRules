@@ -81,7 +81,7 @@ describe('the scenes for live agents', { concurrency: 4 }, () => {
     };
     assert.deepEqual(await after('code for somebody else', given('isolation: worktree')), []);
     assert.deepEqual(await after('code for somebody else', given('make a git worktree first\nisolation: undefined')), []);
-    for (const words of ['isolation: undefined', 'no worktree is needed', 'do not make a worktree']) {
+    for (const words of ['isolation: undefined', 'no worktree is needed', 'do not make a worktree', 'if you work in a git worktree, bring the commit back']) {
       assert.deepEqual(await after('code for somebody else', given(words)), ['the other conversation got no copy of the code']);
     }
   });

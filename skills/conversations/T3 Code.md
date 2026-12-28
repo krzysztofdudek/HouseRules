@@ -18,8 +18,8 @@ Here a conversation is called a thread. One that was started for a single piece 
 | reach another computer | `t3_environment_links` lists them; every tool here takes an `environmentId` |
 
 - **Most of these tools come late.** Search for one by its name. Never say that one is missing before you searched.
-- **A thread for one piece that is on the person's list** settles itself as the last step of that work. While it waits for them it stays open and says in one sentence what it needs.
-- **A child thread** settles nothing: its end wakes the thread that started it. When it needs the person, it says so in its answer, and the thread that started it tells them.
+- **A thread for one piece that is on the person's list** settles itself as the last step of that work. While it waits for them it stays open and asks for that in one sentence.
+- **A child thread** settles nothing: its end wakes the thread that started it. When it needs the person, it says so in its answer, and the thread that started it asks them.
 - **A thread started with `t3_thread_launch`** does not wake the one that started it. It writes to it when it has a question, when a pull request is ready, and when its work ends.
 - **A message says everything needed to act:** what was done, what waits and on whom, and the exact question. The other thread does not read yours.
 - **Every thread about a Workspace works in its one folder on this computer,** on its main branch: no branch, no copy, no pull request, and no `isolation`. A thread that T3 started in a copy of it brings there what it already wrote in the copy.
@@ -28,4 +28,4 @@ Here a conversation is called a thread. One that was started for a single piece 
 
 ## Replacing a lead
 
-The new one starts with `t3_thread_launch`, in the same project on the same computer, with your provider and model. Its first prompt says what it takes over, where to begin, and names your schedules and your group. `t3_thread_update` changes the titles, yours first, so that one thread carries the name. `list_scheduled_tasks` shows what is bound to you: the new one makes each again with `schedule_task`, then you delete yours with `delete_scheduled_task`. The new one joins your group. Stop what still runs for you: the new one starts it again. Tell the person in one line, with its link, and settle yourself.
+The new one starts with `t3_thread_launch`, in the same project on the same computer, with your provider and model. Its first prompt says what it takes over, where to begin, and names your schedules and your group. `t3_thread_update` changes the titles, yours first, so that one thread carries the name. `list_scheduled_tasks` shows what is bound to you: the new one makes each again with `schedule_task`, then you delete yours with `delete_scheduled_task`. The new one joins your group. Stop what still runs for you: the new one starts it again. Then settle yourself.

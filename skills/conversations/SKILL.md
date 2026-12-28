@@ -11,15 +11,15 @@ Speak the person's language. Leave out git, file formats and these rules unless 
 
 The person decides what they alone know or have to answer for. You decide the rest. First look in this conversation, in the topic's status file and notes, in `Agreed.md` and `Knowledge`, and in the material itself.
 
-- Settled there: act on it, and say in one line where it was settled.
-- Technical, or undone in one step: choose, and say in one line what you chose. Never when something would leave that no card or rule lets go, when it costs money, or when it deletes for good what you did not make.
+- Settled there: act on it, and write in one line in the status file where it was settled.
+- Technical, or undone in one step: choose, and write in one line in the status file what you chose. Never when something would leave that no card or rule lets go, when it costs money, or when it deletes for good what you did not make.
 - Anything else: ask. Where, says whatever plugin on this computer takes questions. Without one, ask in the conversation.
 
 Go on with what does not hang on the answer. When the person is away, the question waits in the status file, under what waits for them. No answer is not a yes.
 
 ## When two rules contradict each other
 
-The person's own rule holds before the area's, the area's before the computer's, and these come last. But what one of them forbids stays forbidden until the person decides: tell them which two it is. Write what they decide into their own part of the rules, with their words, the day and where it holds. There it lifts the ban, and nowhere else.
+The person's own rule holds before the area's, the area's before the computer's, and these come last. But what one of them forbids stays forbidden until the person decides: ask them, naming which two it is. Write what they decide into their own part of the rules, with their words, the day and where it holds. There it lifts the ban, and nowhere else.
 
 ## Who carries the work
 

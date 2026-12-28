@@ -37,7 +37,7 @@ scenes('whose: no card on the computer', () => {
     await home.repository('~/Studio/Site', { origin: 'https://ida@git.example.org/saltmere/website', plans: 'git@git.example.org:saltmere/plans.git' });
 
     for (const thing of [PAGE, '~/Studio']) {
-      has(await home.whose(thing), DO_IT, '~/Studio/Site came from git.example.org/saltmere/plans, git.example.org/saltmere/website.', 'say so to the person in a word');
+      has(await home.whose(thing), DO_IT, '~/Studio/Site came from git.example.org/saltmere/plans, git.example.org/saltmere/website.', 'write that into the topic\'s status file');
     }
     has(await home.whose(PAGE, 'git.example.org/saltmere/website'), 'To git.example.org/saltmere/website: ask first');
   });

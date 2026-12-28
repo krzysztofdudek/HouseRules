@@ -242,7 +242,7 @@ The agent saves the whole Workspace every time it finishes answering, also what 
 >
 > **Agent:** It's back, as it was on 2 March.
 
-For the agent a save is one line, `save "Paper maps: the labels"`. The answer is `Saved.` and `The person need not hear of it.`, or it says what to do and what to tell her.
+For the agent a save is one line, `save "Paper maps: the labels"`. The answer is `Saved.`, or it says what to do and what to ask her.
 
 The save is the plugin's own. A copy lies in the Workspace for an agent program without the plugin. An agent with the plugin never runs that one.
 
@@ -460,7 +460,7 @@ Ida's own card counts by a repository further out, not the thing's own innermost
 
 Two cards on one line in every other case, or no line that fits: nobody knows, and the agent asks. So it is when the narrower place is on the person's own card, when two clients claim the thing, when both cards name the same place, and when a card on the computer cannot be read. Such a card still counts as a card. When agents may not work on it here, that is the whole answer.
 
-On a computer without any card the agent does what the person asks for there, and asks before anything leaves. What came from somebody else's repository, or bears somebody else's name, it mentions in a word.
+On a computer without any card the agent does what the person asks for there, and asks before anything leaves. What came from somebody else's repository, or bears somebody else's name, it writes into the topic's status file.
 
 The program follows a link, and reads every address a repository has, also one that the laptop's ssh settings shorten. Capitals make no difference, nor do accents in a name or the port in an address. It cannot see that a file is a copy of somebody else's.
 
@@ -502,7 +502,7 @@ Jon Abara runs a print shop. His price list has a conversation that only leads i
 
 > **Jon:** The A3 poster is 14, not 41. And all prices go up by four percent, here and on the web page.
 >
-> **Agent:** The line now says "Poster, A3: 14". The new prices are written down in the topic, and another conversation is on them. I'll tell you when I have checked what it did.
+> **Agent:** The line now says "Poster, A3: 14". The new prices are written down in the topic, and another conversation is on them. I'll check what it did.
 
 A small thing that Jon asks for in the conversation and sees at once, the lead does itself, unless it is code. Everything else it gives away, and a piece that is written down it never carries, not even a small one. So it always has time for Jon.
 
@@ -530,7 +530,7 @@ The skill `conversations` has a page on this for each agent program, `T3 Code.md
 
 > **Ida:** The visitor page says we close at six on Wednesdays. It's nine now.
 >
-> **Agent:** Another conversation leads the visitor page, so I don't change it. I handed it over, and I'll tell you when it is mended.
+> **Agent:** Another conversation leads the visitor page, so I don't change it. I handed it over.
 
 The handover is a note in that topic, `Notes/2027.04.19 11.05 - Handover from Evening opening/Handover.md`. What stands under the line is the answer:
 
@@ -582,7 +582,7 @@ What only Ida knows waits in `Status.md`:
 - Since 2027.04.27: may the text for case 7 name the family that lent the letters? Their loan letter doesn't say. The other 11 texts are done.
 ```
 
-On Thursday it is the first thing she hears. No answer is not a yes: until then the name is not used.
+When she writes on Thursday, the agent asks her this. No answer is not a yes: until then the name is not used.
 
 ---
 
@@ -638,7 +638,7 @@ The agent writes that into Jon's part of the rules, with his words, the day and 
 
 ### The rules change
 
-Ida updates the plugin with her agent program, in Claude Code with `claude plugin update house-rules@house-rules-marketplace`. The next conversation works by the new text. Her cards and Workspace stay. When the empty Workspace in the plugin has changed, the agent says in a sentence what is new and takes over what she says yes to. After a no it does not ask again. A Workspace that was not laid out from it is left as it is. In Codex she trusts the plugin again (part 1).
+Ida updates the plugin with her agent program, in Claude Code with `claude plugin update house-rules@house-rules-marketplace`. The next conversation works by the new text. Her cards and Workspace stay. When the empty Workspace in the plugin has changed, the agent asks her, saying in a sentence what is new, and takes over what she says yes to. After a no it does not ask again. A Workspace that was not laid out from it is left as it is. In Codex she trusts the plugin again (part 1).
 
 ### Taking House Rules away
 

@@ -65,4 +65,4 @@ More fields come with several computers. `Cards/Area card.json` in the plugin ex
 
 When `whose` cannot run, or its answer has to be explained, open `How whose decides.md`, beside this page.
 
-A card that cannot be read: go on working, ask before anything leaves, offer to mend it and show the change. Two cards that claim one thing: leave it as it is, say what is wrong, ask.
+A card that cannot be read: go on working, ask before anything leaves, and ask the person, once, whether you may mend it, showing the change. Two cards that claim one thing: leave it as it is and ask the person which card it belongs on, saying what is wrong.

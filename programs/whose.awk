@@ -202,7 +202,7 @@ function print_no_card(   i, came) {
     if (CLOSED[REPOSITORY[i]]) print short(REPOSITORY[i]) " is a repository that cannot be read, so nobody can say where it came from."
     else print short(REPOSITORY[i]) " came from " addresses_shown(REPOSITORY[i]) "."
   }
-  if (came) print "When that is somebody else's, say so to the person in a word."
+  if (came) print "When that is somebody else's, write that into the topic's status file."
 }
 
 function addresses_shown(repository,   i, shown) {

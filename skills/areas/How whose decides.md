@@ -2,7 +2,7 @@
 
 The first line that fits: it lies in an area's own Workspace; a card names its folder or a repository it lies in, also one around its own; a card has a word that stands in its name or a folder's; there is only one card, or one names this computer. A person's own card counts by an outer repository only while none further in has an address and no client's word names the place. Two cards on the line of folders and repositories: the narrower place wins when it stands on a client's card: the client's folder, or the root of their repository, lies inside that of every other card, and those are all the person's own. Two cards on one line in every other case, or no line: nobody knows. So it is for a folder of the person's own inside a client's, two clients, the same place on both, and when any card cannot be read. A card that cannot be read still counts as a card. So does one whose name does not end in `.json`, and one with a word under `recognise` that is not in the table of fields in `SKILL.md`.
 
-No card on the computer at all: do what the person asks for here, and ask before anything leaves. What came from somebody else's repository, or bears somebody else's name, mention in a word.
+No card on the computer at all: do what the person asks for here, and ask before anything leaves. What came from somebody else's repository, or bears somebody else's name, write into the topic's status file.
 
 It follows a link and reads every address a repository has. Capitals do not matter, nor accents in a name, nor the port in an address. Asked about a folder, it also names what in it belongs to somebody else. It cannot see a copy of somebody else's file, or a second name for it: when you know of one, treat it as theirs.
 

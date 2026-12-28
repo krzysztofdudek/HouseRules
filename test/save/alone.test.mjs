@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { has, hasNot, scene, scenes } from '../home.mjs';
 import { idaAlone, NOTES, STATUS, Workspace } from './workspaces.mjs';
 
-const SAVED = 'Saved.\nThe person need not hear of it.\n';
+const SAVED = 'Saved.\n';
 
 /** A Workspace that was never saved, and git was never told who works here. */
 async function untouched(home) {
@@ -56,7 +56,6 @@ scenes('saving alone', () => {
 
     const said = await ida.save('film');
     has(said, 'has 6 MB');
-    hasNot(said, 'need not hear');
     assert.equal(await ida.save('film'), SAVED);
   });
 
@@ -69,7 +68,6 @@ scenes('saving alone', () => {
 
     const said = await ida.save('grown');
     has(said, 'has grown to 7 MB');
-    hasNot(said, 'need not hear');
     assert.equal(await ida.git('show', `HEAD:${STATUS}`), 'a\nb');
 
     ida.append(STATUS, 'c\n');

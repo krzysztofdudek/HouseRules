@@ -36,7 +36,7 @@ started_in=$(pwd -P)
 top=$(git rev-parse --show-toplevel 2>&1) || {
   case $top in
     *safe.directory*)
-      echo 'Not saved: this folder belongs to another user of this computer, so git does not open it. The earlier versions are still there. Tell the person, and do what git says only after their yes:'
+      echo 'Not saved: this folder belongs to another user of this computer, so git does not open it. The earlier versions are still there. Ask the person, once, for their yes to what git says below, and only then do it:'
       printf '%s\n' "$top"
       exit 1
       ;;
@@ -47,7 +47,7 @@ cd "${top:-.}" || exit 1
 top=$(pwd -P)
 
 if [ ! -d .git ] && [ ! -f .git ]; then
-  echo 'Not saved: this folder has no git. Tell the person that earlier versions are not kept.'
+  echo 'Not saved: this folder has no git. Ask the person, once, whether to run git init in it: until then no earlier version is kept.'
   exit 1
 fi
 
@@ -55,7 +55,7 @@ fi
 up=$started_in
 while [ "$up" != "$top" ] && [ -n "$up" ]; do
   if [ -f "$up/.githooks/save" ]; then
-    echo "Not saved: the Workspace $up has no git of its own. It lies inside another repository, $top, and nothing of that one was touched. Tell the person."
+    echo "Not saved: the Workspace $up has no git of its own. It lies inside another repository, $top, and nothing of that one was touched. Ask the person, once, whether to give the Workspace a git of its own."
     exit 1
   fi
   up=${up%/*}
@@ -68,7 +68,7 @@ fi
 git_folder=$(git rev-parse --git-common-dir)   # one for the Workspace and all copies of its folder
 own_lock=
 temporary=$(mktemp -d) && echo x > "$temporary/room" || {
-  echo 'Not saved: there is no room in the temporary folder, so nobody can look at what would go out. Tell the person.'
+  echo 'Not saved: there is no room in the temporary folder, so nobody can look at what would go out. Ask the person, once, to make room on the disk.'
   exit 1
 }
 trap 'rm -rf "$temporary"; let_go' EXIT
@@ -97,7 +97,7 @@ is_made_by_me() {
   mkdir "$1" 2>/dev/null && (set -C; : > "$1/by") 2>/dev/null || return 1
   (echo $$ > "$1/by") 2>/dev/null && return 0
   rm -rf "$1"
-  echo 'Not saved: there is no room left on this disk. Tell the person.'
+  echo 'Not saved: there is no room left on this disk. Ask the person, once, to make room.'
   exit 1
 }
 
@@ -133,7 +133,7 @@ take_lock() {
 
     # The lock could not be made and is not there: another save has just ended, or nobody may write here.
     if [ ! -d "$lock" ] && ! can_write_beside_it; then
-      echo 'Not saved: this agent program may not write to the folder .git here. Tell the person.'
+      echo 'Not saved: this agent program may not write to the folder .git here. Ask the person, once, to let it write there.'
       exit 1
     fi
 
@@ -718,7 +718,7 @@ choose_everything() {
   while IFS= read -r folder; do
     if stands_in "$folder" "$told"; then continue; fi
     printf '%s\n' "$folder" >> "$told"
-    echo "Left out: \"$folder\" has a git of its own, so nothing in it is saved here. Tell the person."
+    echo "Left out: \"$folder\" has a git of its own, so nothing in it is saved here. Write that into the status file of its topic."
   done < "$temporary/own"
   (GIT_LITERAL_PATHSPECS=0; patient_git add -A -- $(everything_but_those)) || not_saved
 }
@@ -737,7 +737,7 @@ leave_out_large_files() {
       patient_git add .gitignore
     elif ! stands_in "$file" "$told"; then
       printf '%s\n' "$file" >> "$told"
-      echo "Left out: \"$file\" has grown to $(megabytes "$size") MB. The last smaller version is kept, newer ones are not. Tell the person."
+      echo "Left out: \"$file\" has grown to $(megabytes "$size") MB. The last smaller version is kept, newer ones are not. Write that into the status file of its topic."
     fi
   done
 }
@@ -750,7 +750,7 @@ is_kept_already() {
 leave_out_large_file() {
   if [ -n "$(tail -c 1 .gitignore 2>/dev/null)" ]; then echo >> .gitignore; fi   # its last line may have no end
   as_ignored "$1" >> .gitignore
-  echo "Left out: \"$1\" has $(megabytes "$2") MB. It stays where it is, and no earlier version of it is kept. Tell the person."
+  echo "Left out: \"$1\" has $(megabytes "$2") MB. It stays where it is, and no earlier version of it is kept. Write that into the status file of its topic."
 }
 
 megabytes() {
@@ -784,7 +784,7 @@ say_what_git_ignores() {
   echo "Left out, because the person's own git ignores them, so no version of them is kept ($number). The name, and the line that ignores it:"
   sed 5q "$temporary/ignored"
   [ $number -le 5 ] || echo "and $((number - 5)) more"
-  echo 'Tell the person. If they want one of them saved, that line with ! before it lets it in, in .gitignore here.'
+  echo 'Write them into the status file. If the person wants one of them saved, that line with ! before it lets it in, in .gitignore here.'
 }
 
 is_small_now() {
@@ -833,7 +833,6 @@ save() {
   doubt=
   told=$(git rev-parse --git-path told)   # what was left out before, so that it is said once
   touch "$told"
-  left_out_before=$(cat "$told" .gitignore 2>/dev/null)
 
   choose_everything
   leave_out_large_files
@@ -847,7 +846,6 @@ save() {
   if [ -n "$doubt" ]; then say_how_to_settle_it; fi
   say_what_git_ignores
   if [ -n "$where_it_stands" ]; then echo "$where_it_stands"; fi
-  if [ -z "$doubt$where_it_stands" ] && [ "$left_out_before" = "$(cat "$told" .gitignore 2>/dev/null)" ]; then echo 'The person need not hear of it.'; fi
 }
 
 # --- what was asked for -----------------------------------------------------------------------------------------------

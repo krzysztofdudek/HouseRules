@@ -61,7 +61,7 @@ Close a topic when its goal is reached and nothing waits for anybody.
 
 ## Save
 
-Save also what the person or another agent changed. Do what `save` prints. The one in the list comes with these rules, and you never run the one in the Workspace. From a copy of the folder, which some agent programs make for a new conversation, it brings the work to the Workspace itself and names that folder: work there from then on. When a check refuses a file, mend the name or the place of the file, never the check, also when somebody else made it. Nothing checks for a password or a key: look yourself, give that file a line in `.gitignore`, and say so. When the list names no save command, the Workspace is saved as its README or its own rules say; without those, with git: every file, then to the other copy if it has one.
+Save also what the person or another agent changed. Do what `save` prints. The one in the list comes with these rules, and you never run the one in the Workspace. From a copy of the folder, which some agent programs make for a new conversation, it brings the work to the Workspace itself and names that folder: work there from then on. When a check refuses a file, mend the name or the place of the file, never the check, also when somebody else made it. Nothing checks for a password or a key: look yourself, give that file a line in `.gitignore`, and write that into the status file. When the list names no save command, the Workspace is saved as its README or its own rules say; without those, with git: every file, then to the other copy if it has one.
 
 In Codex, when a save is asked about: [Codex.md](Codex.md).
 
@@ -79,4 +79,4 @@ A Workspace is for one person. Where a page names somebody else, the save change
 
 ## A newer pattern
 
-The list says when this Workspace was laid out from an older pattern than the plugin has. Compare the two, tell the person in a sentence or two what is new, and take over what they say yes to. Change lines, never replace a whole file: names and rules of its own stay. Then write the new number into `.githooks/settings`, also after a no, so that nobody is asked twice. A Workspace that was not laid out from a pattern has no number, and is left as it is.
+The list says when this Workspace was laid out from an older pattern than the plugin has. Compare the two, ask the person, saying in a sentence or two what is new, and take over what they say yes to. Change lines, never replace a whole file: names and rules of its own stay. Then write the new number into `.githooks/settings`, also after a no, so that nobody is asked twice. A Workspace that was not laid out from a pattern has no number, and is left as it is.

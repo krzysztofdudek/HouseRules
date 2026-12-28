@@ -629,7 +629,7 @@ const FAULTS = {
       what: 'no look at the temporary folder',
       scene: 'there is no temporary folder: nothing is saved',
       in: SAVE,
-      from: '|| {\n  echo \'Not saved: there is no room in the temporary folder, so nobody can look at what would go out. Tell the person.\'\n  exit 1\n}',
+      from: '|| {\n  echo \'Not saved: there is no room in the temporary folder, so nobody can look at what would go out. Ask the person, once, to make room on the disk.\'\n  exit 1\n}',
       to: '',
     },
     {
@@ -823,13 +823,6 @@ const FAULTS = {
     },
   ],
   'save/alone.test.mjs': [
-    {
-      what: 'a film was left out, and the person need not hear of it',
-      scene: 'a large film with brackets in its name: left out, and said once',
-      in: SAVE,
-      from: ' && [ "$left_out_before" = "$(cat "$told" .gitignore 2>/dev/null)" ]',
-      to: '',
-    },
     {
       what: 'the words of a save are kept with every line',
       scene: 'words of several lines: only the first line is kept',

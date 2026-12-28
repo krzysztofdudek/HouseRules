@@ -76,7 +76,7 @@ say_commands() {
 
 say_no_card() {
   if [ -d "$home/Workspace/Topics" ]; then
-    echo 'No card. There is a Workspace in `~/Workspace`, so there was a card once. Say in your first answer that it is missing, and offer to write it again (skill `areas`).'
+    echo 'No card. There is a Workspace in `~/Workspace`, so there was a card once. Ask the person, once, whether to write it again (skill `areas`).'
   else
     echo 'No card, and no Workspace. When the person starts something that you will not finish in this sitting, read the skill `areas`, "The first offer", before you begin on it.'
     echo
@@ -89,7 +89,7 @@ say_what_it_is_called() {
   called=$(facts_about called)
   case $called in
     one*) echo "It is called ${called#*"$tab"}." ;;
-    two*) echo 'It has two names, one in `~/.oma/areas/This computer.txt` and one in `~/.config/areas/This computer.txt`, so no card fits it. Tell the person.' ;;
+    two*) echo 'It has two names, one in `~/.oma/areas/This computer.txt` and one in `~/.config/areas/This computer.txt`, so no card fits it. Ask the person, once, to delete one of the two files.' ;;
     *) return ;;
   esac
   echo
@@ -97,15 +97,15 @@ say_what_it_is_called() {
 
 say_what_is_wrong_with_cards() {
   facts_about differs | while IFS= read -r file; do
-    echo "The card \`$file\` in \`~/.oma/areas\` differs from the one in \`~/.config/areas\`, so it cannot be read. Tell the person. Until it is mended, ask before anything leaves."
+    echo "The card \`$file\` in \`~/.oma/areas\` differs from the one in \`~/.config/areas\`, so it cannot be read. Ask the person, once, which of the two is right, and to make both alike. Until it is mended, ask before anything leaves."
     echo
   done
   facts_about broken | while IFS= read -r file; do
-    echo "The card \`$file\` cannot be read by these rules. It still counts as a card. Tell the person. Until it is mended, ask before anything leaves."
+    echo "The card \`$file\` cannot be read by these rules. It still counts as a card. Ask the person, once, to mend it or to let you. Until it is mended, ask before anything leaves."
     echo
   done
   facts_about misspelt | while IFS=$tab read -r file fields; do
-    echo "The card \`$file\` has a field that may be misspelt: $fields. As it stands it counts for nothing. Tell the person and offer to mend it."
+    echo "The card \`$file\` has a field that may be misspelt: $fields. As it stands it counts for nothing. Ask the person, once, whether you may mend it."
     echo
   done
 }

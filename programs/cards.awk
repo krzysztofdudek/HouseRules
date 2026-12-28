@@ -264,12 +264,12 @@ function name_of(path) {
 
 # --- the rule ---------------------------------------------------------------------------------------------------------
 
-# Sets AREA, the number of the card or 0, and BY, what decided it. Also INSIDE, the repository the thing lies in.
-function whose(path,   step, c, reason, claims, CLAIMANT) {
+# Sets AREA, the number of the card or 0, and BY, what decided it. Also what find_repositories_around() sets.
+function whose(path,   step, c, i, reason, claims, CLAIMANT) {
   AREA = 0
   BY = CARDS ? "nothing matches" : "no card"
-  INSIDE = innermost_repository(path)
-  if (CLOSED[INSIDE]) {
+  find_repositories_around(path)
+  for (i = 1; i <= AROUND_IT; i++) if (CLOSED[AROUND[i]]) {
     BY = "it lies in a repository that cannot be read, so nobody can say where that came from"
     return
   }
@@ -315,7 +315,7 @@ function narrower_client(CLAIMANT, claims,   i, client, inner) {
 # one lies inside the shorter one. A folder with a * in it has no certain place: a client's never wins by it, and the
 # person's own never loses.
 function depth(c,   i, place_of_card, deepest) {
-  deepest = named_repository(c, INSIDE) != "" ? length(fold(INSIDE)) : 0
+  deepest = length(fold(named_repository_around(c)))
   for (i = 1; i <= COUNT[c, "recognise.folders"]; i++) {
     place_of_card = COMPARED[c, "recognise.folders", i]
     if (!lies_under(FOLDED_PATH, place_of_card)) continue
@@ -336,7 +336,7 @@ function is_a_client(c) {
 function claim(c, step) {
   if (step == 1 && lies_under(FOLDED_PATH, WORKSPACE[c])) return "its Workspace"
   if (step == 2 && named_folder(c, FOLDED_PATH) != "") return "folder"
-  if (step == 2 && named_repository(c, INSIDE) != "") return "repository"
+  if (step == 2 && named_repository_around(c) != "") return "repository"
   if (step == 3 && named_word(c, FOLDED_SHORT) != "") return "word"
   # A card that cannot be read is a card too, so CARDS counts it.
   if (step == 4 && CARDS == 1) return "the only card"
@@ -344,11 +344,25 @@ function claim(c, step) {
   return ""
 }
 
-function innermost_repository(path,   i, inner) {
-  inner = ""
+# Sets AROUND[1] to AROUND[AROUND_IT], every repository the thing lies in, INSIDE, the innermost of them, and CAME_IN, the
+# innermost one that has an address: a repository without one came with the repository around it.
+function find_repositories_around(path,   i, repository) {
+  AROUND_IT = 0
+  INSIDE = CAME_IN = ""
   for (i = 1; i <= REPOSITORIES; i++) {
-    if (path != REPOSITORY[i] && index(path, REPOSITORY[i] "/") != 1) continue
-    if (length(REPOSITORY[i]) > length(inner)) inner = REPOSITORY[i]
+    repository = REPOSITORY[i]
+    if (path != repository && index(path, repository "/") != 1) continue
+    AROUND[++AROUND_IT] = repository
+    if (length(repository) > length(INSIDE)) INSIDE = repository
+    if (ADDRESSES[repository] && length(repository) > length(CAME_IN)) CAME_IN = repository
+  }
+}
+
+# The innermost repository around the thing that a card names, or nothing. SEEN_ADDRESS is then the address it names.
+function named_repository_around(c,   i, inner) {
+  inner = ""
+  for (i = 1; i <= AROUND_IT; i++) {
+    if (length(AROUND[i]) > length(inner) && named_repository(c, AROUND[i]) != "") inner = AROUND[i]
   }
   return inner
 }
@@ -398,7 +412,9 @@ function why_it_asks(path, written, address, given,   goes_home, known, name, re
   }
 
   known = named_repository(AREA, INSIDE) != ""
-  if (ADDRESSES[INSIDE] && !some_card_names(INSIDE)) return "no card names the repository " ADDRESS_SHOWN[INSIDE, 1]
+  if (CAME_IN != "" && !some_card_names(CAME_IN)) return "no card names the repository " ADDRESS_SHOWN[CAME_IN, 1]
+  # That a card names a repository around its own says whose it is. It opens nothing.
+  if (BY == "repository" && !known) return "the card names a repository around it, and not its own"
   # Back to where it came from it may go only when the card names that very address: a repository may have a second one.
   if (named_place(AREA, "recognise.repositories", address) == "") goes_home = 0
   if (!goes_home && named_place(AREA, "send_to", address) == "") return "the card does not name " address

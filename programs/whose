@@ -52,14 +52,11 @@ real_path() {
   printf '%s\n' "${folder%/}/${path##*/}"
 }
 
-# The repository a path lies in. The home folder itself is not looked at as one.
-repository_around() {
+# Every repository a path lies in, the innermost first. The home folder itself is not looked at as one.
+repositories_around() {
   up=$1
   while [ -n "$up" ] && [ "$up" != "$home" ]; do
-    if [ -e "$up/.git" ]; then
-      printf '%s\n' "$up"
-      return
-    fi
+    if [ -e "$up/.git" ]; then printf '%s\n' "$up"; fi
     up=${up%/*}
   done
 }
@@ -124,6 +121,10 @@ tell_repository() {
     done
 }
 
+tell_repositories_around() {
+  repositories_around "$1" | while IFS= read -r around; do tell_repository "$around"; done
+}
+
 # --- what is in a folder ----------------------------------------------------------------------------------------------
 
 # What in a folder needs a look of its own: repositories, and links that lead out of it.
@@ -146,8 +147,7 @@ tell_link() {
   case $leads_to/ in
     "$thing"/* | "$2"/*) return 0 ;;
   esac
-  around=$(repository_around "$leads_to")
-  [ -z "$around" ] || tell_repository "$around"
+  tell_repositories_around "$leads_to"
 
   if [ ! -d "$leads_to" ]; then
     printf 'link\t%s\t%s\n' "$leads_to" "${1##*/}"
@@ -185,8 +185,7 @@ tell_everything() {
   fi
   echo cards
 
-  around=$(repository_around "$thing")
-  [ -z "$around" ] || tell_repository "$around"
+  tell_repositories_around "$thing"
   inside=
   if [ -d "$thing" ] && wants_a_look_inside; then inside=$(tell_inside "$thing" 1); fi
   [ -z "$inside" ] || printf '%s\n' "$inside"

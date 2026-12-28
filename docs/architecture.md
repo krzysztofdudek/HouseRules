@@ -85,6 +85,7 @@ Some things in the questions need no real setting on the computer:
 
 - `"ssh": { "museum-git": "git.example.org" }` is what the ssh settings would answer for a shortcut. A test puts a small stand-in for `ssh` first in its path, or hands the answer to its own code.
 - `"ssh": {}` is a computer without `ssh`. The address stays as it is, no card names it, and the answer is a question to the person.
+- `"addresses": []` is a repository that has no address.
 - `inside` is what else lies in the folder or around the file. `"cannot_be_opened": true` is a folder without the right to read it. Root opens every folder, so a test that runs as root says that it left this one out.
 - `others_in_it` is what has to be named when somebody asks about a folder and no place. Asked with a place, a folder leaves only when everything in it may, and each file in it is judged by the repository it lies in.
 
@@ -100,6 +101,8 @@ Some things in the questions need no real setting on the computer:
 **What counts as a card.** Every file in these folders with `.json` in its name, and a link that leads nowhere. The right name is `<name>.json`. When the file and the field `name` differ, the field counts. The name of the file says whose card it is only when the card cannot be read. One that is not a right card counts as a card that cannot be read, so it stops what would leave. That holds for a name such as `Museum.json.txt` and for a misspelt word under `recognise`. A field at the top that nobody here knows belongs to another tool, and nobody is told. The list names it only when it is nearly one of ours: at most two letters off, in a short name one, and ours is not on the card.
 
 **Which place is narrower.** It is asked only when two cards or more claim a thing by a folder or a repository. The place of a card is the innermost of its folders around the thing, or the root of the repository when that lies deeper and the card names it. The one client's card among them wins when its place lies inside the place of each other card. The same place is not inside. A folder with a `*` in the middle has no certain place, so on a client's card it never wins, and on the person's own it never gives way. When any card on the computer cannot be read, none wins: that one could name a place that is narrower still. A mistake here may only keep something in.
+
+**A repository inside another one.** A thing may lie in several repositories, and each card is held against all of them. One that cannot be read makes the answer "nobody knows". A repository without an address counts as having come with the innermost one around it that has an address. When no card names that one, it asks. A card that names only a repository around the thing's own says whose the thing is and never lets it go: git does not send the inner one along with the outer.
 
 **What goes home with a repository.** A file asked about with the address of its own repository gets the answer of the root of that repository, as long as it is known whose the file is and agents may work for that area here.
 

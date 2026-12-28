@@ -446,6 +446,8 @@ The second answer comes when Ida's card also names the folder `~/Saltmere/Sketch
 
 When two cards or more fit on line 2, the narrower place wins if it stands on a client's card: the folder it names, or the root of the repository, lies inside that of every other card, and all the others are the person's own. So a client's folder in Ida's own repository is the client's.
 
+Every repository around a thing counts, not only the innermost. A repository inside the museum's is the museum's, whether it has no address or one that no card names, and also when all of it lies in a folder of Ida's own. One that Ida's own card names, inside the museum's, is a narrower place of her own: nobody knows.
+
 Two cards on one line in every other case, or no line that fits: nobody knows, and the agent asks. So it is when the narrower place is on the person's own card, when two clients claim the thing, when both cards name the same place, and when a card on the computer cannot be read. Such a card still counts as a card. When agents may not work on it here, that is the whole answer.
 
 On a computer without any card the agent does what the person asks for there, and asks before anything leaves. What came from somebody else's repository, or bears somebody else's name, it mentions in a word.
@@ -456,7 +458,7 @@ The program follows a link, and reads every address a repository has, also one t
 
 - Every card on this computer can be read.
 - Its card lets agents work on it on this computer.
-- A card names its folder or its repository. A word, or being the only card, is not enough, and a repository that no card names is always asked about.
+- A card names its folder or its repository. A word, or being the only card, is not enough, nor is a repository around its own. A repository that no card names is always asked about, and with it one inside it that has no address.
 - `send_to` names the place, or a repository goes back to where it came from.
 - Neither the name it was asked about nor the name a link leads to holds a word of another area. The names of its folders do not count, nor does its own in a repository that a card names.
 

@@ -503,6 +503,59 @@ scenes('whose: a folder of the museum in a repository of her own', () => {
   });
 });
 
+scenes('whose: a repository inside a repository of the museum', () => {
+  const VISITORS = '~/Studio/Visitor page';
+  const TOOL = `${VISITORS}/tool`;
+  const PLAN = `${TOOL}/Plan.md`;
+
+  async function visitorPage(home, addresses = {}) {
+    both(home);
+    home.write(PLAN);
+    await home.repository(VISITORS, { origin: 'https://git.example.org/saltmere/visitor-page.git' });
+    await home.repository(TOOL, addresses);
+  }
+
+  scene('it has no address of its own: it is the museum\'s, also for the list, and it asks', async (home) => {
+    await visitorPage(home);
+
+    has(await home.whose(PLAN, SITE), 'Saltmere Museum: the card names the repository git.example.org/saltmere/visitor-page.', ASK, 'this once, or not.');
+    has(await home.whose(PLAN, 'git.example.org/saltmere/plans'), 'ask first, because the card names a repository around it, and not its own.');
+    has(await home.list(TOOL), 'Saltmere Museum, because its card names the repository.');
+    hasNot(await home.whose(VISITORS), 'But not everything');
+  });
+
+  scene('it came from somewhere that no card names: it is the museum\'s, and it asks', async (home) => {
+    await visitorPage(home, { origin: 'https://git.example.org/somebody/lamps.git' });
+
+    has(await home.whose(PLAN), 'Saltmere Museum: the card names the repository git.example.org/saltmere/visitor-page.');
+    for (const place of [SITE, 'git.example.org/saltmere/plans', 'git.example.org/somebody/lamps']) has(await home.whose(PLAN, place), 'ask first');
+  });
+
+  scene('a link in her studio leads into it: the museum\'s', async (home) => {
+    await visitorPage(home);
+    home.link('~/Studio/Site/Plan.md', PLAN);
+    home.link('~/Studio/Site/tool', TOOL);
+
+    has(await home.whose('~/Studio/Site/Plan.md', SITE), 'Saltmere Museum', ASK);
+    has(await home.whose('~/Studio/Site', SITE), 'Own work', ASK, 'is in it');
+    has(await home.whose('~/Studio/Site'), `${PLAN}, Saltmere Museum`, `${TOOL}, Saltmere Museum`);
+  });
+
+  scene('the repository around it cannot be read: nobody knows where it came from', async (home) => {
+    await visitorPage(home);
+    home.write(`${VISITORS}/.git/config`, 'broken [');
+
+    has(await home.whose(PLAN, SITE), 'Nobody knows whose this is: it lies in a repository that cannot be read', ASK);
+  });
+
+  scene('no card on the computer: it says where the repository around it came from', async (home) => {
+    await visitorPage(home);
+    home.cards({});
+
+    has(await home.whose(PLAN), `${VISITORS} came from git.example.org/saltmere/visitor-page.`);
+  });
+});
+
 scenes('whose: names and links', () => {
   scene('asked only whose a file is, it still says that the name holds a word of the museum', async (home) => {
     both(home);

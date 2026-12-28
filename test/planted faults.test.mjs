@@ -49,7 +49,7 @@ const FAULTS = {
     {
       what: 'a repository that no card names may go to an open place',
       in: CARDS,
-      from: 'if (ADDRESSES[INSIDE] && !some_card_names(INSIDE))',
+      from: 'if (CAME_IN != "" && !some_card_names(CAME_IN))',
       to: 'if (0)',
     },
     {
@@ -79,8 +79,32 @@ const FAULTS = {
     {
       what: 'the outer of two repositories counts',
       in: CARDS,
-      from: 'if (length(REPOSITORY[i]) > length(inner)) inner',
-      to: 'if (inner == "") inner',
+      from: 'if (length(repository) > length(INSIDE)) INSIDE',
+      to: 'if (INSIDE == "" || length(repository) < length(INSIDE)) INSIDE',
+    },
+    {
+      what: 'a repository without an address steps out of the one around it',
+      in: CARDS,
+      from: 'if (step == 2 && named_repository_around(c) != "")',
+      to: 'if (step == 2 && named_repository(c, INSIDE) != "")',
+    },
+    {
+      what: 'only the innermost repository around a thing is looked at',
+      in: WHOSE,
+      from: 'if [ -e "$up/.git" ]; then printf \'%s\\n\' "$up"; fi',
+      to: 'if [ -e "$up/.git" ]; then printf \'%s\\n\' "$up"; return; fi',
+    },
+    {
+      what: 'a repository without an address may go, although nobody named the one around it',
+      in: CARDS,
+      from: 'if (CAME_IN != "" && !some_card_names(CAME_IN)) return "no card names the repository " ADDRESS_SHOWN[CAME_IN, 1]',
+      to: 'if (ADDRESSES[INSIDE] && !some_card_names(INSIDE)) return "no card names the repository"',
+    },
+    {
+      what: 'the name of a repository around its own opens the way out',
+      in: CARDS,
+      from: 'if (BY == "repository" && !known) return',
+      to: 'if (0) return',
     },
     {
       what: 'a folder that cannot be opened is passed over',

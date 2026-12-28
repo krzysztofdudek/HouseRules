@@ -262,7 +262,7 @@ function claims_in_words(c,   words, name) {
   if (lies_under(fold(THING), WORKSPACE[c])) words = also(words, "it lies in its Workspace")
   name = named_folder(c, fold(THING))
   if (name != "") words = also(words, "the card names the folder " name)
-  if (named_repository(c, INSIDE) != "") words = also(words, "the card names the repository " SEEN_ADDRESS)
+  if (named_repository_around(c) != "") words = also(words, "the card names the repository " SEEN_ADDRESS)
   name = named_word(c, fold(short(THING)))
   if (name != "") words = also(words, "the name holds \"" name "\"")
   return words

@@ -186,6 +186,15 @@ scenes('list: what waits, and the topics', () => {
     );
   });
 
+  for (const [how, waiting] of [['in a list', '- Nothing.'], ['with a note under it', 'Nothing\n\nThe labels come on Friday.']]) {
+    scene(`the section says first that nothing waits, ${how}: nothing waits`, async (home) => {
+      await ida(home);
+      home.write(`${MAPS}/Status.md`, status({ updated: '2027.04.20', next: 'the wall texts.', waiting }));
+
+      hasNot(await home.list(), 'Waits for the person');
+    });
+  }
+
   scene('git knows her as ida: what waits for Ida Morrow is still hers', async (home) => {
     await question(home);
     await home.git('~/Workspace', 'config', 'user.name', 'ida');

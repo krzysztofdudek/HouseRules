@@ -40,7 +40,16 @@ IS_HANDOVER {
 
 /^## / {
   WAITS_BELOW = /^## Waiting for / && is_the_person(substr($0, length("## Waiting for ") + 1))
+  IS_FIRST = 1
   next
+}
+
+WAITS_BELOW && IS_FIRST && /[^ \t\r]/ {
+  IS_FIRST = 0
+  if (fold($0) ~ /^[ \t]*([-*] +)?nothing\.?[ \t\r]*$/) {
+    WAITS_BELOW = 0
+    next
+  }
 }
 
 WAITS_BELOW && /^[ \t]*[-*] / {

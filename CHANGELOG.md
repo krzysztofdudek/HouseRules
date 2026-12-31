@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.2 (2026-12-31)
+
+### Before you upgrade
+
+- Codex asks you to trust the plugin again after this update. Until you say yes in `/hooks`, its agents have neither these rules nor the list.
+
+### Changed
+
+- Your own rules can now let a spoken yes count for a text that goes out in your name, and let a spoken yes or a yes on a page count where a client's system asks for a typed one. Without such a rule, nothing changes.
+- Where you allow a spoken yes, your agent takes it only for the one text it has just shown you, and asks again when your answer is unclear. It never takes a spoken yes for deleting for good, for spending money, or for a password or a key.
+
 ## 0.1.1 (2026-12-28)
 
 ### Before you upgrade
